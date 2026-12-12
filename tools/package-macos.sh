@@ -12,7 +12,15 @@ test ! -e "$base"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp target/release/LoreTrail "$app/Contents/MacOS/"
 cp target/release/sessionctl "$base/"
-icons="$(python3 -c 'import pathlib;print(max(pathlib.Path("target/release/build").glob("session-desktop-*/out/LoreTrail.iconset"),key=lambda p:(p/"icon_512x512@2x.png").stat().st_mtime_ns))')"
+# Resolve the active build-script output from Cargo, including cached builds.
+icons="$(cargo build --release --locked --workspace --message-format=json-render-diagnostics | python3 -c '
+import json, pathlib, sys
+paths = [pathlib.Path(m["out_dir"]) / "LoreTrail.iconset" for m in map(json.loads, sys.stdin)
+         if m.get("reason") == "build-script-executed" and "session-desktop" in m["package_id"]]
+if len(paths) != 1 or not paths[0].is_dir():
+    raise SystemExit("Missing or ambiguous desktop iconset")
+print(paths[0])
+')"
 iconutil -c icns "$icons" -o "$app/Contents/Resources/LoreTrail.icns"
 test -s "$app/Contents/Resources/LoreTrail.icns"
 cp LICENSE README*.md CONTRIBUTING.md "$base/"
