@@ -3,33 +3,52 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>知迹 LoreTrail · 在本地找回 AI 编程决策</title>
-    <meta
-      name="description"
-      content="搜索 Codex、Claude Code 等 26 类客户端的本地会话。把值得留下的决定保存为知识，随时回到那条原始消息。"
-    />
-    <meta name="theme-color" content="#030406" />
-    <meta property="og:image" content="https://clickyotter.github.io/loretrail/infinity.webp" />
+    <title>知迹 LoreTrail · 本地优先的 AI 编程记忆库</title>
+    <meta name="description" content="跨工具搜索本机的 AI 编程会话，把决策存入知识库，随时回到当时那条消息。支持 Codex、Claude Code 等 26 类来源。免费下载 Windows 与 macOS 桌面版。" />
+    <meta name="theme-color" content="#050912" />
+    <meta property="og:title" content="知迹 LoreTrail · 对话会结束，思路不断线。" />
+    <meta property="og:description" content="跨工具找回 AI 编程会话，保存有原话可查的知识。开源，本地优先。" />
+    <meta property="og:image" content="https://clickyotter.github.io/loretrail/orbit-book.webp" />
+    <meta property="og:image:alt" content="光线从展开的书页中升起，汇成知迹的无穷符号。" />
     <link rel="canonical" href="https://clickyotter.github.io/loretrail/" />
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="trail.css?v=040" />
-    <script src="trail.js?v=040" defer></script>
+    <link rel="stylesheet" href="trail.css?v=book1" />
+    <script src="trail.js?v=book1" defer></script>
   </head>
   <body id="top">
+    <a href="#demo" class="skip">跳至交互演示</a>
+    <svg class="symbols" width="0" height="0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.6q0-1.4 1.4-.6L20 11.2q1.3.8 0 1.6L7.4 20q-1.4.8-1.4-.6Z"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.5 8.5 0 1 1 2 7"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10.5A6.5 6.5 0 1 1 4 10.5a6.5 6.5 0 1 1 13 0Zm-1.6 4.9L21 21"/></symbol>
+      <symbol id="i-trace" viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 5.7 0l4-4A4 4 0 0 0 14 3.3L11.8 5.5M14 11a4 4 0 0 0-5.7 0l-4 4A4 4 0 1 0 10 20.7l2.2-2.2"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9ZM19 2v6m-3-3h6"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-1h7"/></symbol>
+      <symbol id="i-windows" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 5l9-1.2V11H2zm11-1.5L22 2v9h-9zM2 13h9v7.2L2 19zm11 0h9v9l-9-1.5z"/></symbol>
+      <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M17.4 12.8c.1 3.1 2.8 4.2 2.8 4.2-.1.2-.5 1.5-1.5 3-1 1.4-2 2.7-3.5 2.7-1.4 0-1.9-.9-3.7-.9-1.7 0-2.2.9-3.6.9-1.5 0-2.6-1.4-3.6-2.8C2.4 17 1 11.6 3 8.2a5.5 5.5 0 0 1 4.6-2.7c1.5 0 2.9 1 3.8 1 1 0 2.6-1.2 4.4-1a5.4 5.4 0 0 1 4.2 2.3c-.1 0-2.6 1.5-2.6 5ZM14.7 4a5.2 5.2 0 0 0 1.2-3.8 5.4 5.4 0 0 0-3.5 1.9 4.9 4.9 0 0 0-1.2 3.6A4.6 4.6 0 0 0 14.7 4Z"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+      <symbol id="i-cursor" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 0L3 17h12L21 7H3l9 15"/></symbol>
+      <symbol id="i-gemini" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0C11 7 7 11 0 12c7 1 11 5 12 12 1-7 5-11 12-12C17 11 13 7 12 0Z"/></symbol>
+      <symbol id="i-codex" viewBox="0 0 24 24"><path d="M3 6 12 2l9 4v12l-9 4-9-4Zm5 3 3 3-3 3m5 0h3"/></symbol>
+      <symbol id="i-claude" viewBox="0 0 24 24"><path d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6m0-15.6L4.2 19.8M7.8 1.8l8.4 20.4M1.8 7.8l20.4 8.4M1.8 16.2l20.4-8.4M7.8 22.2l8.4-20.4"/></symbol>
+      <symbol id="i-dsh" viewBox="0 0 24 24"><path d="M2 7q7-4 13 4l4 3c-2 5-10 6-14 0L2 7Zm8 3c4-6 7 0 9-1l3-2q0 4-3 7m-12-4 .2.1"/></symbol>
+    </svg>
     <header>
-      <div class="bound row">
-        <a href="#top" class="brand">
-          <img src="mark.svg" alt="" width="39" height="39" />
-          知迹
-          <b>LoreTrail</b>
-        </a>
-        <nav>
+      <div class="bound header-inner">
+        <a href="#top" class="brand"><img src="mark.svg" width="40" height="32" alt="" />知迹 <b>LoreTrail</b></a>
+        <nav id="menu" aria-label="主要导航">
           <a href="#demo">交互演示</a>
-          <a href="#support">支持范围</a>
-          <a href="#themes">主题市场</a>
+          <a href="#architecture">系统架构</a>
           <a href="#ai">AI 助手</a>
-          <a href="#privacy">隐私</a>
-          <a href="#start">快速开始</a>
+          <a href="#themes">主题市场</a>
+          <a href="#privacy">数据隐私</a>
+          <a href="#start">下载</a>
         </nav>
         <a class="git" href="https://github.com/clickyotter/loretrail">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -37,281 +56,319 @@
               d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.58.11.79-.25.79-.55v-2.14c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.57-.29-5.28-1.28-5.28-5.72 0-1.26.45-2.3 1.2-3.1-.12-.3-.52-1.48.11-3.07 0 0 .98-.31 3.18 1.19a11 11 0 0 1 5.8 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.59.24 2.77.12 3.06.74.81 1.19 1.85 1.19 3.11 0 4.45-2.71 5.42-5.3 5.71.42.37.79 1.07.79 2.16v3.16c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .7Z"
             />
           </svg>
-          GitHub ↗
+          GitHub <svg aria-hidden="true" class="icon"><use href="#i-external"/></svg>
         </a>
+        <button id="toggle" aria-label="导航菜单" aria-controls="menu" aria-expanded="false"><svg aria-hidden="true" class="icon"><use href="#i-menu"/></svg></button>
       </div>
     </header>
     <main>
-      <section class="hero bound">
-        <div class="copy">
-          <div class="label">
-            <i></i>
-            本地优先 &nbsp; / &nbsp; AI 编程记忆库
+      <section class="hero" aria-labelledby="headline">
+        <div class="bound intro">
+          <div class="copy">
+            <div class="kicker"><i></i>本地优先的 AI 编程记忆库</div>
+            <h1 id="headline">对话会结束，<br /><span>思路不断线。</span></h1>
+            <p>跨工具搜索本机的 AI 编程会话。<br />把关键决策存入知识库，随时回到当时那条消息。</p>
+            <div class="buttons">
+              <a class="primary" href="#start"><svg aria-hidden="true" class="icon"><use href="#i-download"/></svg>下载桌面版</a>
+              <a class="secondary" href="#demo"><svg aria-hidden="true" class="icon"><use href="#i-play"/></svg>在线体验</a>
+            </div>
+            <div class="meta">
+              <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.4.0">v0.4.0</a>
+              <span>Windows · macOS</span>
+              <a href="https://github.com/clickyotter/loretrail/blob/main/LICENSE">MIT 开源</a>
+            </div>
           </div>
-          <h1>
-            换个 Harness，
-            <br />
-            <span>思路不断线。</span>
-          </h1>
-          <p>
-            打开就能按工具找回本机会话。<br />保存关键决定，随时回到当时那条消息。
-          </p>
-          <div class="vision"><a href="#ai">新版 AI 助手 · 接入本机工具或自己的模型 ↗</a></div>
-          <div class="buttons">
-            <a class="cta" href="#demo">
-              <svg width="17" height="18" viewBox="0 0 18 18" aria-hidden="true">
-                <path fill="currentColor" d="M3 1v16l13-8z" />
-              </svg>
-              试用交互演示
-            </a>
-            <a class="line" href="#start">
-              下载桌面版
-              <span>↓</span>
-            </a>
+          <div class="illustration" aria-hidden="true">
+            <img src="orbit-book.webp" alt="" width="1536" height="1024" fetchpriority="high" />
+            <svg viewBox="0 0 1536 1024" fill="none">
+              <path id="stream" d="M795 761C779 467 490 585 363 416C230 237 551 142 796 317C1184 587 1390 258 1196 162C917 27 638 626 407 435C185 250 515 126 796 317C1091 518 761 484 795 761Z"/>
+              <g class="spark"><path d="M-4-4 0-28 4-4 28 0 4 4 0 28-4 4-28 0Z"/></g>
+            </svg>
           </div>
-          <div class="meta">Windows x64 · macOS &nbsp; / &nbsp; 0.4.0 &nbsp; / &nbsp; MIT</div>
-        </div>
-        <div class="flux" aria-hidden="true">
-          <img src="infinity.webp" width="1923" height="818" alt="" />
-          <svg viewBox="0 0 1923 818" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              id="track"
-              d="M1341 380 C1041 180 707 251 741 497 C782 821 1230 441 1341 380 C1670 33 1848 -1 1832 283 C1799 601 1548 495 1341 380Z"
-            />
-            <path
-              id="orbit"
-              d="M1341 380 C1036 -37 719 248 876 543 C1057 930 1391 403 1601 271 C1872 100 1917 504 1608 561 C1460 589 1389 469 1341 380Z"
-            />
-            <use href="#track" stroke="#66ebff" stroke-width="1.1" opacity=".48" />
-            <use href="#orbit" stroke="#c5afff" stroke-width="1" opacity=".35" />
-          </svg>
-          <div class="core"></div>
         </div>
       </section>
-      <div class="sources bound" id="support">
-        <span>内置演示的会话格式</span>
-        <strong>Codex</strong>
-        <strong>Claude Code</strong>
-        <strong>DeepSeek Harness</strong>
-        <strong>WorkBuddy</strong>
-      </div>
-      <div class="support-note bound">
-        格式通过合成样本验证。<a href="https://github.com/clickyotter/loretrail/blob/main/docs/compatibility.md">查看全部格式与限制 ↗</a>
-        <a
-          href="https://github.com/clickyotter/loretrail/issues/new?title=Harness%20%E9%80%82%E9%85%8D%E5%BB%BA%E8%AE%AE"
-        >
-          提名下一个 Harness ↗
-        </a>
-      </div>
-      <details class="catalog bound">
-        <summary>查看全部 26 类来源</summary>
-        <ul><li>Codex</li><li>Claude Code</li><li>DeepSeek Harness</li><li>WorkBuddy</li><li>Qoder</li><li>Copilot CLI</li><li>Cursor</li><li>OpenCode</li><li>Kiro</li><li>Gemini CLI</li><li>Pi</li><li>Oh My Pi</li><li>Grok Build</li><li>Kimi Code</li><li>Antigravity</li><li>Hermes Agent</li><li>OpenClaw</li><li>CodeBuddy</li><li>ZCode</li><li>Craft Agents</li><li>Devin</li><li>Kilo Code</li><li>Grok Bot</li><li>MiMo Code</li><li>Doubao Work</li><li>Qwen Work</li></ul>
-        <p>支持范围随客户端和记录格式而异，部分需要本地导出或快照。原生归档与删除目前仅限另行授权的 Codex。</p>
+      <details id="support" class="bound readers">
+        <summary>
+          <span class="providers">
+            <span><svg aria-hidden="true" class="icon"><use href="#i-codex"/></svg>Codex</span>
+            <span><svg aria-hidden="true" class="icon"><use href="#i-claude"/></svg>Claude Code</span>
+            <span><svg aria-hidden="true" class="icon"><use href="#i-dsh"/></svg>DeepSeek Harness</span>
+            <span><svg aria-hidden="true" class="icon"><use href="#i-cursor"/></svg>Cursor</span>
+            <span><svg aria-hidden="true" class="icon"><use href="#i-gemini"/></svg>Gemini CLI</span>
+          </span>
+          <span class="expand"><span>全部 26 类来源</span><svg aria-hidden="true" class="icon"><use href="#i-down"/></svg></span>
+        </summary>
+        <div class="catalog">
+          <ul><li>Codex</li>
+            <li>Claude Code</li>
+            <li>DeepSeek Harness</li>
+            <li>WorkBuddy</li>
+            <li>Qoder</li>
+            <li>Copilot CLI</li>
+            <li>Cursor</li>
+            <li>OpenCode</li>
+            <li>Kiro</li>
+            <li>Gemini CLI</li>
+            <li>Pi</li>
+            <li>Oh My Pi</li>
+            <li>Grok Build</li>
+            <li>Kimi Code</li>
+            <li>Antigravity</li>
+            <li>Hermes Agent</li>
+            <li>OpenClaw</li>
+            <li>CodeBuddy</li>
+            <li>ZCode</li>
+            <li>Craft Agents</li>
+            <li>Devin</li>
+            <li>Kilo Code</li>
+            <li>Grok Bot</li>
+            <li>MiMo Code</li>
+            <li>Doubao Work</li>
+            <li>Qwen Work</li></ul>
+          <p>26 类读取器均用合成样本验证。部分客户端需要导出文件或离线快照，具体范围取决于版本和记录格式。</p>
+          <div class="links">
+            <a href="https://github.com/clickyotter/loretrail/blob/main/docs/compatibility.md">格式与限制 ↗</a>
+            <a href="https://github.com/clickyotter/loretrail/issues/new?title=Harness%20%E9%80%82%E9%85%8D%E5%BB%BA%E8%AE%AE">提名下一个 Harness ↗</a>
+          </div>
+        </div>
       </details>
-      <section id="demo" class="bound section">
-        <div class="eyebrow">01 &nbsp; / &nbsp; INTERACTIVE DEMO</div>
-        <h2>上次的上传 403，有结论了吗？</h2>
-        <p>试着从三个会话里选一条，采纳决定，再回到原始消息。这里只用合成示例，刷新后重置。</p>
-        <a class="palette-link" href="#themes"><span id="preview-name">光轨 · Orbit</span>　换个主题 ↓</a>
+      <section id="demo" class="bound chapter" aria-labelledby="demo-title">
+        <div class="folio">01 <span>交互演示</span></div>
+        <div class="section-head">
+          <div>
+            <h2 id="demo-title">上次上传报 403，<span>后来怎么解决的？</span></h2>
+            <p>搜一搜，采纳一条决定，再顺着引用回到原话。</p>
+          </div>
+          <a class="quiet-link" href="dashboard.jpg">查看桌面实机截图 <svg aria-hidden="true" class="icon"><use href="#i-external"/></svg></a>
+        </div>
         <div class="workbench">
           <div class="bar">
-            <span>
-              <img src="mark.svg" width="23" height="23" alt="" />
-              知迹 &nbsp; / &nbsp; 上传服务
-            </span>
-            <button id="reset">↺ 重新体验</button>
+            <span><img src="mark.svg" alt="" width="26" height="22"/> 上传服务 <small>虚构示例</small></span>
+            <div>
+              <a class="palette-link" href="#themes" aria-label="选择演示主题"><i></i><span id="preview-name">光轨 · Orbit</span><svg aria-hidden="true" class="icon"><use href="#i-down"/></svg></a>
+              <button id="reset"><svg aria-hidden="true" class="icon"><use href="#i-reset"/></svg>重置</button>
+            </div>
           </div>
           <div class="panes">
             <div class="results">
-              <label for="search">搜索会话</label>
-              <div class="field">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <circle cx="10" cy="10" r="7" />
-                  <path d="m15 15 6 6" />
-                </svg>
-                <input id="search" type="search" value="上传 403" placeholder="试试搜索「上传 403」" />
-              </div>
+              <label class="field">
+                <svg aria-hidden="true" class="icon"><use href="#i-search"/></svg>
+                <input id="search" type="search" aria-label="搜索会话" value="上传 403" placeholder="试试搜索「上传 403」" autocomplete="off" />
+              </label>
               <small id="total" aria-live="polite"></small>
               <div id="matches"></div>
             </div>
-            <div id="detail" aria-live="polite">
-              <noscript>请开启 JavaScript 体验会话检索，或直接阅读下方构建指南。</noscript>
+            <div id="detail" aria-live="polite" tabindex="-1">
+              <noscript>请开启 JavaScript 体验会话检索，或直接阅读下方的系统架构。</noscript>
             </div>
           </div>
         </div>
-        <p class="note">网页仅使用虚构示例。桌面版启动时扫描已知目录，运行中每 45 秒检查新会话。可随时点「扫描本机」，也能暂停自动发现。</p>
+        <p class="fine"><svg aria-hidden="true" class="icon"><use href="#i-lock"/></svg>网页只使用三个虚构会话，刷新即重置。桌面版会检查本机已知目录，可手动扫描或暂停自动发现。</p>
       </section>
-      <section id="ai" class="bound section">
-        <div class="eyebrow">02 &nbsp; / &nbsp; AI ASSISTANT</div>
-        <h2>从一段对话里，留下值得复用的决定。</h2>
-        <p>在桌面端选择本机编程助手，或连接自己的模型。展开下方选项，找到适合你的接入方式。</p>
-        <div class="ai-grid">
-          <div class="ai-paths">
-            <details open name="provider">
-              <summary>已安装 Codex 或 Claude Code</summary>
-              <p>首次启动会查找原生 CLI。核对路径后，先用固定短句测试。工具可能使用你的账号访问云端服务。</p>
-            </details>
-            <details name="provider">
-              <summary>我有自己的 API Key</summary>
-              <p>支持 OpenAI Chat、Responses、Anthropic Messages、Gemini 和兼容网关。可直接选 DeepSeek 预设。密钥只需在桌面端输入。</p>
-            </details>
-            <details name="provider">
-              <summary>我想使用本机模型</summary>
-              <p>选择 Ollama，填入已安装的模型名称和本机服务地址。需要离线处理时，请确认该服务使用本地模型并且不会转发。</p>
-            </details>
-            <a href="https://github.com/clickyotter/loretrail/blob/main/docs/ai.md">查看配置与隐私边界 ↗</a>
+      <section id="architecture" class="chapter" aria-labelledby="map-title">
+        <div class="bound">
+          <div class="folio">02 <span>系统架构</span></div>
+          <div class="section-head">
+            <div>
+              <h2 id="map-title">一条会话，<span>怎样变成知识？</span></h2>
+              <p>从左上角的本机会话出发，点选图中的模块，看看数据如何流动。</p>
+            </div>
+            <a class="quiet-link" href="architecture-zh-CN.svg" target="_blank" rel="noopener">查看原图 <svg aria-hidden="true" class="icon"><use href="#i-external"/></svg></a>
           </div>
-          <article class="ai-example">
-            <div>知识候选 &nbsp; / &nbsp; 虚构示例</div>
-            <h3>在临时凭证过期前两分钟刷新</h3>
-            <blockquote>“确认采用提前两分钟刷新，待办是验证断点续传。”</blockquote>
-            <p>核对引用的消息，再决定是否保存。清理建议同样要经过本地规则和你的确认。</p>
+          <div class="explorer">
+            <div class="diagram" role="group" aria-label="系统架构图，按数据流顺序选择模块">
+              <svg class="compact-routes" aria-hidden="true" viewBox="0 0 1112 609" fill="none" preserveAspectRatio="none">
+                <defs>
+                  <marker id="tip" orient="auto" markerWidth="5" markerHeight="5" refX="4" refY="2" viewBox="0 0 4 4">
+                    <path d="M0 0 4 2 0 4Z" fill="#b1d9ff"/>
+                  </marker>
+                </defs>
+                <g stroke="#65e5ee" stroke-width="4" marker-end="url(#tip)">
+                  <path d="M308 100H409"/><path d="M690 100H791"/><path d="M938 160V208"/>
+                  <path d="M804 277H702"/>
+                  <path stroke="#bf9aff" stroke-dasharray="10 7" d="M422 298H320"/>
+                  <path stroke="#bf9aff" stroke-dasharray="10 7" d="M308 256H410"/>
+                  <path d="M556 386H184Q174 386 174 396V426"/>
+                  <path stroke="#8db7ff" d="M556 337V426"/>
+                  <path stroke="#ffc586" stroke-dasharray="10 7" d="M556 386H928Q938 386 938 396V426"/>
+                </g>
+              </svg>
+              <img src="architecture-zh-CN.svg" alt="本机会话经 26 类只读适配器进入 SQLite 索引，检索后由用户审阅。可选 AI、采纳知识、本地整理与 Codex 原生操作分别需要确认。" width="1112" height="609" loading="lazy" />
+            </div>
+            <aside id="inspector" hidden aria-label="所选模块">
+              <div class="pager">
+                <output id="position" aria-hidden="true"></output>
+                <button id="back" aria-label="上一个模块"><svg aria-hidden="true" class="icon"><use href="#i-arrow"/></svg></button>
+                <button id="next" aria-label="下一个模块"><svg aria-hidden="true" class="icon"><use href="#i-arrow"/></svg></button>
+              </div>
+              <div id="explanation" aria-live="polite" aria-atomic="true">
+                <h3 id="node-name"></h3>
+                <p id="node-description"></p>
+                <a id="node-link"></a>
+              </div>
+            </aside>
+          </div>
+          <div class="map-footer">
+            <div class="legend"><span>本机读取</span><span>可选 AI</span><span>单独授权</span></div>
+            <div class="links">
+              <a href="architecture-en.svg" lang="en" hreflang="en">English</a>
+              <a href="architecture-ja.svg" lang="ja" hreflang="ja">日本語</a>
+              <a href="https://github.com/clickyotter/loretrail/blob/main/docs/架构与路线图.md">技术路线图 ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="ai" class="bound chapter split" aria-labelledby="ai-title">
+        <div>
+          <div class="folio">03 <span>AI 助手</span></div>
+          <h2 id="ai-title">让 AI 整理，你来定稿。</h2>
+          <p>在桌面端选好会话，核对要发送的片段和目标服务。收到建议后，逐条对照原话，再决定是否采纳。</p>
+          <div class="folds">
+            <details open name="provider">
+              <summary>连接本机编程助手<svg aria-hidden="true" class="icon"><use href="#i-down"/></svg></summary>
+              <p>首次启动会查找 Codex CLI 和 Claude Code。核对可执行文件路径后，可用固定短句测试连接。本机工具也可能调用云端服务。</p>
+            </details>
+            <details name="provider">
+              <summary>使用自己的 API Key<svg aria-hidden="true" class="icon"><use href="#i-down"/></svg></summary>
+              <p>支持 OpenAI Chat Completions、Responses、Anthropic Messages、Gemini 和自定义 JSON 网关，另有 DeepSeek 预设。密钥仅在桌面端输入，默认只在本次运行中使用。</p>
+            </details>
+            <details name="provider">
+              <summary>用 Ollama 在本地分析<svg aria-hidden="true" class="icon"><use href="#i-down"/></svg></summary>
+              <p>填写本机服务地址和已安装的模型名称。需要离线使用时，先确认该服务使用本地模型且不会转发请求。</p>
+            </details>
+          </div>
+          <a class="quiet-link" href="https://github.com/clickyotter/loretrail/blob/main/docs/ai.md">模型接入指南 <svg aria-hidden="true" class="icon"><use href="#i-external"/></svg></a>
+        </div>
+        <div class="proposal">
+          <article>
+            <div class="draft"><svg aria-hidden="true" class="icon"><use href="#i-star"/></svg>知识草稿 <small>虚构示例</small></div>
+            <h3>提前两分钟刷新临时凭证</h3>
+            <p>上传前检查凭证有效期。还需要复测大文件的断点续传。</p>
+            <div class="citation">
+              <span><svg aria-hidden="true" class="icon"><use href="#i-trace"/></svg> Codex · 记录 05</span>
+              <blockquote>“确认采用提前两分钟刷新，待办是验证断点续传。”</blockquote>
+              <a href="#detail" id="replay">回到示例原话 <svg aria-hidden="true" class="icon"><use href="#i-arrow"/></svg></a>
+            </div>
           </article>
         </div>
-        <p class="note">自动发现不调用模型。每次分析前可以预览并排除片段。远端服务会收到确认发送的内容，并可能计费。</p>
       </section>
-      <section id="themes" class="bound section">
-        <div class="eyebrow">03 &nbsp; / &nbsp; THEME MARKET</div>
-        <h2>主题市场</h2>
-        <p>「光轨」是桌面版的默认主题。选一套配色，在上面的会话里试试看。</p>
+      <section id="themes" class="chapter bound" aria-labelledby="themes-title">
+        <div class="folio">04 <span>主题市场</span></div>
+        <div class="section-head">
+          <div>
+            <h2 id="themes-title">给工作台换一束光。</h2>
+            <p>点选配色，在交互演示中预览。点击下载图标即可保存主题文件。</p>
+          </div>
+          <a class="quiet-link" href="https://github.com/clickyotter/loretrail/issues/new?template=theme.yml">提交自己的主题 <svg aria-hidden="true" class="icon"><use href="#i-external"/></svg></a>
+        </div>
         <div class="gallery">
           <article class="sample" style="--canvas:#05070d;--surface:#0c111c;--nav:#070b13;--ink:#eff5ff;--accent:#61e9fa;--blue:#88b2ff;--violet:#b09aff;--edge:#27334a;--tint:#112b40">
             <a class="mini" href="#demo" data-palette="orbit" aria-label="在演示中预览光轨 · Orbit">
-              <span class="mini-side"><b>∞</b><i></i><i></i><i></i></span>
-              <span class="mini-body"><b>光轨 · Orbit</b><span></span><i></i><i></i>
-                <span class="swatch"><i></i><i></i><i></i></span>
-              </span>
+              <span class="mini-bar"><i></i><i></i><i></i></span>
+              <span class="mini-content"><span><i></i><i></i><i></i></span><span><b></b><i></i><i></i></span></span>
             </a>
-            <div class="row"><span>内置 · 深色</span><a href="themes/orbit.json" download="loretrail-orbit.json" aria-label="下载光轨 · Orbit主题">下载 JSON ↓</a></div>
+            <div><b>光轨 · Orbit</b><a href="themes/orbit.json" download="loretrail-orbit.json" aria-label="下载光轨 · Orbit主题 JSON" title="下载 JSON"><svg aria-hidden="true" class="icon"><use href="#i-download"/></svg></a></div>
           </article>
           <article class="sample" style="--canvas:#f6f6f0;--surface:#fffefa;--nav:#f4f2e9;--ink:#1b302b;--accent:#1b604d;--blue:#335e70;--violet:#715584;--edge:#dfe3d8;--tint:#e2f0e6">
             <a class="mini" href="#demo" data-palette="trail" aria-label="在演示中预览山径 · Trail">
-              <span class="mini-side"><b>∞</b><i></i><i></i><i></i></span>
-              <span class="mini-body"><b>山径 · Trail</b><span></span><i></i><i></i>
-                <span class="swatch"><i></i><i></i><i></i></span>
-              </span>
+              <span class="mini-bar"><i></i><i></i><i></i></span>
+              <span class="mini-content"><span><i></i><i></i><i></i></span><span><b></b><i></i><i></i></span></span>
             </a>
-            <div class="row"><span>内置 · 浅色</span><a href="themes/trail.json" download="loretrail-trail.json" aria-label="下载山径 · Trail主题">下载 JSON ↓</a></div>
+            <div><b>山径 · Trail</b><a href="themes/trail.json" download="loretrail-trail.json" aria-label="下载山径 · Trail主题 JSON" title="下载 JSON"><svg aria-hidden="true" class="icon"><use href="#i-download"/></svg></a></div>
           </article>
           <article class="sample" style="--canvas:#100d1c;--surface:#19142b;--nav:#150f23;--ink:#f3eefd;--accent:#c5a5ff;--blue:#81daff;--violet:#ffa6c8;--edge:#3b3151;--tint:#32284c">
             <a class="mini" href="#demo" data-palette="iris" aria-label="在演示中预览夜鸢 · Iris">
-              <span class="mini-side"><b>∞</b><i></i><i></i><i></i></span>
-              <span class="mini-body"><b>夜鸢 · Iris</b><span></span><i></i><i></i>
-                <span class="swatch"><i></i><i></i><i></i></span>
-              </span>
+              <span class="mini-bar"><i></i><i></i><i></i></span>
+              <span class="mini-content"><span><i></i><i></i><i></i></span><span><b></b><i></i><i></i></span></span>
             </a>
-            <div class="row"><span>内置 · 深色</span><a href="themes/iris.json" download="loretrail-iris.json" aria-label="下载夜鸢 · Iris主题">下载 JSON ↓</a></div>
+            <div><b>夜鸢 · Iris</b><a href="themes/iris.json" download="loretrail-iris.json" aria-label="下载夜鸢 · Iris主题 JSON" title="下载 JSON"><svg aria-hidden="true" class="icon"><use href="#i-download"/></svg></a></div>
           </article>
           <article class="sample" style="--canvas:#eef5fa;--surface:#fcfeff;--nav:#e9f2fc;--ink:#0e2d4d;--accent:#00649d;--blue:#3056aa;--violet:#674bb8;--edge:#cdddea;--tint:#dceeff">
             <a class="mini" href="#demo" data-palette="shoal" aria-label="在演示中预览浅滩 · Shoal">
-              <span class="mini-side"><b>∞</b><i></i><i></i><i></i></span>
-              <span class="mini-body"><b>浅滩 · Shoal</b><span></span><i></i><i></i>
-                <span class="swatch"><i></i><i></i><i></i></span>
-              </span>
+              <span class="mini-bar"><i></i><i></i><i></i></span>
+              <span class="mini-content"><span><i></i><i></i><i></i></span><span><b></b><i></i><i></i></span></span>
             </a>
-            <div class="row"><span>市场精选 · 浅色</span><a href="themes/shoal.json" download="loretrail-shoal.json" aria-label="下载浅滩 · Shoal主题">下载 JSON ↓</a></div>
+            <div><b>浅滩 · Shoal</b><a href="themes/shoal.json" download="loretrail-shoal.json" aria-label="下载浅滩 · Shoal主题 JSON" title="下载 JSON"><svg aria-hidden="true" class="icon"><use href="#i-download"/></svg></a></div>
           </article>
           <article class="sample" style="--canvas:#130d10;--surface:#20171a;--nav:#171014;--ink:#fff3e4;--accent:#ffb26b;--blue:#f89197;--violet:#f7ce8d;--edge:#483039;--tint:#40271d">
             <a class="mini" href="#demo" data-palette="ember" aria-label="在演示中预览余烬 · Ember">
-              <span class="mini-side"><b>∞</b><i></i><i></i><i></i></span>
-              <span class="mini-body"><b>余烬 · Ember</b><span></span><i></i><i></i>
-                <span class="swatch"><i></i><i></i><i></i></span>
-              </span>
+              <span class="mini-bar"><i></i><i></i><i></i></span>
+              <span class="mini-content"><span><i></i><i></i><i></i></span><span><b></b><i></i><i></i></span></span>
             </a>
-            <div class="row"><span>市场精选 · 深色</span><a href="themes/ember.json" download="loretrail-ember.json" aria-label="下载余烬 · Ember主题">下载 JSON ↓</a></div>
+            <div><b>余烬 · Ember</b><a href="themes/ember.json" download="loretrail-ember.json" aria-label="下载余烬 · Ember主题 JSON" title="下载 JSON"><svg aria-hidden="true" class="icon"><use href="#i-download"/></svg></a></div>
           </article>
           <article class="sample" style="--canvas:#031113;--surface:#08191e;--nav:#061418;--ink:#ecffff;--accent:#59f2c5;--blue:#73ceff;--violet:#c7aaff;--edge:#214044;--tint:#0c3536">
             <a class="mini" href="#demo" data-palette="aurora" aria-label="在演示中预览极夜 · Aurora">
-              <span class="mini-side"><b>∞</b><i></i><i></i><i></i></span>
-              <span class="mini-body"><b>极夜 · Aurora</b><span></span><i></i><i></i>
-                <span class="swatch"><i></i><i></i><i></i></span>
-              </span>
+              <span class="mini-bar"><i></i><i></i><i></i></span>
+              <span class="mini-content"><span><i></i><i></i><i></i></span><span><b></b><i></i><i></i></span></span>
             </a>
-            <div class="row"><span>市场精选 · 深色</span><a href="themes/aurora.json" download="loretrail-aurora.json" aria-label="下载极夜 · Aurora主题">下载 JSON ↓</a></div>
+            <div><b>极夜 · Aurora</b><a href="themes/aurora.json" download="loretrail-aurora.json" aria-label="下载极夜 · Aurora主题 JSON" title="下载 JSON"><svg aria-hidden="true" class="icon"><use href="#i-download"/></svg></a></div>
           </article>
         </div>
-        <p>在桌面版左下角打开「主题市场」，选择「导入本地主题」。可选下载的 JSON、VS Code 配色扩展或 DSH 静态主题包。预览满意后点「应用并保存」。</p>
-        <div class="more">
-          <a href="dashboard.jpg">查看光轨实机截图 ↗</a>
-          <a href="https://github.com/clickyotter/loretrail/blob/main/docs/themes.md">导入格式与限制 ↗</a>
-          <a href="https://github.com/clickyotter/loretrail/issues/new?template=theme.yml">提交自己的主题 ↗</a>
+        <p class="fine">打开桌面版「主题市场」→「导入本地主题」，可选 JSON、VS Code 配色扩展或 DSH 静态主题包。<a href="https://github.com/clickyotter/loretrail/blob/main/docs/themes.md">导入说明 ↗</a></p>
+      </section>
+      <section id="privacy" class="bound chapter split" aria-labelledby="privacy-title">
+        <div>
+          <div class="folio">05 <span>数据隐私</span></div>
+          <h2 id="privacy-title">哪些内容留在本机？</h2>
+          <a class="quiet-link" href="https://github.com/clickyotter/loretrail/blob/main/docs/接入与使用.md">接入与授权说明 <svg aria-hidden="true" class="icon"><use href="#i-external"/></svg></a>
+        </div>
+        <div class="folds">
+          <details open>
+            <summary>自动扫描会保留哪些信息？<svg aria-hidden="true" class="icon"><use href="#i-down"/></svg></summary>
+            <p>桌面版在本机解析已知目录中的记录，默认只保留元数据，正文检索按目录开启。空闲时每 45 秒检查一次更新。索引库未整库加密，建议将私人和工作项目分区管理。</p>
+          </details>
+          <details>
+            <summary>清理建议会改动原始会话吗？<svg aria-hidden="true" class="icon"><use href="#i-down"/></svg></summary>
+            <p>建议要经过本地规则和你的确认。知迹内的归档与隐藏可以恢复。只有另行授权的 Codex 原生操作会改动客户端历史，需逐条预览确认。永久删除还要输入确认文字。</p>
+          </details>
+          <details>
+            <summary>什么情况下数据会离开本机？<svg aria-hidden="true" class="icon"><use href="#i-down"/></svg></summary>
+            <p>扫描和搜索不会调用模型。确认发送后，所选服务会收到你批准的片段，可能产生费用。导出 Markdown 或限时授权只读 MCP 时，接收方可能继续分享内容。MCP 读取摘录需要单独授权。</p>
+          </details>
         </div>
       </section>
-      <section id="privacy" class="bound section">
-        <div class="eyebrow">04 &nbsp; / &nbsp; LOCAL FIRST</div>
-        <h2>你决定哪些记录值得留下。</h2>
-        <div class="cols">
-          <div>
-            <h3>扫描与清理</h3>
-            <p>
-              默认只保留元数据，正文检索按目录开启。清理建议、重复会话和 30 天前的待审记录分开查看。本地归档可恢复。Codex 原生操作须单独授权并逐条确认。
-            </p>
-          </div>
-          <div>
-            <h3>本机索引</h3>
-            <p>
-              SQLite 和 FTS5
-              在本机工作，无需模型密钥。索引库未整库加密，建议使用单一项目的日志副本，避免混入无关记录。
-            </p>
-          </div>
-          <div>
-            <h3>按需分享</h3>
-            <p>
-              手动确认后可导出 Markdown，或通过限时授权让 MCP
-              客户端读取指定项目的知识。摘录要单独授权，接收方可能会转发内容。
-            </p>
-          </div>
-        </div>
-        <a class="textlink" href="https://github.com/clickyotter/loretrail/blob/main/docs/接入与使用.md">
-          阅读接入与授权说明 ↗
-        </a>
-      </section>
-      <section class="start" id="start">
+      <section id="start" class="chapter" aria-labelledby="start-title">
         <div class="bound">
-          <div class="eyebrow">05 &nbsp; / &nbsp; QUICK START</div>
-          <h2>在 Windows 或 Mac 上试试知迹</h2>
-          <p>
-            从 <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.4.0">GitHub Releases</a> 下载适合系统的 ZIP，解压后即可打开。Mac 也可选对应芯片的 DMG。Windows 版未签名，Mac 版采用临时签名，未经 Apple 公证。
-          </p>
-          <div class="downloads">
-            <div><b>Windows x64</b><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-windows-x64.zip">便携 ZIP ↓</a></div>
-            <div><b>Mac · Apple Silicon</b><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.dmg">DMG ↓</a><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.zip">ZIP ↓</a></div>
-            <div><b>Mac · Intel</b><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.dmg">DMG ↓</a><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.zip">ZIP ↓</a></div>
+          <div class="folio">06 <span>下载与安装</span></div>
+          <div class="section-head">
+            <div>
+              <h2 id="start-title">把知迹带到你的桌面。</h2>
+              <p>解压 ZIP 即可打开，内含桌面端、命令行和示例。macOS 也可下载 DMG。</p>
+            </div>
+            <a class="quiet-link" href="https://github.com/clickyotter/loretrail/releases/tag/v0.4.0">v0.4.0 版本说明 <svg aria-hidden="true" class="icon"><use href="#i-external"/></svg></a>
           </div>
-          <p>
-            如需在 Windows 从源码构建，准备 Rust GNU 工具链、GCC、windres 和 Windows SDK，把
-            <code>GPUI_FXC_PATH</code>
-            指向 SDK 中的
-            <code>fxc.exe</code>
-            。在 PowerShell 中运行以下命令。
-          </p>
-          <div class="code">
-            <button id="copy">复制命令</button>
-            <pre><code>git clone https://github.com/clickyotter/loretrail.git
+          <div class="downloads">
+            <div><svg aria-hidden="true" class="icon"><use href="#i-windows"/></svg><h3>Windows <small>x64</small></h3><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-windows-x64.zip">便携 ZIP ↓</a></div>
+            <div><svg aria-hidden="true" class="icon"><use href="#i-apple"/></svg><h3>macOS <small>14+ · Apple Silicon</small></h3><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.dmg">DMG ↓</a><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.zip">ZIP ↓</a></div>
+            <div><svg aria-hidden="true" class="icon"><use href="#i-apple"/></svg><h3>macOS <small>14+ · Intel</small></h3><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.dmg">DMG ↓</a><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.zip">ZIP ↓</a></div>
+          </div>
+          <p class="fine">Windows 版未签名。Mac 版采用临时签名，未经 Apple 公证。请遵循设备安全策略。<a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/SHA256SUMS.txt">校验 SHA-256 ↗</a></p>
+          <details class="build">
+            <summary><svg aria-hidden="true" class="icon"><use href="#i-terminal"/></svg> 在 Windows 上从源码构建 <svg aria-hidden="true" class="icon"><use href="#i-down"/></svg></summary>
+            <p>准备 Rust GNU 工具链、GCC、windres 和 Windows SDK，将 <code>GPUI_FXC_PATH</code> 指向 SDK 中的 <code>fxc.exe</code>。在 PowerShell 中运行以下命令。首次构建需要联网下载依赖。</p>
+            <div class="code">
+              <button id="copy">复制命令</button>
+              <pre><code>git clone https://github.com/clickyotter/loretrail.git
 cd loretrail
 cargo build --release --workspace --locked -j 1
 .\target\release\LoreTrail.exe --domain demo</code></pre>
-          </div>
-          <p>首次构建需要联网下载依赖。打开演示分区，搜索「上传 403」即可开始。</p>
-          <div class="more">
-            <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.4.0">下载 0.4.0 ↗</a>
-            <a href="https://github.com/clickyotter/loretrail/blob/main/README.zh-CN.md#从源码构建">完整构建指南 ↗</a>
-            <a href="https://github.com/clickyotter/loretrail/blob/main/docs/验证记录.md">测试记录 ↗</a>
-            <a href="https://github.com/clickyotter/loretrail/issues">反馈问题 ↗</a>
-          </div>
+            </div>
+            <div class="links">
+              <a href="https://github.com/clickyotter/loretrail/blob/main/README.zh-CN.md#从源码构建">完整构建指南 ↗</a>
+              <a href="https://github.com/clickyotter/loretrail/blob/main/docs/验证记录.md">测试记录 ↗</a>
+            </div>
+          </details>
         </div>
       </section>
     </main>
-    <footer class="bound row">
-      <a href="https://clickyotter.github.io/">← ClickyOtter 的个人主页</a>
-      <a href="#top">回到顶部 ↑</a>
+    <footer class="bound">
+      <a href="#top" class="brand"><img src="mark.svg" width="40" height="32" alt="" />知迹 <b>LoreTrail</b></a>
+      <div class="links">
+        <a href="https://clickyotter.github.io/">ClickyOtter 个人主页 ↗</a>
+        <a href="https://github.com/clickyotter/loretrail/issues">反馈问题 ↗</a>
+        <a href="#top">回到顶部 ↑</a>
+      </div>
     </footer>
   </body>
 </html>
