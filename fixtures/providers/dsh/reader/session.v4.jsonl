@@ -1,0 +1,5 @@
+{"type":"session","version":4,"id":"reader-format","createdAt":1796358000000,"cwd":"D:/Demo/reader"}
+{"type":"turn/start","seq":0,"time":1796358000000,"data":{}}
+{"seq":1,"time":1796358000000,"type":"user/message","data":{"source":{"kind":"user"},"content":[{"type":"text","text":"阅读器排版测试"}]}}
+{"seq":2,"time":1796358000000,"type":"assistant/message","data":{"message":{"content":[{"type":"text","text":"待验证窄屏下中英文混排的换行。"}]}}}
+{"type":"turn/end","seq":3,"time":1796358000000,"data":{}}

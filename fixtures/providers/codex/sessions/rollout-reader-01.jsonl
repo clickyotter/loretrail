@@ -1,0 +1,5 @@
+{"type":"session_meta","timestamp":"2026-12-10T11:40:00Z","payload":{"id":"reader-01","cwd":"D:/Demo/reader","source":"cli"}}
+{"type":"event_msg","timestamp":"2026-12-10T11:40:00Z","payload":{"type":"task_started"}}
+{"type":"response_item","timestamp":"2026-12-10T11:40:00Z","payload":{"type":"message","role":"user","id":"reader-01-m1","content":[{"type":"input_text","text":"为阅读器实现章节快速跳转"}]}}
+{"type":"response_item","timestamp":"2026-12-10T11:40:00Z","payload":{"type":"message","role":"assistant","id":"reader-01-m2","content":[{"type":"output_text","text":"在清单中保留章节 ID，目录变化后仍可定位。"}]}}
+{"type":"event_msg","timestamp":"2026-12-10T11:40:00Z","payload":{"type":"task_complete"}}

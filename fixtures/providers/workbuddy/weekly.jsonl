@@ -1,0 +1,3 @@
+{"type":"session-meta","mode":"自主工作","cwd":"D:/Demo/parcel","sessionId":"weekly"}
+{"type":"message","id":"weekly-m0","timestamp":"2026-12-07T07:18:00Z","role":"user","content":[{"type":"input_text","text":"整理本周的上传服务报告"}]}
+{"type":"message","id":"weekly-m1","timestamp":"2026-12-07T07:18:00Z","role":"assistant","content":[{"type":"output_text","text":"已生成每周质量报告草稿，记录了上传失败率和重试趋势。"}]}

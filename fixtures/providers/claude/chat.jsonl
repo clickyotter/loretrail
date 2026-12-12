@@ -1,0 +1,2 @@
+{"sessionId":"chat","uuid":"chat-m1","timestamp":"2026-11-02T13:20:00Z","cwd":"D:/Demo/personal","type":"user","message":{"role":"user","content":"晚安，讲个笑话吧"}}
+{"sessionId":"chat","uuid":"chat-m2","timestamp":"2026-11-02T13:20:00Z","cwd":"D:/Demo/personal","type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"程序员为什么喜欢黑咖啡？因为不想加太多依赖。"}]}}

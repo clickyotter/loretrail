@@ -1,0 +1,41 @@
+[workspace]
+members = [
+    "crates/session-core",
+    "crates/session-providers",
+    "crates/session-store",
+    "crates/session-app",
+    "crates/session-cli",
+    "crates/session-desktop",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0-preview.1"
+edition = "2024"
+rust-version = "1.96"
+license = "MIT"
+repository = "https://github.com/clickyotter/loretrail"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1"
+blake3 = "1"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+regex = "1"
+uuid = { version = "1", features = ["v4"] }
+tempfile = "3"
+session-core = { path = "crates/session-core" }
+session-providers = { path = "crates/session-providers" }
+session-store = { path = "crates/session-store" }
+session-app = { path = "crates/session-app" }
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.release]
+strip = "debuginfo"
+opt-level = 2

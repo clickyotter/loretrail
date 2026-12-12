@@ -1,0 +1,602 @@
+use super::*;
+
+impl Dashboard {
+    fn total(&self, v: View) -> u32 {
+        self.counts
+            .iter()
+            .filter(|c| self.project.as_ref().is_none_or(|p| p == &c.project))
+            .map(|c| match v {
+                View::All => c.visible,
+                View::Pending => c.pending,
+                View::Keep => c.kept,
+                View::Archive => c.archived,
+                View::Hidden => c.hidden,
+                View::Knowledge => c.assets,
+                _ => 0,
+            })
+            .sum()
+    }
+
+    fn nav(&self, view: View, cx: &mut Context<Self>) -> Stateful<Div> {
+        let active = self.view == view;
+        let fg = if active { WHITE } else { 0xc4d0dc };
+        let number = self.total(view);
+        press(format!("nav-{view:?}"), Ui::Navigate(view), cx)
+            .flex_shrink_0()
+            .h(px(39.))
+            .gap(px(11.))
+            .px(px(12.))
+            .rounded(px(8.))
+            .when(active, |s| s.bg(rgb(0x28444e)))
+            .hover(|s| s.bg(rgb(0x2b4252)))
+            .child(icon(view.glyph(), 17., if active { SEA } else { 0xa9bdcc }))
+            .child(text(view.title(), 14., fg).font_weight(if active {
+                FontWeight::SEMIBOLD
+            } else {
+                FontWeight::NORMAL
+            }))
+            .child(spacer())
+            .when(number > 0, |s| {
+                s.child(
+                    text(number.to_string(), 12., if active { SEA } else { NAV_SUB })
+                        .font_family("Segoe UI"),
+                )
+            })
+    }
+
+    fn sidebar(&self, cx: &mut Context<Self>) -> Div {
+        let demo = self.app.config().demo();
+        let mut links = col()
+            .id("side-scroll")
+            .flex_1()
+            .overflow_y_scroll()
+            .px(px(12.))
+            .gap(px(3.))
+            .child(nav_label("工作台"));
+        for v in [
+            View::All,
+            View::Pending,
+            View::Keep,
+            View::Duplicates,
+            View::Knowledge,
+        ] {
+            links = links.child(self.nav(v, cx));
+        }
+        links = links.child(nav_label("项目"));
+        for (i, item) in std::iter::once(None)
+            .chain(self.counts.iter().map(Some))
+            .enumerate()
+        {
+            let project = item.map(|c| c.project.clone());
+            let selected = project == self.project;
+            let label = project.clone().unwrap_or_else(|| "全部项目".into());
+            let color = [0x91a4b8, 0x5fd0b9, 0x91a9ed, 0xe1ad79, 0xd3a1d7][i % 5];
+            links = links.child(
+                press(format!("project-{i}"), Ui::Project(project), cx)
+                    .h(px(34.))
+                    .flex_shrink_0()
+                    .rounded(px(7.))
+                    .px(px(13.))
+                    .gap(px(12.))
+                    .hover(|s| s.bg(rgb(NAV_HOVER)))
+                    .when(selected, |s| s.bg(rgb(NAV_HOVER)))
+                    .child(if i == 0 {
+                        row().w(px(16.)).child(icon("folder", 16., 0xadc1d3))
+                    } else {
+                        row()
+                            .w(px(16.))
+                            .justify_center()
+                            .child(div().size(px(7.)).rounded(px(3.)).bg(rgb(color)))
+                    })
+                    .child(
+                        text(label, 13.5, if selected { WHITE } else { 0xc4d0dc })
+                            .truncate()
+                            .flex_1(),
+                    )
+                    .when_some(item, |s, c| {
+                        s.child(text(c.visible.to_string(), 12., NAV_SUB))
+                    }),
+            );
+        }
+        links = links
+            .child(nav_label("整理"))
+            .child(self.nav(View::Suggestions, cx))
+            .child(self.nav(View::Archive, cx))
+            .child(self.nav(View::Hidden, cx))
+            .child(div().h(px(16.)).flex_shrink_0());
+        col()
+            .w(px(if self.small { 170. } else { 208. }))
+            .h_full()
+            .flex_shrink_0()
+            .bg(rgb(NAV))
+            .child(
+                row()
+                    .h(px(76.))
+                    .flex_shrink_0()
+                    .px(px(if self.small { 14. } else { 20. }))
+                    .gap(px(10.))
+                    .child(
+                        row()
+                            .justify_center()
+                            .size(px(35.))
+                            .rounded(px(10.))
+                            .bg(rgb(0x0d967d))
+                            .child(icon("brand", 24., WHITE)),
+                    )
+                    .child(
+                        col()
+                            .gap(px(1.))
+                            .child(bold("LoreTrail", 20., WHITE).font_family("Segoe UI"))
+                            .child(text("知迹 · 本地会话", 11., NAV_SUB)),
+                    ),
+            )
+            .child(links)
+            .child(
+                col()
+                    .px(px(12.))
+                    .py(px(12.))
+                    .gap(px(5.))
+                    .flex_shrink_0()
+                    .border_t_1()
+                    .border_color(rgb(0x2a3a49))
+                    .child(self.nav(View::Sources, cx))
+                    .child(
+                        press("domain", Ui::Domain, cx)
+                            .rounded(px(8.))
+                            .bg(rgb(NAV_HOVER))
+                            .gap(px(10.))
+                            .p(px(11.))
+                            .hover(|s| s.bg(rgb(0x2a4253)))
+                            .child(icon("shield", 18., SEA))
+                            .child(
+                                col()
+                                    .flex_1()
+                                    .child(
+                                        bold(
+                                            if demo {
+                                                "演示分区".into()
+                                            } else {
+                                                self.app.config().domain.clone()
+                                            },
+                                            13.,
+                                            WHITE,
+                                        )
+                                        .truncate(),
+                                    )
+                                    .child(text(
+                                        if demo {
+                                            "仅含合成示例"
+                                        } else {
+                                            "本地独立索引"
+                                        },
+                                        11.,
+                                        NAV_SUB,
+                                    )),
+                            )
+                            .child(icon("right", 14., NAV_SUB)),
+                    ),
+            )
+    }
+
+    fn toolbar(&self, cx: &mut Context<Self>) -> Div {
+        let busy = self.busy.is_some();
+        let bar = row()
+            .px(px(if self.small { 16. } else { 24. }))
+            .h(px(70.))
+            .gap(px(13.))
+            .bg(rgb(WHITE))
+            .flex_shrink_0()
+            .border_b_1()
+            .border_color(rgb(BORDER))
+            .child(
+                bold(self.view.title(), 20., INK)
+                    .whitespace_nowrap()
+                    .flex_shrink_0(),
+            )
+            .when_some(self.project.as_ref(), |s, p| {
+                s.child(
+                    text(format!(" /  {p}"), 14., MUTED)
+                        .truncate()
+                        .max_w(px(145.)),
+                )
+            })
+            .child(spacer());
+        bar.when(self.view != View::Sources, |s| {
+            s.child(
+                row()
+                    .w(px(if self.small { 245. } else { 370. }))
+                    .min_w(px(145.))
+                    .h(px(37.))
+                    .gap(px(8.))
+                    .px(px(11.))
+                    .rounded(px(8.))
+                    .border_1()
+                    .border_color(rgb(BORDER))
+                    .bg(rgb(0xf8fafb))
+                    .child(icon("search", 17., MUTED))
+                    .child(self.search.clone())
+                    .when(self.phrase.is_empty() && !self.small, |s| {
+                        s.child(
+                            text("Ctrl F", 11., SUB)
+                                .px(px(6.))
+                                .rounded(px(4.))
+                                .border_1()
+                                .border_color(rgb(BORDER))
+                                .whitespace_nowrap(),
+                        )
+                    })
+                    .when(!self.phrase.is_empty(), |s| {
+                        s.child(icon_button("clear-search", "x", Ui::ClearSearch, cx))
+                    }),
+            )
+        })
+        .child(
+            press(
+                "refresh",
+                if busy { Ui::CancelScan } else { Ui::Refresh },
+                cx,
+            )
+            .px(px(11.))
+            .gap(px(7.))
+            .rounded(px(8.))
+            .border_1()
+            .border_color(rgb(BORDER))
+            .flex_shrink_0()
+            .h(px(36.))
+            .hover(|s| s.bg(rgb(BG)))
+            .child(icon(
+                if busy { "x" } else { "refresh" },
+                16.,
+                if busy { AMBER } else { BODY },
+            ))
+            .child(text(if busy { "停止刷新" } else { "刷新" }, 13., BODY)),
+        )
+        .child(icon_button("help", "info", Ui::Help, cx))
+    }
+
+    fn filters(&self, cx: &mut Context<Self>) -> Div {
+        let mut bar = row()
+            .px(px(if self.small { 12. } else { 21. }))
+            .h(px(52.))
+            .gap(px(4.))
+            .bg(rgb(WHITE))
+            .flex_shrink_0()
+            .border_b_1()
+            .border_color(rgb(BORDER));
+        if self.view == View::Knowledge {
+            bar = bar
+                .child(icon("shield", 16., GREEN))
+                .child(meta("仅显示已采纳的知识"))
+                .child(spacer())
+                .child(link("export", "导出 Markdown", Ui::Export, cx));
+        } else if !self.checks.is_empty() {
+            let recovery = matches!(self.view, View::Archive | View::Hidden);
+            bar = bar
+                .child(bold(format!("已选 {} 条", self.checks.len()), 13., GREEN))
+                .child(spacer())
+                .child(link("clear-checks", "取消选择", Ui::ClearChecks, cx))
+                .child(button("tag-batch", "加标签", Ui::Tag, false, cx))
+                .when(!recovery, |s| {
+                    s.child(button(
+                        "batch-keep",
+                        "保留",
+                        Ui::Review(ReviewAction::Keep),
+                        false,
+                        cx,
+                    ))
+                    .child(button(
+                        "batch-h",
+                        "隐藏",
+                        Ui::Review(ReviewAction::Hide),
+                        false,
+                        cx,
+                    ))
+                    .child(button(
+                        "batch-a",
+                        "本地归档",
+                        Ui::Review(ReviewAction::Archive),
+                        true,
+                        cx,
+                    ))
+                })
+                .when(recovery, |s| {
+                    s.child(button(
+                        "batch-restore",
+                        "恢复展示",
+                        Ui::Review(ReviewAction::Restore),
+                        true,
+                        cx,
+                    ))
+                });
+        } else {
+            bar = bar.child(chip(
+                "provider-all",
+                "全部来源",
+                self.provider.is_none(),
+                Ui::Provider(None),
+                cx,
+            ));
+            for p in Provider::ALL {
+                bar = bar.child(chip(
+                    format!("provider-{p}"),
+                    p.label(),
+                    self.provider == Some(p),
+                    Ui::Provider(Some(p)),
+                    cx,
+                ));
+            }
+            bar = bar
+                .child(spacer())
+                .when(self.filters.active(), |s| {
+                    s.child(link("reset", "清除", Ui::Reset, cx))
+                })
+                .child(
+                    press("filters", Ui::Filters, cx)
+                        .gap(px(6.))
+                        .px(px(10.))
+                        .h(px(31.))
+                        .rounded(px(6.))
+                        .flex_shrink_0()
+                        .hover(|s| s.bg(rgb(TINT)))
+                        .child(icon("filter", 16., GREEN))
+                        .child(text(
+                            if self.filters.active() {
+                                "已筛选"
+                            } else {
+                                "筛选"
+                            },
+                            13.,
+                            GREEN,
+                        )),
+                );
+        }
+        bar
+    }
+
+    fn session_row(&self, hit: &Hit, index: usize, cx: &mut Context<Self>) -> Stateful<Div> {
+        let c = &hit.card;
+        let id = c.id();
+        let checked = self.checks.contains(&id);
+        let active = self.selected.as_ref() == Some(&id);
+        let p = c.head.key.agent;
+        let show_sub = c.head.relation.is_some();
+        let desc = if let Some(ref snippet) = hit.snippet {
+            snippet.clone()
+        } else {
+            let mut bits = vec![c.head.project.clone(), c.assessment.class.label().into()];
+            if c.head.coverage != Coverage::Fresh {
+                bits.push(c.head.coverage.label().into());
+            } else if c.head.activity == Activity::Running {
+                bits.push("回合未结束".into());
+            } else if c.head.archive == Archive::Archived {
+                bits.push("原生已归档".into());
+            } else if c.duplicate_of.is_some() {
+                bits.push("重复副本".into());
+            } else if c.review != ReviewState::Pending {
+                bits.push(c.review.label().into());
+            } else {
+                bits.push(c.assessment.suggested.clone());
+            }
+            bits.join("   ·   ")
+        };
+        press(format!("session-{index}"), Ui::Select(id.clone()), cx)
+            .w_full()
+            .flex_shrink_0()
+            .gap(px(9.))
+            .px(px(if self.small { 10. } else { 15. }))
+            .py(px(13.))
+            .border_b_1()
+            .border_color(rgb(BORDER))
+            .bg(rgb(if active { 0xeaf6f2 } else { WHITE }))
+            .hover(move |s| s.bg(rgb(if active { 0xe3f3ed } else { 0xf6f9fa })))
+            .child(
+                press(format!("check-{index}"), Ui::Check(id), cx)
+                    .size(px(16.))
+                    .flex_shrink_0()
+                    .justify_center()
+                    .rounded(px(4.))
+                    .border_1()
+                    .border_color(rgb(if checked { GREEN } else { 0xc6d1da }))
+                    .bg(rgb(if checked { GREEN } else { WHITE }))
+                    .hover(|s| s.border_color(rgb(GREEN)))
+                    .when(checked, |s| s.child(icon("check", 13., WHITE))),
+            )
+            .child(
+                col()
+                    .flex_1()
+                    .gap(px(5.))
+                    .child(
+                        row()
+                            .gap(px(7.))
+                            .child(provider_mark(p))
+                            .child(text(p.label(), 12., MUTED).font_family("Segoe UI"))
+                            .when(show_sub, |s| s.child(badge("分支", MUTED, 0xe6ebf1)))
+                            .when(c.knowledge_count > 0, |s| s.child(icon("book", 14., GREEN)))
+                            .child(spacer())
+                            .child(
+                                text(short_time(c.head.updated), 12., MUTED)
+                                    .font_family("Segoe UI"),
+                            ),
+                    )
+                    .child(
+                        bold(
+                            c.head.title.clone(),
+                            14.5,
+                            if active { 0x075f50 } else { INK },
+                        )
+                        .truncate(),
+                    )
+                    .child(text(desc, 12., MUTED).truncate()),
+            )
+    }
+
+    fn results_list(&self, cx: &mut Context<Self>) -> Div {
+        let mut list = col()
+            .id("results-scroll")
+            .flex_1()
+            .overflow_y_scroll()
+            .track_scroll(&self.list_scroll);
+        if self.view == View::Knowledge {
+            for (i, a) in self.library.iter().enumerate() {
+                let active = self.selected.as_ref() == Some(&a.id);
+                list = list.child(
+                    press(format!("asset-{i}"), Ui::Select(a.id.clone()), cx)
+                        .w_full()
+                        .flex_shrink_0()
+                        .p(px(16.))
+                        .border_b_1()
+                        .border_color(rgb(BORDER))
+                        .bg(rgb(if active { 0xeaf6f2 } else { WHITE }))
+                        .hover(|s| s.bg(rgb(0xeef6f4)))
+                        .child(
+                            col()
+                                .flex_1()
+                                .gap(px(8.))
+                                .child(
+                                    row()
+                                        .gap(px(8.))
+                                        .child(badge(a.kind.label(), GREEN, TINT))
+                                        .child(meta(format!("v{}", a.version)))
+                                        .child(spacer())
+                                        .child(meta(short_time(a.saved_at))),
+                                )
+                                .child(bold(a.body.clone(), 14., INK).truncate())
+                                .child(
+                                    text(
+                                        format!("{}   ·   {}", a.project, a.provider.label()),
+                                        12.,
+                                        MUTED,
+                                    )
+                                    .truncate(),
+                                ),
+                        ),
+                );
+            }
+        } else {
+            for (i, h) in self.results.iter().enumerate() {
+                list = list.child(self.session_row(h, i, cx));
+            }
+        }
+        let n = if self.view == View::Knowledge {
+            self.library.len()
+        } else {
+            self.results.len()
+        };
+        let top = self.page * PAGE;
+        let page = if n == 0 {
+            "0 条".to_string()
+        } else {
+            format!("{} – {} 条", top + 1, top + n)
+        };
+        let heading = match self.view {
+            View::Knowledge => "最近更新",
+            View::Duplicates => "同项目文本一致",
+            View::Suggestions => "待核对的短期闲聊与空记录",
+            _ => "最近活动",
+        };
+        col()
+            .h_full()
+            .w(px(if self.small { 296. } else { 382. }))
+            .flex_shrink_0()
+            .bg(rgb(WHITE))
+            .border_r_1()
+            .border_color(rgb(BORDER))
+            .child(
+                row()
+                    .h(px(40.))
+                    .flex_shrink_0()
+                    .px(px(17.))
+                    .border_b_1()
+                    .border_color(rgb(BORDER))
+                    .child(meta(heading))
+                    .child(spacer())
+                    .child(meta(page)),
+            )
+            .child(list)
+            .child(
+                row()
+                    .h(px(42.))
+                    .flex_shrink_0()
+                    .gap(px(7.))
+                    .px(px(13.))
+                    .border_t_1()
+                    .border_color(rgb(BORDER))
+                    .child(meta(if self.view.sessions() {
+                        "勾选可批量审阅"
+                    } else {
+                        "按版本保存"
+                    }))
+                    .child(spacer())
+                    .when(self.page > 0, |s| {
+                        s.child(icon_button("prev", "left", Ui::Page(false), cx))
+                    })
+                    .child(meta(format!("第 {} 页", self.page + 1)))
+                    .when(self.more, |s| {
+                        s.child(icon_button("next", "right", Ui::Page(true), cx))
+                    }),
+            )
+    }
+
+    pub(super) fn notice_bar(&self, cx: &mut Context<Self>) -> Div {
+        let Some((error, message)) = &self.notice else {
+            return div();
+        };
+        let fg = if *error { RED } else { GREEN };
+        row()
+            .w_full()
+            .gap(px(8.))
+            .px(px(16.))
+            .py(px(5.))
+            .bg(rgb(if *error { ROSE } else { TINT }))
+            .flex_shrink_0()
+            .child(icon(if *error { "info" } else { "check" }, 16., fg))
+            .child(text(message.clone(), 13., fg).flex_1())
+            .child(icon_button("dismiss", "x", Ui::Dismiss, cx))
+    }
+}
+
+impl Render for Dashboard {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.small = window.viewport_size().width < px(1160.);
+        let content = if self.view == View::Sources {
+            self.sources(cx)
+        } else {
+            let body = if self.view == View::Knowledge {
+                self.knowledge(cx)
+            } else {
+                self.session(cx)
+            };
+            col().flex_1().child(self.filters(cx)).child(
+                row()
+                    .items_stretch()
+                    .min_h_0()
+                    .flex_1()
+                    .child(self.results_list(cx))
+                    .child(body),
+            )
+        };
+        let modal = self.dialog.is_some();
+        row()
+            .relative()
+            .size_full()
+            .overflow_hidden()
+            .bg(rgb(BG))
+            .text_color(rgb(INK))
+            .font_family("Microsoft YaHei UI")
+            .text_size(px(14.))
+            .track_focus(&self.focus)
+            .on_key_down(cx.listener(Self::key_down))
+            .child(self.sidebar(cx))
+            .child(
+                col()
+                    .h_full()
+                    .flex_1()
+                    .child(self.toolbar(cx))
+                    .when(!modal && self.notice.is_some(), |s| {
+                        s.child(self.notice_bar(cx))
+                    })
+                    .child(content),
+            )
+            .when(modal, |s| s.child(self.dialog_view(window, cx)))
+    }
+}

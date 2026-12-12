@@ -1,0 +1,5 @@
+{"type":"session","version":4,"id":"queue","createdAt":1796984400000,"cwd":"D:/Demo/parcel"}
+{"type":"turn/start","seq":0,"time":1796984400000,"data":{}}
+{"seq":1,"time":1796984400000,"type":"user/message","data":{"source":{"kind":"user"},"content":[{"type":"text","text":"设计大文件上传队列"}]}}
+{"seq":2,"time":1796984400000,"type":"assistant/message","data":{"message":{"content":[{"type":"text","text":"确认单文件分块、三个并发请求的方案。"}]}}}
+{"seq":3,"time":1796984400000,"type":"user/message","data":{"source":{"kind":"user"},"content":[{"type":"text","text":"待办：实现暂停后重新获取凭证。"}]}}

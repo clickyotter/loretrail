@@ -1,0 +1,2 @@
+{"sessionId":"retry","uuid":"retry-m1","timestamp":"2026-12-10T16:40:00Z","cwd":"D:/Demo/parcel","type":"user","message":{"role":"user","content":"上传 403 的复测清单"}}
+{"sessionId":"retry","uuid":"retry-m2","timestamp":"2026-12-10T16:40:00Z","cwd":"D:/Demo/parcel","type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"经验是同时验证超时、并发和跨窗口刷新，测试报告已保存到 qa/upload.md。"}]}}

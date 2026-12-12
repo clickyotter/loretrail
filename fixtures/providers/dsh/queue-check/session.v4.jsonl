@@ -1,0 +1,5 @@
+{"type":"session","version":4,"id":"queue-check","createdAt":1796984200000,"cwd":"D:/Demo/parcel","origin":"subagent","delegationDepth":1,"parentSession":"queue"}
+{"type":"turn/start","seq":0,"time":1796984200000,"data":{}}
+{"seq":1,"time":1796984200000,"type":"user/message","data":{"source":{"kind":"user"},"content":[{"type":"text","text":"检查上传队列并发限制"}]}}
+{"seq":2,"time":1796984200000,"type":"assistant/message","data":{"message":{"content":[{"type":"text","text":"根因是旧请求释放前启动了新任务。"}]}}}
+{"type":"turn/end","seq":3,"time":1796984200000,"data":{}}

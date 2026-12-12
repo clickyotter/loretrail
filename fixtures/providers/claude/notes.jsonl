@@ -1,0 +1,3 @@
+{"sessionId":"notes","uuid":"notes-m1","timestamp":"2026-12-09T15:30:00Z","cwd":"D:/Demo/reader","type":"user","message":{"role":"user","content":"整理读书笔记导出方案"}}
+{"sessionId":"notes","uuid":"notes-m2","timestamp":"2026-12-09T15:30:00Z","cwd":"D:/Demo/reader","type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"为每条笔记保留书籍 ID 和原文定位。"}]}}
+{"sessionId":"notes","uuid":"notes-m3","timestamp":"2026-12-09T15:30:00Z","cwd":"D:/Demo/reader","type":"user","message":{"role":"user","content":"决定使用 Markdown，保留原文引用和笔记时间。"}}

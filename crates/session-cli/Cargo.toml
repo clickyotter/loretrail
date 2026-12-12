@@ -1,0 +1,24 @@
+[package]
+name = "session-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "sessionctl"
+path = "src/main.rs"
+
+[dependencies]
+session-core.workspace = true
+session-app.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+zeroize = "1"
+
+[dev-dependencies]
+tempfile.workspace = true

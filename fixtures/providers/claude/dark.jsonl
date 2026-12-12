@@ -1,0 +1,2 @@
+{"sessionId":"dark","uuid":"dark-m1","timestamp":"2026-12-09T10:10:00Z","cwd":"D:/Demo/reader","type":"user","message":{"role":"user","content":"整理阅读器暗色主题设计"}}
+{"sessionId":"dark","uuid":"dark-m2","timestamp":"2026-12-09T10:10:00Z","cwd":"D:/Demo/reader","type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"决定先保留三级灰阶，使用书签颜色标出重点。"}]}}
