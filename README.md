@@ -91,27 +91,11 @@ On Windows use `.\sessionctl.exe`. Expect three hits, then two with the Codex fi
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    A["Known client folders · manual imports"] --> R["26 readers · scope and redaction"]
-    R --> I[("SQLite · WAL · FTS5")]
-    I --> D["Search · rules · duplicates"]
-    D --> U["GPUI · sessionctl"]
-    U --> K["Reviewed knowledge and versions"]
-    U --> S{"Review excerpts and destination"}
-    S --> M["Local CLI or model API"]
-    M --> A["Cited drafts and cleanup advice"]
-    A --> U
-    K --> E["Markdown · MCP"]
-    K -.->|"Verify evidence"| R
-    U --> P{"Preview and confirm"}
-    P --> L["Local review and audit"]
-    P -->|"Explicit opt-in"| C["Codex app-server"]
-    C --> V["Read back and reindex"]
-    V --> I
-```
+![Local history flows through 26 read-only adapters into SQLite and session review. AI, saved knowledge, local actions and the Codex bridge each require a user decision.](docs/architecture-en.svg)
 
-The readers have no mutation API. The optional native bridge runs separately from indexing. A source key combines agent, profile, host and native identity. The message reference also checks position and content so a similar-looking message cannot silently take its place.
+**Follow the cyan arrows to review a session.** All 26 adapters open their sources read-only. Search, scoring and duplicate detection run locally. The desktop sends excerpts to an AI tool only after you check the destination and approve the selection. Its drafts and cleanup suggestions return to you for review.
+
+**Trace a decision back to its source.** LoreTrail identifies the session by client, profile, host and native ID, then checks the message position and content. Local archiving leaves that history intact. Changing Codex history requires separate authorization. The bridge checks the result after each action.
 
 ## Connect your own history
 

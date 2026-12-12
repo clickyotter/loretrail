@@ -44,7 +44,9 @@ try {
     $meta = cargo metadata --format-version 1 --filter-platform $target @flags | ConvertFrom-Json -AsHashtable -Depth 80
     if ($LASTEXITCODE -ne 0) { throw 'Cargo metadata failed.' }
     $release = Join-Path $meta.target_directory 'release'
-    $inputs = @('LICENSE','README.md','README.en.md','README.zh-CN.md','README.ja.md','docs\compatibility.md','docs\themes.md','docs\ai.md','docs\ai-review.jpg','docs\themes\orbit.json','docs\themes\trail.json','docs\themes\iris.json','docs\themes\shoal.json','docs\themes\ember.json','docs\themes\aurora.json','docs\dashboard.jpg','docs\readers.jpg','docs\themes.jpg','docs\infinity.webp','CONTRIBUTING.md','快速开始.txt','docs\架构与路线图.md','docs\验证记录.md','docs\接入与使用.md',
+    $inputs = @('LICENSE','README.md','README.en.md','README.zh-CN.md','README.ja.md','docs\compatibility.md','docs\themes.md','docs\ai.md','docs\ai-review.jpg',
+        'docs\architecture-en.svg','docs\architecture-zh-CN.svg','docs\architecture-ja.svg',
+        'docs\themes\orbit.json','docs\themes\trail.json','docs\themes\iris.json','docs\themes\shoal.json','docs\themes\ember.json','docs\themes\aurora.json','docs\dashboard.jpg','docs\readers.jpg','docs\themes.jpg','docs\infinity.webp','CONTRIBUTING.md','快速开始.txt','docs\架构与路线图.md','docs\验证记录.md','docs\接入与使用.md',
         'THIRD_PARTY\说明.md','THIRD_PARTY\GPUI-APACHE-2.0.txt','THIRD_PARTY\SUPPLEMENTAL-NOTICES.txt')
     foreach ($inputFile in $inputs) {
         if (-not (Test-Path -LiteralPath (Join-Path $root $inputFile) -PathType Leaf)) { throw "Missing handoff file $inputFile" }
