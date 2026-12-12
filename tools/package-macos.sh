@@ -26,7 +26,7 @@ test -s "$app/Contents/Resources/LoreTrail.icns"
 cp LICENSE README*.md CONTRIBUTING.md "$base/"
 mkdir -p "$base/docs" "$base/THIRD_PARTY"
 cp docs/{接入与使用,架构与路线图,验证记录,compatibility}.md "$base/docs/"
-cp docs/{dashboard,readers}.jpg "$base/docs/"
+cp docs/{dashboard,readers}.jpg docs/infinity.webp "$base/docs/"
 cp THIRD_PARTY/*.txt THIRD_PARTY/说明.md "$base/THIRD_PARTY/"
 git ls-files -z 'fixtures/providers/*.jsonl' | while IFS= read -r -d '' file; do
     mkdir -p "$base/$(dirname "$file")"

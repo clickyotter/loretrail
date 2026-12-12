@@ -11,6 +11,10 @@
 
 A week ago, one of your coding agents figured out why uploads returned `403`. Which session was it? LoreTrail searches local histories across **26 agent families**, lets you save a reviewed answer, and links it back to the message that supports it. Built with Rust, GPUI and SQLite. No model key or account needed for local search.
 
+[Project site](https://clickyotter.github.io/loretrail/) · [Interactive demo](https://clickyotter.github.io/loretrail/#demo) · [View the original example at record 5](fixtures/providers/codex/sessions/rollout-demo-403.jsonl#L5)
+
+Our goal is to support every AI coding harness. The web demo uses three fictional sessions and resets on reload.
+
 ## Download
 
 | Platform | Desktop | Portable bundle with CLI |
@@ -51,6 +55,13 @@ On Windows use `.\sessionctl.exe`. Expect three hits, then two with the Codex fi
 | Clear a backlog | Review the signals behind each suggestion, see duplicate groups, lock important work and preview local changes in batches. |
 | Preserve a decision | Accept a fact, fix, result or open task. Keep version history and a separate source excerpt. An excerpt establishes what was said. Verify delivery independently. |
 | Reuse an answer | Export Markdown to a new file, optionally in Obsidian, or grant a read-only MCP client access to reviewed knowledge in one project. |
+
+<details>
+<summary>Interactive demo</summary>
+
+[![Project site](docs/infinity.webp)](https://clickyotter.github.io/loretrail/#demo)
+
+</details>
 
 ## Architecture
 

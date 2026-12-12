@@ -11,6 +11,10 @@
 
 上周排查上传 `403`，到底在哪个会话里找到了原因？知迹可以在 **26 类智能体** 的本地记录里搜索，把你确认过的解决办法存入知识库，再从知识条目跳回当时的那条消息。基于 Rust、GPUI 和 SQLite，离线检索无需账号或模型密钥。
 
+[项目主页](https://clickyotter.github.io/loretrail/) · [在线交互演示](https://clickyotter.github.io/loretrail/#demo) · [查看示例的原始记录 5](fixtures/providers/codex/sessions/rollout-demo-403.jsonl#L5)
+
+我们的目标是支持市面上所有 AI 编程 Harness。在线演示使用三个虚构会话，刷新页面即可重置。
+
 ## 下载
 
 | 平台 | 桌面应用 | 含命令行的便携包 |
@@ -51,6 +55,13 @@ Windows 下把 `./sessionctl` 换成 `.\sessionctl.exe`。两次搜索应依次�
 | 会话太多，怕误删 | 先看分类理由、重复组和未完成事项。可以锁定重要会话，也可以批量预览同项目的本地整理操作。 |
 | 想把讨论结论留给下次 | 将事实、决策、成果、经验或待办采纳为知识，保留版本与独立摘录。原话能证明讨论内容，实际交付还需核查。 |
 | 换了智能体，希望复用经验 | 可选导出 Markdown 到新文件或 Obsidian，也可为指定项目短期授权只读 MCP，分享已采纳的知识。 |
+
+<details>
+<summary>在线交互演示</summary>
+
+[![项目主页](docs/infinity.webp)](https://clickyotter.github.io/loretrail/#demo)
+
+</details>
 
 ## 系统架构
 

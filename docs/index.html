@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>知迹 LoreTrail · 在本地找回 AI 编程决策</title>
+    <meta
+      name="description"
+      content="搜索 Codex、Claude Code 等 26 类客户端的本地会话。把值得留下的决定保存为知识，随时回到那条原始消息。"
+    />
+    <meta name="theme-color" content="#030406" />
+    <meta property="og:image" content="https://clickyotter.github.io/loretrail/infinity.webp" />
+    <link rel="canonical" href="https://clickyotter.github.io/loretrail/" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="trail.css?v=2" />
+    <script src="trail.js?v=2" defer></script>
+  </head>
+  <body id="top">
+    <header>
+      <div class="bound row">
+        <a href="#top" class="brand">
+          <img src="mark.svg" alt="" width="39" height="39" />
+          知迹
+          <b>LoreTrail</b>
+        </a>
+        <nav>
+          <a href="#demo">交互演示</a>
+          <a href="#support">支持范围</a>
+          <a href="#privacy">数据与隐私</a>
+          <a href="#start">快速开始</a>
+        </nav>
+        <a class="git" href="https://github.com/clickyotter/loretrail">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.58.11.79-.25.79-.55v-2.14c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.57-.29-5.28-1.28-5.28-5.72 0-1.26.45-2.3 1.2-3.1-.12-.3-.52-1.48.11-3.07 0 0 .98-.31 3.18 1.19a11 11 0 0 1 5.8 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.59.24 2.77.12 3.06.74.81 1.19 1.85 1.19 3.11 0 4.45-2.71 5.42-5.3 5.71.42.37.79 1.07.79 2.16v3.16c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .7Z"
+            />
+          </svg>
+          GitHub ↗
+        </a>
+      </div>
+    </header>
+    <main>
+      <section class="hero bound">
+        <div class="copy">
+          <div class="label">
+            <i></i>
+            本地优先 &nbsp; / &nbsp; AI 编程记忆库
+          </div>
+          <h1>
+            换个 Harness，
+            <br />
+            <span>思路不断线。</span>
+          </h1>
+          <p>
+            用知迹跨工具搜索本地 AI 编程会话。<br />保存关键决定，随时回到当时的原话。
+          </p>
+          <div class="vision">我们的目标是支持市面上所有 AI 编程 Harness。</div>
+          <div class="buttons">
+            <a class="cta" href="#demo">
+              <svg width="17" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                <path fill="currentColor" d="M3 1v16l13-8z" />
+              </svg>
+              试用交互演示
+            </a>
+            <a class="line" href="#start">
+              下载桌面版
+              <span>↓</span>
+            </a>
+          </div>
+          <div class="meta">Windows x64 · macOS &nbsp; / &nbsp; 0.2.0 &nbsp; / &nbsp; MIT</div>
+        </div>
+        <div class="flux" aria-hidden="true">
+          <img src="infinity.webp" width="1923" height="818" alt="" />
+          <svg viewBox="0 0 1923 818" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              id="track"
+              d="M1341 380 C1041 180 707 251 741 497 C782 821 1230 441 1341 380 C1670 33 1848 -1 1832 283 C1799 601 1548 495 1341 380Z"
+            />
+            <path
+              id="orbit"
+              d="M1341 380 C1036 -37 719 248 876 543 C1057 930 1391 403 1601 271 C1872 100 1917 504 1608 561 C1460 589 1389 469 1341 380Z"
+            />
+            <use href="#track" stroke="#66ebff" stroke-width="1.1" opacity=".48" />
+            <use href="#orbit" stroke="#c5afff" stroke-width="1" opacity=".35" />
+          </svg>
+          <div class="core"></div>
+        </div>
+      </section>
+      <div class="sources bound" id="support">
+        <span>内置演示的会话格式</span>
+        <strong>Codex</strong>
+        <strong>Claude Code</strong>
+        <strong>DeepSeek Harness</strong>
+        <strong>WorkBuddy</strong>
+      </div>
+      <div class="support-note bound">
+        当前支持 26 类来源，使用合成样本验证。<a href="https://github.com/clickyotter/loretrail/blob/main/docs/compatibility.md">查看全部格式与限制 ↗</a>
+        <a
+          href="https://github.com/clickyotter/loretrail/issues/new?title=Harness%20%E9%80%82%E9%85%8D%E5%BB%BA%E8%AE%AE"
+        >
+          提名下一个 Harness ↗
+        </a>
+      </div>
+      <section id="demo" class="bound section">
+        <div class="eyebrow">01 &nbsp; / &nbsp; INTERACTIVE DEMO</div>
+        <h2>上次的上传 403，有结论了吗？</h2>
+        <p>试着从三个会话里选一条，采纳决定，再回到原始消息。这里只用合成示例，刷新后重置。</p>
+        <div class="workbench">
+          <div class="bar">
+            <span>
+              <img src="mark.svg" width="23" height="23" alt="" />
+              知迹 &nbsp; / &nbsp; 上传服务
+            </span>
+            <button id="reset">↺ 重新体验</button>
+          </div>
+          <div class="panes">
+            <div class="results">
+              <label for="search">搜索会话</label>
+              <div class="field">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="10" cy="10" r="7" />
+                  <path d="m15 15 6 6" />
+                </svg>
+                <input id="search" type="search" value="上传 403" placeholder="试试搜索「上传 403」" />
+              </div>
+              <small id="total" aria-live="polite"></small>
+              <div id="matches"></div>
+            </div>
+            <div id="detail" aria-live="polite">
+              <noscript>请开启 JavaScript 体验会话检索，或直接阅读下方构建指南。</noscript>
+            </div>
+          </div>
+        </div>
+        <p class="note">这是简化的网页演示。桌面版默认打开 14 个示例会话，接入真实日志前需要你指定范围。</p>
+      </section>
+      <section id="privacy" class="bound section">
+        <div class="eyebrow">02 &nbsp; / &nbsp; LOCAL FIRST</div>
+        <h2>你决定哪些记录值得留下。</h2>
+        <div class="cols">
+          <div>
+            <h3>只读接入</h3>
+            <p>
+              按客户端、历史目录和工作目录划定范围。默认只保留元数据，正文检索需另行授权。本地归档只改变大盘。Codex 原生归档和删除须单独授权并逐条确认。
+            </p>
+          </div>
+          <div>
+            <h3>本机索引</h3>
+            <p>
+              SQLite 和 FTS5
+              在本机工作，无需模型密钥。索引库未整库加密，建议使用单一项目的日志副本，避免混入无关记录。
+            </p>
+          </div>
+          <div>
+            <h3>按需分享</h3>
+            <p>
+              手动确认后可导出 Markdown，或通过限时授权让 MCP
+              客户端读取指定项目的知识。摘录要单独授权，接收方可能会转发内容。
+            </p>
+          </div>
+        </div>
+        <a class="textlink" href="https://github.com/clickyotter/loretrail/blob/main/docs/接入与使用.md">
+          阅读接入与授权说明 ↗
+        </a>
+      </section>
+      <section class="start" id="start">
+        <div class="bound">
+          <div class="eyebrow">03 &nbsp; / &nbsp; QUICK START</div>
+          <h2>在 Windows 或 Mac 上试试知迹</h2>
+          <p>
+            从 <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.2.0">GitHub Releases</a> 下载适合系统的 ZIP，解压后即可打开。Mac 也可选对应芯片的 DMG。Windows 版未签名，Mac 版采用临时签名，未经 Apple 公证。
+          </p>
+          <p>
+            如需在 Windows 从源码构建，准备 Rust GNU 工具链、GCC、windres 和 Windows SDK，把
+            <code>GPUI_FXC_PATH</code>
+            指向 SDK 中的
+            <code>fxc.exe</code>
+            。在 PowerShell 中运行以下命令。
+          </p>
+          <div class="code">
+            <button id="copy">复制命令</button>
+            <pre><code>git clone https://github.com/clickyotter/loretrail.git
+cd loretrail
+cargo build --release --workspace --locked -j 1
+.\target\release\LoreTrail.exe --domain demo</code></pre>
+          </div>
+          <p>首次构建需要联网下载依赖。打开演示分区，搜索「上传 403」即可开始。</p>
+          <div class="more">
+            <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.2.0">下载 0.2.0 ↗</a>
+            <a href="https://github.com/clickyotter/loretrail/blob/main/README.zh-CN.md#从源码构建">完整构建指南 ↗</a>
+            <a href="https://github.com/clickyotter/loretrail/blob/main/docs/验证记录.md">测试记录 ↗</a>
+            <a href="https://github.com/clickyotter/loretrail/issues">反馈问题 ↗</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="bound row">
+      <a href="https://clickyotter.github.io/">← ClickyOtter 的个人主页</a>
+      <a href="#top">回到顶部 ↑</a>
+    </footer>
+  </body>
+</html>

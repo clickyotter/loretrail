@@ -11,6 +11,10 @@
 
 先週、アップロードが `403` で失敗した原因をどのセッションで調べたか、覚えていますか。LoreTrail は **26 種類のエージェント** のローカル履歴を横断検索します。確認した解決策を保存し、根拠になったメッセージに戻れます。Rust、GPUI、SQLite で構築され、ローカル検索にアカウントやモデルの API キーは不要です。
 
+[プロジェクトサイト](https://clickyotter.github.io/loretrail/) · [ブラウザーで試す](https://clickyotter.github.io/loretrail/#demo) · [サンプルの記録 5 を読む](fixtures/providers/codex/sessions/rollout-demo-403.jsonl#L5)
+
+すべての AI コーディングハーネスへの対応を目指しています。ブラウザーのデモでは架空の会話を 3 件使用し、再読み込みでリセットされます。
+
 ## ダウンロード
 
 | 環境 | デスクトップ | CLI 同梱の ZIP |
@@ -51,6 +55,13 @@ Windows では `./sessionctl` の代わりに `.\sessionctl.exe` を使います
 | 履歴を整理する | 提案理由と重複グループを確認し、重要な会話を保護します。一括変更は事前に確認できます。 |
 | 判断の経緯を残す | 決定、事実、成果、未完了の作業を記録し、版と引用を保持します。実際の成果物は別に確認してください。 |
 | 別のエージェントで再利用する | Markdown を新しいファイルや Obsidian に書き出すか、プロジェクト単位で確認済みの知識を読み取り専用 MCP に共有できます。 |
+
+<details>
+<summary>ブラウザーで試す</summary>
+
+[![プロジェクトサイト](docs/infinity.webp)](https://clickyotter.github.io/loretrail/#demo)
+
+</details>
 
 ## アーキテクチャ
 
