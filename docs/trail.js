@@ -102,3 +102,30 @@ el('copy').onclick = async () => {
   setTimeout(() => (el('copy').textContent = '复制命令'), 2400)
 }
 reset()
+
+// Points follow two closed paths drawn in the same coordinate space as the light trails.
+const field = document.querySelector('.flux svg')
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+const ns = 'http://www.w3.org/2000/svg'
+function syncLight() {
+  field.querySelectorAll('circle').forEach((el) => el.remove())
+  if (motion.matches) return
+  for (let i = 0; i < 24; i++) {
+    const dot = document.createElementNS(ns, 'circle')
+    dot.setAttribute('r', i % 5 ? '1.9' : '3.5')
+    dot.setAttribute('fill', i % 3 ? '#bffaff' : '#ffffff')
+    const travel = document.createElementNS(ns, 'animateMotion')
+    travel.setAttribute('path', document.getElementById(i % 3 ? 'track' : 'orbit').getAttribute('d'))
+    travel.setAttribute('dur', (i % 3 ? 10 : 14) + 's')
+    travel.setAttribute('begin', -i * 1.731 + 's')
+    travel.setAttribute('repeatCount', 'indefinite')
+    dot.append(travel)
+    field.append(dot)
+  }
+}
+syncLight()
+motion.addEventListener('change', syncLight)
+new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting) field.unpauseAnimations()
+  else field.pauseAnimations()
+}).observe(field)

@@ -8,12 +8,12 @@
       name="description"
       content="搜索 Codex、Claude Code、DeepSeek Harness 和 WorkBuddy 的本地会话。把值得留下的决定保存为知识，随时回到那条原始消息。"
     />
-    <meta name="theme-color" content="#faf7ed" />
-    <meta property="og:image" content="https://clickyotter.github.io/loretrail/summit.webp" />
+    <meta name="theme-color" content="#030406" />
+    <meta property="og:image" content="https://clickyotter.github.io/loretrail/infinity.webp" />
     <link rel="canonical" href="https://clickyotter.github.io/loretrail/" />
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="trail.css" />
-    <script src="trail.js" defer></script>
+    <link rel="stylesheet" href="trail.css?v=2" />
+    <script src="trail.js?v=2" defer></script>
   </head>
   <body id="top">
     <header>
@@ -25,6 +25,7 @@
         </a>
         <nav>
           <a href="#demo">交互演示</a>
+          <a href="#support">支持范围</a>
           <a href="#privacy">数据与隐私</a>
           <a href="#start">快速开始</a>
         </nav>
@@ -43,19 +44,17 @@
         <div class="copy">
           <div class="label">
             <i></i>
-            本地优先 · AI 编程会话搜索
+            本地优先 &nbsp; / &nbsp; AI 编程记忆库
           </div>
           <h1>
-            让每个决定，
+            换个 Harness，
             <br />
-            都有迹可循
-            <span>。</span>
+            <span>思路不断线。</span>
           </h1>
           <p>
-            上次那个报错，最后是怎么修好的？
-            <br />
-            用知迹搜索散落在不同 AI 助手里的对话，保存关键决定，随时回到当时的原话。
+            用知迹跨工具搜索本地 AI 编程会话。<br />保存关键决定，随时回到当时的原话。
           </p>
+          <div class="vision">我们的目标是支持市面上所有 AI 编程 Harness。</div>
           <div class="buttons">
             <a class="cta" href="#demo">
               <svg width="17" height="18" viewBox="0 0 18 18" aria-hidden="true">
@@ -70,20 +69,37 @@
           </div>
           <div class="meta">Windows x64 &nbsp; / &nbsp; 0.1.0-preview.1 &nbsp; / &nbsp; MIT</div>
         </div>
-        <img
-          class="summit"
-          src="summit.webp"
-          alt="登山者沿着橙色山径走向日出下的雪峰"
-          width="1527"
-          height="1030"
-        />
+        <div class="flux" aria-hidden="true">
+          <img src="infinity.webp" width="1923" height="818" alt="" />
+          <svg viewBox="0 0 1923 818" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              id="track"
+              d="M1341 380 C1041 180 707 251 741 497 C782 821 1230 441 1341 380 C1670 33 1848 -1 1832 283 C1799 601 1548 495 1341 380Z"
+            />
+            <path
+              id="orbit"
+              d="M1341 380 C1036 -37 719 248 876 543 C1057 930 1391 403 1601 271 C1872 100 1917 504 1608 561 C1460 589 1389 469 1341 380Z"
+            />
+            <use href="#track" stroke="#66ebff" stroke-width="1.1" opacity=".48" />
+            <use href="#orbit" stroke="#c5afff" stroke-width="1" opacity=".35" />
+          </svg>
+          <div class="core"></div>
+        </div>
       </section>
-      <div class="sources bound">
-        <span>支持四种本地会话格式</span>
+      <div class="sources bound" id="support">
+        <span>当前适配的会话格式</span>
         <strong>Codex</strong>
         <strong>Claude Code</strong>
         <strong>DeepSeek Harness</strong>
         <strong>WorkBuddy</strong>
+      </div>
+      <div class="support-note bound">
+        预览版已适配上面四种日志格式，使用合成样本验证。
+        <a
+          href="https://github.com/clickyotter/loretrail/issues/new?title=Harness%20%E9%80%82%E9%85%8D%E5%BB%BA%E8%AE%AE"
+        >
+          提名下一个 Harness ↗
+        </a>
       </div>
       <section id="demo" class="bound section">
         <div class="eyebrow">01 &nbsp; / &nbsp; INTERACTIVE DEMO</div>

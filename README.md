@@ -4,7 +4,9 @@
 
 [项目主页](https://clickyotter.github.io/loretrail/) · [用示例试一遍](https://clickyotter.github.io/loretrail/#demo) · [从源码构建](#从源码构建) · [接入指南](docs/接入与使用.md) · [English](README.en.md)
 
-[![沿着山路，回到那条消息](docs/summit.webp)](https://clickyotter.github.io/loretrail/)
+**我们的目标是支持市面上所有 AI 编程 Harness。** 当前预览版适配四种本地日志格式，兼容性验证使用合成数据。欢迎[提交下一种格式的需求](https://github.com/clickyotter/loretrail/issues)，请只提供脱敏的结构说明。
+
+[![知迹 · 跨工具搜索与决策回查](docs/infinity.webp)](https://clickyotter.github.io/loretrail/)
 
 上次的上传 403 是怎么修好的？你记得讨论过刷新凭证，却忘了在哪一个项目、哪一次对话里。知迹能在本地搜索 **Codex、Claude Code、DeepSeek Harness 和 WorkBuddy** 的会话，把找到的结论和支持它的原文保存在一起。
 

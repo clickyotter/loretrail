@@ -4,7 +4,9 @@
 
 [Project site](https://clickyotter.github.io/loretrail/) · [Interactive demo](https://clickyotter.github.io/loretrail/#demo) · [Build on Windows](#build-on-windows) · [简体中文](README.md) · [MIT](LICENSE)
 
-[![The trail to the original message](docs/summit.webp)](https://clickyotter.github.io/loretrail/)
+**Our goal is to support every AI coding harness.** The preview currently reads four local log formats. Compatibility tests use synthetic fixtures. [Request another format](https://github.com/clickyotter/loretrail/issues) using a sanitized schema description.
+
+[![LoreTrail · Trace decisions back to their source](docs/infinity.webp)](https://clickyotter.github.io/loretrail/)
 
 You remember fixing an upload failure. Was the decision to retry, change the timeout, or refresh credentials earlier? LoreTrail searches local Codex, Claude Code, DeepSeek Harness and WorkBuddy transcripts. Save a decision in your own words and keep a reference to the original exchange.
 
