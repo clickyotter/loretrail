@@ -762,6 +762,14 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("ctrl-v", Paste, Some("TextInput")),
         KeyBinding::new("ctrl-c", Copy, Some("TextInput")),
         KeyBinding::new("ctrl-x", Cut, Some("TextInput")),
+        #[cfg(target_os = "macos")]
+        KeyBinding::new("cmd-a", SelectAll, Some("TextInput")),
+        #[cfg(target_os = "macos")]
+        KeyBinding::new("cmd-v", Paste, Some("TextInput")),
+        #[cfg(target_os = "macos")]
+        KeyBinding::new("cmd-c", Copy, Some("TextInput")),
+        #[cfg(target_os = "macos")]
+        KeyBinding::new("cmd-x", Cut, Some("TextInput")),
         KeyBinding::new("home", Home, Some("TextInput")),
         KeyBinding::new("end", End, Some("TextInput")),
     ]);

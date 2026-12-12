@@ -4431,7 +4431,7 @@ dependencies = [
 
 [[package]]
 name = "session-app"
-version = "0.1.0-preview.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "argon2",
@@ -4450,7 +4450,7 @@ dependencies = [
 
 [[package]]
 name = "session-cli"
-version = "0.1.0-preview.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -4464,7 +4464,7 @@ dependencies = [
 
 [[package]]
 name = "session-core"
-version = "0.1.0-preview.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "blake3",
@@ -4475,7 +4475,7 @@ dependencies = [
 
 [[package]]
 name = "session-desktop"
-version = "0.1.0-preview.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -4488,7 +4488,7 @@ dependencies = [
 
 [[package]]
 name = "session-providers"
-version = "0.1.0-preview.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "blake3",
@@ -4502,7 +4502,7 @@ dependencies = [
 
 [[package]]
 name = "session-store"
-version = "0.1.0-preview.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "rusqlite",

@@ -537,7 +537,8 @@ impl Dashboard {
                 self.dispatch(Ui::ClearSearch, window, cx);
             }
         } else if self.dialog.is_none()
-            && event.keystroke.modifiers.control
+            && (event.keystroke.modifiers.control
+                || (cfg!(target_os = "macos") && event.keystroke.modifiers.platform))
             && key == "f"
             && self.view != View::Sources
         {

@@ -9,7 +9,7 @@ param(
     [switch] $Offline,
     [switch] $PackOnly,
     [ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$')]
-    [string] $Version = 'v0.1.0-preview.1'
+    [string] $Version = 'v0.2.0'
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
