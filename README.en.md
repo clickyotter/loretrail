@@ -1,31 +1,18 @@
 # LoreTrail · 知迹
 
-[简体中文](README.md) · [Architecture (中文)](docs/架构与路线图.md) · [Test report (中文)](docs/验证记录.md) · [MIT](LICENSE)
+**Recover a coding decision and read the exact message behind it.**
 
-**Find the decision. Follow it back to the message.**
+[Project site](https://clickyotter.github.io/loretrail/) · [Interactive demo](https://clickyotter.github.io/loretrail/#demo) · [Build on Windows](#build-on-windows) · [简体中文](README.md) · [MIT](LICENSE)
 
-LoreTrail is a local Windows desktop app for AI coding sessions. Search across supported transcripts, keep a decision or a workaround in your own words, and return to the evidence when the same problem comes up again. The name pairs *lore*, accumulated know-how, with *trail*, the path back to its source.
+[![The trail to the original message](docs/summit.webp)](https://clickyotter.github.io/loretrail/)
 
-**Windows x64 preview · Chinese interface · Rust + GPUI · SQLite FTS5**
+You remember fixing an upload failure. Was the decision to retry, change the timeout, or refresh credentials earlier? LoreTrail searches local Codex, Claude Code, DeepSeek Harness and WorkBuddy transcripts. Save a decision in your own words and keep a reference to the original exchange.
 
-## Try it without connecting a client
+## Try the workflow
 
-With a portable build, extract the ZIP and open `LoreTrail.exe`. A GitHub source archive needs the [build step](#build-on-windows) below. The default `demo` partition uses 14 fictional sessions across three projects. No model, account, or client installation is needed.
+The [browser demo](https://clickyotter.github.io/loretrail/#demo) uses three fictional conversations and never opens a local file. Search for `上传 403`, select the first session, then choose **采纳为知识** to save a note. Choose **回到原始证据** to compare it with [record 5](fixtures/providers/codex/sessions/rollout-demo-403.jsonl#L5). Reloading clears the demo.
 
-1. Search for `上传 403`. Open the Codex thread beginning with `修复上传 403`.
-2. In **消息证据** (messages), find record 5. Select **采纳为知识** (save to knowledge), review the decision and save it.
-3. In **知识库** (library), choose **回到原始证据** (return to source). The app rechecks the source and opens the matching message. If it has changed, the saved excerpt remains separate.
-4. Preview **本地归档** (archive locally). Confirmation changes the local view. The original transcript, child thread, and saved knowledge remain intact. Restore the card from the archive.
-
-The CLI prints JSON. The following commands access only the embedded demo and its local index.
-
-```powershell
-.\sessionctl.exe probe
-.\sessionctl.exe doctor
-.\sessionctl.exe search '上传 403'
-.\sessionctl.exe search --suggestions
-.\sessionctl.exe search --duplicates
-```
+The Windows x64 preview (`0.1.0-preview.1`) starts with 14 synthetic sessions. Its Chinese desktop UI, CLI and optional MCP tools share the same Rust application core. No model credentials are needed. Use a separate domain for real work and grant access to a narrow copy of a single project's history.
 
 ## What this preview reads
 
@@ -53,6 +40,8 @@ The [usage guide](docs/接入与使用.md) includes four sample grants, review c
 Use a Windows x64 Rust GNU toolchain, a compatible GCC and `windres` on PATH, and the Windows SDK shader compiler. Set `GPUI_FXC_PATH` to the full path of `fxc.exe` in your build shell. The preview was tested with Rust 1.100.1. The initial build downloads the dependencies in `Cargo.lock`.
 
 ```powershell
+git clone https://github.com/clickyotter/loretrail.git
+cd loretrail
 cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets --all-features -j 1 -- -D warnings
 cargo test --locked --workspace --all-features -j 1 -- --test-threads=1
