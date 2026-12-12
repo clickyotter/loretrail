@@ -1,5 +1,6 @@
-//! Normalization for the four documented transcript families. Only allowlisted
+//! Normalization for documented transcript families. Only allowlisted
 //! text blocks enter the projection. Reasoning, raw commands and attachments stay out.
+mod extended;
 use anyhow::{Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -99,7 +100,7 @@ fn content(value: &Value) -> String {
         .join("\n")
 }
 
-fn bounded_id(id: &str) -> bool {
+pub(crate) fn bounded_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 256
         && !id.chars().any(char::is_control)
@@ -312,6 +313,7 @@ impl State {
                 Provider::Claude => self.claude(&row, kind, t, source.content)?,
                 Provider::Dsh => self.dsh(&row, kind, t, source.content)?,
                 Provider::Workbuddy => self.workbuddy(&row, kind, t, source.content)?,
+                _ => bail!("扩展格式需要独立读取器"),
             }
             if self.meta.unsupported {
                 return Ok(());

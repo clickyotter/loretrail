@@ -19,17 +19,21 @@ impl Dashboard {
 
     fn nav(&self, view: View, cx: &mut Context<Self>) -> Stateful<Div> {
         let active = self.view == view;
-        let fg = if active { WHITE } else { 0xc4d0dc };
+        let fg = if active { WHITE } else { BODY };
         let number = self.total(view);
         press(format!("nav-{view:?}"), Ui::Navigate(view), cx)
             .flex_shrink_0()
-            .h(px(39.))
+            .h(px(36.))
             .gap(px(11.))
             .px(px(12.))
             .rounded(px(8.))
-            .when(active, |s| s.bg(rgb(0x28444e)))
-            .hover(|s| s.bg(rgb(0x2b4252)))
-            .child(icon(view.glyph(), 17., if active { SEA } else { 0xa9bdcc }))
+            .when(active, |s| s.bg(rgb(PINE)))
+            .hover(move |s| s.bg(rgb(if active { GREEN } else { NAV_HOVER })))
+            .child(icon(
+                view.glyph(),
+                17.,
+                if active { 0xd7e9d9 } else { NAV_SUB },
+            ))
             .child(text(view.title(), 14., fg).font_weight(if active {
                 FontWeight::SEMIBOLD
             } else {
@@ -38,8 +42,16 @@ impl Dashboard {
             .child(spacer())
             .when(number > 0, |s| {
                 s.child(
-                    text(number.to_string(), 12., if active { SEA } else { NAV_SUB })
-                        .font_family("Segoe UI"),
+                    text(
+                        number.to_string(),
+                        12.,
+                        if active { 0xd7e9d9 } else { NAV_SUB },
+                    )
+                    .font_family(if cfg!(target_os = "macos") {
+                        "Helvetica Neue"
+                    } else {
+                        "Segoe UI"
+                    }),
                 )
             })
     }
@@ -70,10 +82,10 @@ impl Dashboard {
             let project = item.map(|c| c.project.clone());
             let selected = project == self.project;
             let label = project.clone().unwrap_or_else(|| "全部项目".into());
-            let color = [0x91a4b8, 0x5fd0b9, 0x91a9ed, 0xe1ad79, 0xd3a1d7][i % 5];
+            let color = [0x849084, 0xcc6b3e, 0x588b79, 0x6084aa, 0xab8166][i % 5];
             links = links.child(
                 press(format!("project-{i}"), Ui::Project(project), cx)
-                    .h(px(34.))
+                    .h(px(32.))
                     .flex_shrink_0()
                     .rounded(px(7.))
                     .px(px(13.))
@@ -81,15 +93,15 @@ impl Dashboard {
                     .hover(|s| s.bg(rgb(NAV_HOVER)))
                     .when(selected, |s| s.bg(rgb(NAV_HOVER)))
                     .child(if i == 0 {
-                        row().w(px(16.)).child(icon("folder", 16., 0xadc1d3))
+                        row().w(px(16.)).child(icon("folder", 16., GREEN))
                     } else {
                         row()
                             .w(px(16.))
                             .justify_center()
-                            .child(div().size(px(7.)).rounded(px(3.)).bg(rgb(color)))
+                            .child(div().size(px(8.)).rounded_full().bg(rgb(color)))
                     })
                     .child(
-                        text(label, 13.5, if selected { WHITE } else { 0xc4d0dc })
+                        text(label, 13.5, if selected { INK } else { BODY })
                             .truncate()
                             .flex_1(),
                     )
@@ -104,31 +116,39 @@ impl Dashboard {
             .child(self.nav(View::Archive, cx))
             .child(self.nav(View::Hidden, cx))
             .child(div().h(px(16.)).flex_shrink_0());
+        let width = if self.small { 178. } else { 220. };
         col()
-            .w(px(if self.small { 170. } else { 208. }))
+            .w(px(width))
             .h_full()
             .flex_shrink_0()
             .bg(rgb(NAV))
+            .border_r_1()
+            .border_color(rgb(BORDER))
             .child(
                 row()
-                    .h(px(76.))
+                    .h(px(if self.small { 63. } else { 70. }))
                     .flex_shrink_0()
-                    .px(px(if self.small { 14. } else { 20. }))
-                    .gap(px(10.))
+                    .px(px(if self.small { 15. } else { 20. }))
+                    .gap(px(7.))
                     .child(
-                        row()
-                            .justify_center()
-                            .size(px(35.))
-                            .rounded(px(10.))
-                            .bg(rgb(0x0d967d))
-                            .child(icon("brand", 24., WHITE)),
+                        gpui::img("trail.svg")
+                            .size(px(if self.small { 27. } else { 32. }))
+                            .flex_shrink_0(),
                     )
                     .child(
-                        col()
-                            .gap(px(1.))
-                            .child(bold("LoreTrail", 20., WHITE).font_family("Segoe UI"))
-                            .child(text("知迹 · 本地会话", 11., NAV_SUB)),
-                    ),
+                        bold("LoreTrail", if self.small { 20. } else { 22. }, PINE)
+                            .font_family("Georgia")
+                            .whitespace_nowrap(),
+                    )
+                    .when(!self.small, |bar| {
+                        bar.child(bold("知迹", 12., GREEN).whitespace_nowrap())
+                    }),
+            )
+            .child(
+                gpui::img("ridgeline.svg")
+                    .w(px(width - 1.))
+                    .h(px((width - 1.) * 86. / 220.))
+                    .flex_shrink_0(),
             )
             .child(links)
             .child(
@@ -138,7 +158,7 @@ impl Dashboard {
                     .gap(px(5.))
                     .flex_shrink_0()
                     .border_t_1()
-                    .border_color(rgb(0x2a3a49))
+                    .border_color(rgb(0xdedfd3))
                     .child(self.nav(View::Sources, cx))
                     .child(
                         press("domain", Ui::Domain, cx)
@@ -146,8 +166,8 @@ impl Dashboard {
                             .bg(rgb(NAV_HOVER))
                             .gap(px(10.))
                             .p(px(11.))
-                            .hover(|s| s.bg(rgb(0x2a4253)))
-                            .child(icon("shield", 18., SEA))
+                            .hover(|s| s.bg(rgb(0xdadfd0)))
+                            .child(icon("shield", 18., GREEN))
                             .child(
                                 col()
                                     .flex_1()
@@ -159,7 +179,7 @@ impl Dashboard {
                                                 self.app.config().domain.clone()
                                             },
                                             13.,
-                                            WHITE,
+                                            PINE,
                                         )
                                         .truncate(),
                                     )
@@ -182,14 +202,14 @@ impl Dashboard {
         let busy = self.busy.is_some();
         let bar = row()
             .px(px(if self.small { 16. } else { 24. }))
-            .h(px(70.))
+            .h(px(66.))
             .gap(px(13.))
             .bg(rgb(WHITE))
             .flex_shrink_0()
             .border_b_1()
             .border_color(rgb(BORDER))
             .child(
-                bold(self.view.title(), 20., INK)
+                bold(self.view.title(), 21., INK)
                     .whitespace_nowrap()
                     .flex_shrink_0(),
             )
@@ -212,17 +232,25 @@ impl Dashboard {
                     .rounded(px(8.))
                     .border_1()
                     .border_color(rgb(BORDER))
-                    .bg(rgb(0xf8fafb))
+                    .bg(rgb(BG))
                     .child(icon("search", 17., MUTED))
                     .child(self.search.clone())
                     .when(self.phrase.is_empty() && !self.small, |s| {
                         s.child(
-                            text("Ctrl F", 11., SUB)
-                                .px(px(6.))
-                                .rounded(px(4.))
-                                .border_1()
-                                .border_color(rgb(BORDER))
-                                .whitespace_nowrap(),
+                            text(
+                                if cfg!(target_os = "macos") {
+                                    "⌘ F"
+                                } else {
+                                    "Ctrl F"
+                                },
+                                11.,
+                                SUB,
+                            )
+                            .px(px(6.))
+                            .rounded(px(4.))
+                            .border_1()
+                            .border_color(rgb(BORDER))
+                            .whitespace_nowrap(),
                         )
                     })
                     .when(!self.phrase.is_empty(), |s| {
@@ -316,15 +344,49 @@ impl Dashboard {
                 Ui::Provider(None),
                 cx,
             ));
-            for p in Provider::ALL {
-                bar = bar.child(chip(
-                    format!("provider-{p}"),
-                    p.label(),
-                    self.provider == Some(p),
-                    Ui::Provider(Some(p)),
-                    cx,
-                ));
+            let fast: Vec<_> = if self.app.config().demo() {
+                Provider::DEMO.to_vec()
+            } else {
+                Provider::ALL
+                    .into_iter()
+                    .filter(|p| self.registrations.iter().any(|r| r.source.provider == *p))
+                    .take(4)
+                    .collect()
+            };
+            if !self.small {
+                for p in &fast {
+                    bar = bar.child(chip(
+                        format!("quick-{p}"),
+                        p.label(),
+                        self.provider == Some(*p),
+                        Ui::Provider(Some(*p)),
+                        cx,
+                    ));
+                }
             }
+            let other = self.provider.filter(|p| self.small || !fast.contains(p));
+            bar = bar.child(
+                press("provider-list", Ui::Providers, cx)
+                    .gap(px(4.))
+                    .h(px(29.))
+                    .px(px(9.))
+                    .rounded(px(6.))
+                    .when(other.is_some(), |s| s.bg(rgb(TINT)))
+                    .hover(|s| s.bg(rgb(BG)))
+                    .child(text(
+                        other.map_or(
+                            if self.small || fast.is_empty() {
+                                "选择客户端"
+                            } else {
+                                "更多来源"
+                            },
+                            Provider::label,
+                        ),
+                        12.5,
+                        if other.is_some() { GREEN } else { MUTED },
+                    ))
+                    .child(icon("down", 13., MUTED)),
+            );
             bar = bar
                 .child(spacer())
                 .when(self.filters.active(), |s| {
@@ -384,11 +446,24 @@ impl Dashboard {
             .flex_shrink_0()
             .gap(px(9.))
             .px(px(if self.small { 10. } else { 15. }))
-            .py(px(13.))
+            .py(px(12.))
+            .relative()
+            .when(active, |s| {
+                s.child(
+                    div()
+                        .absolute()
+                        .left_0()
+                        .top(px(11.))
+                        .bottom(px(11.))
+                        .w(px(3.))
+                        .rounded_r(px(3.))
+                        .bg(rgb(GREEN)),
+                )
+            })
             .border_b_1()
             .border_color(rgb(BORDER))
-            .bg(rgb(if active { 0xeaf6f2 } else { WHITE }))
-            .hover(move |s| s.bg(rgb(if active { 0xe3f3ed } else { 0xf6f9fa })))
+            .bg(rgb(if active { 0xe8f1e9 } else { WHITE }))
+            .hover(move |s| s.bg(rgb(if active { 0xe3ede3 } else { 0xf8f8f1 })))
             .child(
                 press(format!("check-{index}"), Ui::Check(id), cx)
                     .size(px(16.))
@@ -396,7 +471,7 @@ impl Dashboard {
                     .justify_center()
                     .rounded(px(4.))
                     .border_1()
-                    .border_color(rgb(if checked { GREEN } else { 0xc6d1da }))
+                    .border_color(rgb(if checked { GREEN } else { 0xc0cabf }))
                     .bg(rgb(if checked { GREEN } else { WHITE }))
                     .hover(|s| s.border_color(rgb(GREEN)))
                     .when(checked, |s| s.child(icon("check", 13., WHITE))),
@@ -409,22 +484,27 @@ impl Dashboard {
                         row()
                             .gap(px(7.))
                             .child(provider_mark(p))
-                            .child(text(p.label(), 12., MUTED).font_family("Segoe UI"))
-                            .when(show_sub, |s| s.child(badge("分支", MUTED, 0xe6ebf1)))
+                            .child(text(p.label(), 12., MUTED).font_family(
+                                if cfg!(target_os = "macos") {
+                                    "Helvetica Neue"
+                                } else {
+                                    "Segoe UI"
+                                },
+                            ))
+                            .when(show_sub, |s| s.child(badge("分支", MUTED, 0xedeee5)))
                             .when(c.knowledge_count > 0, |s| s.child(icon("book", 14., GREEN)))
                             .child(spacer())
-                            .child(
-                                text(short_time(c.head.updated), 12., MUTED)
-                                    .font_family("Segoe UI"),
-                            ),
+                            .child(text(short_time(c.head.updated), 12., MUTED).font_family(
+                                if cfg!(target_os = "macos") {
+                                    "Helvetica Neue"
+                                } else {
+                                    "Segoe UI"
+                                },
+                            )),
                     )
                     .child(
-                        bold(
-                            c.head.title.clone(),
-                            14.5,
-                            if active { 0x075f50 } else { INK },
-                        )
-                        .truncate(),
+                        bold(c.head.title.clone(), 14.5, if active { PINE } else { INK })
+                            .truncate(),
                     )
                     .child(text(desc, 12., MUTED).truncate()),
             )
@@ -446,7 +526,7 @@ impl Dashboard {
                         .p(px(16.))
                         .border_b_1()
                         .border_color(rgb(BORDER))
-                        .bg(rgb(if active { 0xeaf6f2 } else { WHITE }))
+                        .bg(rgb(if active { 0xe8f1e9 } else { WHITE }))
                         .hover(|s| s.bg(rgb(0xeef6f4)))
                         .child(
                             col()
@@ -508,7 +588,7 @@ impl Dashboard {
                     .px(px(17.))
                     .border_b_1()
                     .border_color(rgb(BORDER))
-                    .child(meta(heading))
+                    .child(bold(heading, 12., BODY))
                     .child(spacer())
                     .child(meta(page)),
             )
@@ -582,7 +662,11 @@ impl Render for Dashboard {
             .overflow_hidden()
             .bg(rgb(BG))
             .text_color(rgb(INK))
-            .font_family("Microsoft YaHei UI")
+            .font_family(if cfg!(target_os = "macos") {
+                "PingFang SC"
+            } else {
+                "Microsoft YaHei UI"
+            })
             .text_size(px(14.))
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::key_down))

@@ -6,8 +6,43 @@ pub struct Icons;
 
 impl AssetSource for Icons {
     fn load(&self, path: &str) -> anyhow::Result<Option<Cow<'static, [u8]>>> {
+        match path {
+            "ridgeline.svg" => {
+                return Ok(Some(Cow::Borrowed(include_bytes!("../art/ridgeline.svg"))));
+            }
+            "trail.svg" => return Ok(Some(Cow::Borrowed(include_bytes!("../art/trail.svg")))),
+            _ => {}
+        }
+        if let Some(n) = path
+            .strip_prefix("dial-")
+            .and_then(|s| s.strip_suffix(".svg"))
+            .and_then(|s| s.parse::<u8>().ok())
+            .filter(|n| *n <= 100)
+        {
+            let mut ticks = String::new();
+            for i in 0..40 {
+                let color = if i * 100 >= u32::from(n) * 40 {
+                    "#e2e5da"
+                } else if n >= 60 {
+                    "#24765e"
+                } else {
+                    "#c06a36"
+                };
+                ticks.push_str(&format!(r#"<path d="M50 4v8" stroke="{color}" stroke-width="3.6" stroke-linecap="round" transform="rotate({} 50 50)"/>"#,i*9));
+            }
+            let dial = format!(
+                r#"<svg width="256" height="256" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">{ticks}</svg>"#
+            );
+            return Ok(Some(Cow::Owned(dial.into_bytes())));
+        }
         let d = match path {
             "brand" => "M4 5.5 12 2l8 3.5-8 3.6z M4 10.9l8 3.6 8-3.6M4 16.5l8 3.7 8-3.7",
+            "terminal" => "M4 6h16v13H4zM7 10l3 3-3 3m6 0h4",
+            "sunburst" => {
+                "M12 2v20M2 12h20M5 5l14 14M19 5 5 19M8 3l8 18M3 16l18-8M3 8l18 8M8 21 16 3"
+            }
+            "wave" => "M2 13q4-9 10 0t10 0M6 9q4-7 9-1m-9 9q5 5 11 1",
+            "orbit" => "M12 8l4-4q7-3 5 5l-5 5M12 16l-4 4q-7 3-5-5l5-5M8 16l8-8",
             "inbox" => "M3 5h18v12H9l-5 4V5z M7 9h10M7 13h7",
             "review" => "M4 4h16v16H4z M8 12l3 3 5-6",
             "bookmark" => "M6 3.5h12v17L12 17l-6 3.5z",

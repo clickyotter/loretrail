@@ -1,60 +1,92 @@
-# LoreTrail · 知迹
+<h1 align="center">LoreTrail · 知迹</h1>
 
-[English](README.en.md) · [上手指南](docs/接入与使用.md) · [架构与路线图](docs/架构与路线图.md) · [测试结果](docs/验证记录.md) · [MIT](LICENSE)
+<p align="center"><strong>Find the fix. Keep the decision. Reopen the exact message.</strong></p>
+<p align="center"><b>English</b> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp; <a href="README.ja.md">日本語</a></p>
+<p align="center">
+  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.2.0"><img alt="Download v0.2.0" src="https://img.shields.io/badge/release-v0.2.0-087E71?style=flat-square"></a>
+  <a href="docs/compatibility.md"><img alt="26 readers" src="https://img.shields.io/badge/readers-26-305F99?style=flat-square"></a>
+  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.2.0"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-495367?style=flat-square"></a>
+</p>
 
-**会话会结束，决策有出处。** 记住上次怎么解决问题，也能点回当时的那条消息。
+A week ago, one of your coding agents figured out why uploads returned `403`. Which session was it? LoreTrail searches local histories across **26 agent families**, lets you save a reviewed answer, and links it back to the message that supports it. Built with Rust, GPUI and SQLite. No model key or account needed for local search.
 
-*Local-first search and source-linked knowledge for AI coding sessions.*
+## Download
 
-Windows x64 本地预览版 0.1.0-preview.1。用一个大盘整理 Codex、Claude Code、DeepSeek Harness（DSH）和 WorkBuddy 的会话记录，保留可以回查的决策、经验、事实、成果及待办。
+| Platform | Desktop | Portable bundle with CLI |
+| --- | --- | --- |
+| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-windows-x64.zip) |
+| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-arm64.zip) |
+| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-x86_64.zip) |
 
-**默认只打开 14 条合成示例。** 有 Windows 便携包时，解压后直接运行 `LoreTrail.exe`。从 GitHub 下载的源码需先[构建](#从源码构建)。无需配置模型、注册服务或创建 Obsidian 仓库。桌面、`sessionctl.exe` 和可选 MCP 使用同一套 Rust 应用逻辑。当前界面为简体中文。
+[Release notes](https://github.com/clickyotter/loretrail/releases/tag/v0.2.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/SHA256SUMS.txt) · [Supported formats](docs/compatibility.md)
 
-## 三分钟体验
+> Start with the ZIP for the app, CLI, fixtures and notices. Extract it first. Windows builds are unsigned. Mac builds are ad hoc signed and have no Apple notarization. Follow your device policy. The interface and CLI help are in Simplified Chinese.
 
-1. 在搜索框输入 **上传 403**。选择「修复上传 403，排查临时凭证失效」，查看命中消息，打开「概览」了解评分依据。
-2. 在「消息证据」找到记录 5，点击「采纳为知识」，检查分类和实际要保留的陈述。可把正文精简为「上传时提前两分钟刷新临时凭证」。原始摘录单独保存。
-3. 打开「知识库」，点击「回到原始证据」。应用会重新读取同一来源，匹配会话身份、记录位置与内容摘要，定位到记录 5。
-4. 在详情底部选择「本地归档」，查看保留知识、子会话及原生状态的提示。只有确认后才改变大盘显示。进入左侧「本地归档」可以恢复展示。
-5. 查看「重复会话」和「整理建议」。前者保留同项目下内容一致的独立副本，后者自动归组少量适合整理的低风险会话。两处都支持逐条审阅，勾选同一项目的多条可批量预览。
+![LoreTrail on Windows showing the demo upload investigation and its evidence](docs/dashboard.jpg)
 
-## 接入自己的项目
+## Follow one fix in two minutes
 
-点击左下角「演示分区」，输入一个独立分区名，如 `personal`。在「数据来源」添加一条授权，明确给出客户端、项目名、历史目录、记录内的工作目录和配置标识。默认仅保留元数据。要使用正文检索与知识采纳，需勾选正文授权。登记后再点击「刷新」。
+Open LoreTrail. The default `demo` space contains **14 fictional sessions across three projects**. It never searches your home directory.
 
-历史目录决定程序可以打开哪些候选日志，工作目录决定哪些记录会进入该项目。**请优先提供已隔离的项目日志副本**，不要选择整个用户目录、磁盘、含多个隐私范围的混合目录或网络盘。读取器需要解析候选文件才能知道记录属于哪个项目。正文过滤和分区无法替代文件系统权限与公司数据政策。
+1. Search for **上传 403**. Choose **修复上传 403，排查临时凭证失效** from the three hits.
+2. In **消息证据** (messages), select record 5 and click **采纳为知识** (save as knowledge). Edit the decision in your own words. The original excerpt stays separate.
+3. In **知识库** (library), click **回到原始证据** (go to evidence). LoreTrail rechecks the message before jumping back. A changed source gets flagged.
 
-| 入口 | 当前范围 |
-| --- | --- |
-| 会话列表 | 项目、来源、时间、分类、原生归档状态、标签、中文双字与单字、英文标识符、错误码 |
-| 用户审阅 | 规则评分、原因和锚点，调整分类、标签、保留、已阅、本地隐藏、本地归档与恢复展示 |
-| 知识库 | 人工确认、版本追溯、来源摘录、成果线索、回到原始记录、可选 Markdown 导出 |
-| CLI | 与桌面共用分区、查看原生类型、刷新与复核、审计、加密知识备份与异地空目录还原 |
-| MCP | 只开放显式授权项目的已采纳知识和证据元数据，短期令牌、按调用方授权、可另行允许摘录 |
-| 原生写入 | 四端均禁用。只读日志不足以证明客户端实时状态、操作影响范围与恢复能力 |
+Prefer the terminal? From the extracted folder, try the same search.
 
-## 数据边界
-
-- 数据默认存放在 `%LOCALAPPDATA%\LoreTrail\<分区>\`。双击始终打开 `demo`，可通过 `--domain` 直接打开指定分区。程序不自动枚举真实目录。
-- 索引使用本地 SQLite WAL 和 FTS5，**数据库本身未加密**。正文按最新活动时间保留最近 30 天，每项目正文预算 100 MiB，不含分词、索引和数据库开销。超期内容在刷新或重新打开时降为元数据，授权后可临时回读单条。已采纳的知识和证据摘录独立保存。
-- 未启用外部模型、遥测、自启动、云同步或后台系统服务。MCP 读取的内容可能进入调用方模型，Markdown 和 Obsidian 目录可能被其他软件同步。请在确认范围后自行启用。
-- 移除来源会清理该来源的可重建索引并撤销对应项目的 MCP 共享，保留手工采纳的知识、审阅、审计和外部文件。隐藏与归档也不会清空历史。
-- 本包为本地未签名预览。首次接入前请阅读[接入与使用](docs/接入与使用.md)和[验证记录](docs/验证记录.md)。[架构与路线图](docs/架构与路线图.md)区分已实现功能和后续计划。
-
-## 从源码构建
-
-源码位于 `crates/`，演示数据位于 `fixtures/providers/`。推荐 Windows 11 x64，已验证的工具链为 Rust 1.100.1 GNU、w64devkit、Windows SDK 的 `fxc.exe`。将工具加入当前构建进程 PATH，并设置 `GPUI_FXC_PATH` 指向签名有效的 Windows SDK 编译器。首次构建需要 Cargo 能访问锁文件列出的依赖。已有缓存时可附加 `--offline`。
-
-```powershell
-cargo fmt --all -- --check
-cargo clippy -j 1 --workspace --locked --all-targets --all-features -- -D warnings
-cargo test -j 1 --workspace --locked --all-features -- --test-threads=1
-cargo build --release --workspace --locked -j 1
-.\target\release\LoreTrail.exe --domain demo
+```sh
+./sessionctl probe
+./sessionctl search "上传 403"
+./sessionctl search "上传 403" --provider codex
 ```
 
-在源码目录执行 `tools\New-PortablePackage.ps1` 可生成便携包，脚本使用白名单收集交付文件，不覆盖旧版本。PowerShell 7.2+ 可用 `-Offline` 和 `-PackOnly` 打包已构建的产物。`lifecycle-verification` 只启用隔离测试中的模拟契约，不会开启原生写入。第三方来源与许可见[说明](THIRD_PARTY/说明.md)。
+On Windows use `.\sessionctl.exe`. Expect three hits, then two with the Codex filter. Each result includes a session ID. Use `show <id>` to inspect its message anchors.
 
-## 参与贡献
+## What you can keep
 
-欢迎提供最小合成样例、改进索引和完善平台支持。请先看[贡献指南](CONTRIBUTING.md)。问题报告中不要粘贴真实会话、凭证或项目路径。原创代码、文档和演示数据遵循 [MIT 许可](LICENSE)，第三方材料保留各自的许可。
+| When you need to… | What LoreTrail does |
+| --- | --- |
+| Reconstruct a debugging session | Search error codes, Chinese text and identifiers. Narrow by project, client, time, tag or native archive state. |
+| Clear a backlog | Review the signals behind each suggestion, see duplicate groups, lock important work and preview local changes in batches. |
+| Preserve a decision | Accept a fact, fix, result or open task. Keep version history and a separate source excerpt. An excerpt establishes what was said. Verify delivery independently. |
+| Reuse an answer | Export Markdown to a new file, optionally in Obsidian, or grant a read-only MCP client access to reviewed knowledge in one project. |
+
+## Architecture
+
+```mermaid
+flowchart TB
+    A["Approved files and snapshots"] --> R["26 readers · scope and redaction"]
+    R --> I[("SQLite · WAL · FTS5")]
+    I --> D["Search · rules · duplicates"]
+    D --> U["GPUI · sessionctl"]
+    U --> K["Reviewed knowledge and versions"]
+    K --> E["Markdown · MCP"]
+    K -.->|"Verify evidence"| R
+    U --> P{"Preview and confirm"}
+    P --> L["Local review and audit"]
+    P -->|"Explicit opt-in"| C["Codex app-server"]
+    C --> V["Read back and reindex"]
+    V --> I
+```
+
+The readers have no mutation API. The optional native bridge runs separately from indexing. A source key combines agent, profile, host and native identity. The message reference also checks position and content so a similar-looking message cannot silently take its place.
+
+## Connect your own history
+
+- **Choose a boundary.** Switch out of `demo`, register a dedicated directory and enter the exact project working directory. Metadata is the default. For formats without a working directory, `@folder` explicitly allows the entire dedicated folder. See the [26-reader matrix](docs/compatibility.md).
+- **Know what is stored.** The local database is unencrypted. Searchable text has a 30-day window and a 100 MiB budget per project. Accepted knowledge and quotes persist independently. Keep personal and company data in separate spaces. An MCP host or a synced export folder may share data externally.
+- **Choose the effect.** Local archive and hide change the dashboard. [Native Codex actions](docs/compatibility.md#native-codex-actions) require explicit configuration, Codex CLI 0.177.1, a fresh preview and one target. Permanent deletion requires an archived, unprotected session and a typed confirmation. The other 25 families are read-only at the source.
+
+## Build from source
+
+Use Rust 1.100.1 and the locked dependencies. Windows GNU builds need GCC, `windres` and the Windows SDK shader compiler at `GPUI_FXC_PATH`. macOS needs Xcode command-line tools. For the CLI alone build `-p session-cli` instead of `--workspace`.
+
+```sh
+cargo test --locked --workspace --all-features -j 1 -- --test-threads=1
+cargo build --locked --release --workspace -j 1
+```
+
+Send [issues](https://github.com/clickyotter/loretrail/issues) with fictional fixtures and the client version. Leave real transcripts, local indexes and secrets on your machine.
+
+[User guide · 中文](docs/接入与使用.md) · [Design · 中文](docs/架构与路线图.md) · [Verification · 中文](docs/验证记录.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE) · [Third-party notices](THIRD_PARTY/说明.md)

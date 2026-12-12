@@ -1,5 +1,4 @@
-//! Preview and confirm are the only public review paths. There is intentionally
-//! no native writer in this build. File access cannot prove idle or cascade scope.
+//! Preview and confirm are shared by the desktop and CLI. No writes via MCP.
 use super::*;
 use serde::Deserialize;
 use session_store::ReviewChange;
@@ -89,6 +88,7 @@ pub struct Preview {
 }
 
 struct Planned {
+    bridge: Option<native::Bridge>,
     view: Preview,
     changes: Vec<ReviewChange>,
     epoch: i64,
@@ -104,6 +104,7 @@ impl Manager {
         let sorted = ids.iter().collect::<BTreeSet<_>>();
         ensure!(sorted.len() == ids.len(), "同一批中不能重复选择会话");
         let epoch = self.db.epoch()?;
+        let mut bridge = None;
         let mut changes = Vec::new();
         let mut blockers = BTreeSet::new();
         let mut items = Vec::new();
@@ -183,15 +184,58 @@ impl Manager {
                 }
                 Action::NativeArchive | Action::NativeUnarchive | Action::NativeDelete => {
                     let cap = capabilities(card.head.key.agent);
-                    blockers.insert(format!("{} 暂不支持。{}", cap.provider.label(), cap.reason));
+                    if self.config.demo()
+                        || (if action == Action::NativeDelete {
+                            !cap.native_delete
+                        } else {
+                            !cap.native_archive
+                        })
+                    {
+                        blockers.insert(format!("演示或只读来源。{}", cap.reason));
+                    }
+                    if ids.len() != 1 {
+                        blockers.insert("原生操作每次只允许一条".into());
+                    }
+                    if card.head.coverage != Coverage::Fresh || !self.stamp_matches(&card) {
+                        blockers.insert("请授权正文并刷新。仅允许完整且未变化的会话".into());
+                    }
+                    let expected = if action == Action::NativeArchive {
+                        Archive::Active
+                    } else {
+                        Archive::Archived
+                    };
+                    if card.head.archive != expected {
+                        blockers.insert(format!("要求原生状态为「{}」", expected.label()));
+                    }
+                    if card.head.updated > unix_now() - 60 {
+                        blockers.insert("最近一分钟有活动，请稍后刷新再试".into());
+                    }
+                    if card.review == ReviewState::Keep {
+                        blockers.insert("请先解除锁定保留".into());
+                    }
                     if card.head.activity != Activity::Ended {
                         blockers.insert("无法证明会话处于空闲状态".into());
                     }
                     if card.children > 0 || card.head.relation.is_some() {
                         blockers.insert("原生级联范围尚未验证".into());
                     }
-                    if card.assessment.protected {
+                    if card.assessment.protected && action == Action::NativeDelete {
                         blockers.insert("会话受保留规则保护".into());
+                    }
+                    if blockers.is_empty() {
+                        match native::Bridge::prepare(self, &card) {
+                            Ok(rpc) => {
+                                bridge = Some(rpc);
+                                warnings.push(format!(
+                                    "Codex · {} · {}",
+                                    card.head.key.native_id,
+                                    card.head.archive.label()
+                                ));
+                            }
+                            Err(err) => {
+                                blockers.insert(err.to_string());
+                            }
+                        }
                     }
                 }
             }
@@ -222,9 +266,14 @@ impl Manager {
             &epoch.to_string(),
             &serde_json::to_string(&action)?,
             &serde_json::to_string(&changes)?,
+            bridge.as_ref().map_or("", |b| b.binding.as_str()),
         ]);
         let explanation = if action.native() {
-            "只展示能力缺口。本版本未提供原生写入接口。"
+            if action == Action::NativeDelete {
+                "仅限已归档的独立 Codex 会话。将永久删除原生历史，无法撤销。请先备份并关闭使用此档案的其他客户端。确认时输入 DELETE 加空格及下方标识的前 8 位。CLI 使用 --value 传入。"
+            } else {
+                "通过本机 Codex 更改原生归档状态。可反向操作。请先关闭使用此档案的其他客户端，独立服务无法判断其他进程是否正在操作。"
+            }
         } else if action == Action::Restore {
             "恢复至待审阅。客户端内的原生归档状态不变。"
         } else if action == Action::Pending {
@@ -242,6 +291,7 @@ impl Manager {
             confirmation: None,
         };
         Ok(Planned {
+            bridge,
             view,
             changes,
             epoch,
@@ -290,7 +340,7 @@ impl Manager {
 
     pub fn preview(&mut self, ids: &[String], action: Action) -> Result<Preview> {
         let mut plan = self.plan(ids, action)?;
-        if plan.view.blockers.is_empty() && !plan.view.action.native() {
+        if plan.view.blockers.is_empty() {
             let token = self.db.authorize_preview(
                 plan.view.action.audit_name(),
                 &plan.digest,
@@ -306,11 +356,63 @@ impl Manager {
     }
 
     pub fn confirm(&mut self, ids: &[String], action: Action, token: &str) -> Result<()> {
-        ensure!(!action.native(), "此构建不支持任何原生写入");
+        ensure!(action != Action::NativeDelete, "永久删除需要额外的文字确认");
+        self.confirm_checked(ids, action, token, "")
+    }
+
+    pub fn confirm_checked(
+        &mut self,
+        ids: &[String],
+        action: Action,
+        token: &str,
+        phrase: &str,
+    ) -> Result<()> {
+        if action == Action::NativeDelete {
+            ensure!(
+                ids.len() == 1
+                    && ids[0].len() == 64
+                    && ids[0].is_ascii()
+                    && phrase == format!("DELETE {}", &ids[0][..8]),
+                "删除确认文字不匹配"
+            );
+        }
         let plan = self.plan(ids, action)?;
         if !plan.view.blockers.is_empty() {
             self.db.cancel_preview(token)?;
             anyhow::bail!("保护规则已变化，请重新预览");
+        }
+        if plan.view.action.native() {
+            let mut bridge = plan.bridge.context("缺少原生授权")?;
+            let name = plan.view.action.audit_name();
+            self.db
+                .reserve_native(name, &plan.digest, plan.epoch, token, &ids[0])?;
+            let verified = bridge.perform(&plan.view.action).is_ok();
+            self.db
+                .finish_native(name, &ids[0], token, verified)
+                .context("原生结果未能写入审计，请在 Codex 核查并刷新，切勿自动重试")?;
+            ensure!(
+                verified,
+                "无法确认原生操作结果，请在 Codex 检查并手动刷新，切勿自动重试"
+            );
+            if plan.view.action != Action::NativeDelete {
+                let report = self
+                    .refresh(Some(&plan.view.project), false)
+                    .context("原生状态已更改，本地刷新失败")?;
+                let expected = if plan.view.action == Action::NativeArchive {
+                    Archive::Archived
+                } else {
+                    Archive::Active
+                };
+                ensure!(
+                    report.offline == 0
+                        && self
+                            .db
+                            .card(&ids[0])
+                            .is_ok_and(|c| c.head.archive == expected),
+                    "原生状态已更改，请重新刷新索引"
+                );
+            }
+            return Ok(());
         }
         self.db.commit_review(
             plan.view.action.audit_name(),

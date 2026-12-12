@@ -64,7 +64,7 @@ impl Manager {
         let absolute = path.starts_with('/')
             || (path.as_bytes().get(1) == Some(&b':') && path.as_bytes().get(2) == Some(&b'/'));
         ensure!(
-            absolute
+            (absolute || (grant.provider.extended() && path == "@folder"))
                 && !path.trim_matches('/').is_empty()
                 && !path.starts_with("//")
                 && !path.split('/').any(|piece| matches!(piece, ".." | "."))

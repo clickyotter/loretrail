@@ -72,7 +72,9 @@ impl Dashboard {
                 self.reset_page();
                 self.load()?;
             }
+            Ui::Providers => self.open(Dialog::Providers, &[], window, cx),
             Ui::Provider(p) => {
+                self.close(window, cx);
                 self.provider = p;
                 self.reset_page();
                 self.load()?;
@@ -183,8 +185,18 @@ impl Dashboard {
                 self.show_anchor(reference);
             }
             Ui::Review(action) => {
+                ensure!(!action.native() || self.busy.is_none(), "请先等待刷新结束");
                 let p = self.app.preview(&self.targets(), action)?;
-                self.open(Dialog::Preview(p), &[], window, cx);
+                if p.action == ReviewAction::NativeDelete && p.confirmation.is_some() {
+                    self.open(
+                        Dialog::Preview(p),
+                        &[("DELETE 加空格及标识前 8 位", "", 15)],
+                        window,
+                        cx,
+                    );
+                } else {
+                    self.open(Dialog::Preview(p), &[], window, cx);
+                }
             }
             Ui::More => self.open(Dialog::More, &[], window, cx),
             Ui::Tag => self.open(
@@ -352,12 +364,17 @@ impl Dashboard {
             Dialog::Preview(p) => {
                 let token = p.confirmation.as_deref().context("此操作不可用")?;
                 let ids = p.items.iter().map(|it| it.id.clone()).collect::<Vec<_>>();
-                self.app.confirm(&ids, p.action.clone(), token)?;
-                notice = format!(
-                    "已完成「{}」 · {} 条，原始会话未改动",
-                    p.action.label(),
-                    ids.len()
-                );
+                self.app
+                    .confirm_checked(&ids, p.action.clone(), token, &first)?;
+                notice = if p.action.native() {
+                    format!("Codex 已回查确认「{}」", p.action.label())
+                } else {
+                    format!(
+                        "已完成「{}」 · {} 条，原始会话未改动",
+                        p.action.label(),
+                        ids.len()
+                    )
+                };
                 self.checks.clear();
             }
             Dialog::Tag => {

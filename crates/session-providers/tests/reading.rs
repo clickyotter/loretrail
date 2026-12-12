@@ -21,10 +21,14 @@ fn source(provider: Provider, path: &Path) -> Source {
 fn embedded_sources_have_stable_identity_and_states() {
     let items = examples().unwrap();
     assert_eq!(items.len(), 14);
-    for provider in Provider::ALL {
+    for provider in Provider::DEMO {
         assert!(items.iter().any(|s| s.source.provider == provider));
         let caps = capabilities(provider);
-        assert!(!caps.native_delete && !caps.native_archive && !caps.native_resume);
+        assert_eq!(
+            caps.native_delete && caps.native_archive,
+            provider == Provider::Codex
+        );
+        assert!(!caps.native_resume);
     }
     let find = |id: &str| {
         items

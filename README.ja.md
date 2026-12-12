@@ -1,0 +1,92 @@
+<h1 align="center">LoreTrail · 知迹</h1>
+
+<p align="center"><strong>解決策を見つけ、判断の理由を残し、元の発言に戻る。</strong></p>
+<p align="center"><a href="README.md">English</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp; <b>日本語</b></p>
+<p align="center">
+  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.2.0"><img alt="Download v0.2.0" src="https://img.shields.io/badge/release-v0.2.0-087E71?style=flat-square"></a>
+  <a href="docs/compatibility.md"><img alt="26 readers" src="https://img.shields.io/badge/readers-26-305F99?style=flat-square"></a>
+  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.2.0"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-495367?style=flat-square"></a>
+</p>
+
+先週、アップロードが `403` で失敗した原因をどのセッションで調べたか、覚えていますか。LoreTrail は **26 種類のエージェント** のローカル履歴を横断検索します。確認した解決策を保存し、根拠になったメッセージに戻れます。Rust、GPUI、SQLite で構築され、ローカル検索にアカウントやモデルの API キーは不要です。
+
+## ダウンロード
+
+| 環境 | デスクトップ | CLI 同梱の ZIP |
+| --- | --- | --- |
+| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-windows-x64.zip) |
+| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-arm64.zip) |
+| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-x86_64.zip) |
+
+[リリースノート](https://github.com/clickyotter/loretrail/releases/tag/v0.2.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/SHA256SUMS.txt) · [対応形式](docs/compatibility.md)
+
+> 初めて使う場合は ZIP を展開してください。アプリ、CLI、サンプル、ライセンスを同梱しています。Windows 版は未署名、Mac 版はアドホック署名のみで Apple の公証は受けていません。端末のセキュリティ方針に従ってください。画面と CLI のヘルプは簡体字中国語です。
+
+![Windows 版のデモでアップロード障害の根拠を確認する画面](docs/dashboard.jpg)
+
+## 2 分で試す
+
+初期画面の `demo` には **3 プロジェクト、14 件の架空の会話** が入っています。実際の履歴は自動で検索しません。
+
+1. **上传 403** と入力し、3 件の結果から「修复上传 403，排查临时凭证失效」を選びます。
+2. 「消息证据」の 5 番目の記録から「采纳为知识」を選択します。判断を自分の言葉で記録できます。元の抜粋は別に保存されます。
+3. 「知识库」で「回到原始证据」をクリックすると、メッセージを照合して元の位置を開きます。内容が変わっていれば再確認を求めます。
+
+展開したフォルダーで次の検索も試せます。
+
+```sh
+./sessionctl probe
+./sessionctl search "上传 403"
+./sessionctl search "上传 403" --provider codex
+```
+
+Windows では `./sessionctl` の代わりに `.\sessionctl.exe` を使います。検索結果は順に 3 件、2 件です。結果の ID を使って `show <id>` を実行すると、メッセージの参照先を確認できます。
+
+## できること
+
+| 目的 | 操作 |
+| --- | --- |
+| 過去の調査を探す | エラーコードや識別子を検索して、プロジェクト、クライアント、期間、タグ、アーカイブ状態で絞り込みます。 |
+| 履歴を整理する | 提案理由と重複グループを確認し、重要な会話を保護します。一括変更は事前に確認できます。 |
+| 判断の経緯を残す | 決定、事実、成果、未完了の作業を記録し、版と引用を保持します。実際の成果物は別に確認してください。 |
+| 別のエージェントで再利用する | Markdown を新しいファイルや Obsidian に書き出すか、プロジェクト単位で確認済みの知識を読み取り専用 MCP に共有できます。 |
+
+## アーキテクチャ
+
+```mermaid
+flowchart TB
+    A["許可した履歴とスナップショット"] --> R["26 種のリーダーと範囲確認"]
+    R --> I[("SQLite · WAL · FTS5")]
+    I --> D["検索・分類・重複判定"]
+    D --> U["GPUI · sessionctl"]
+    U --> K["確認済みの知識と版"]
+    K --> E["Markdown · MCP"]
+    K -.->|"根拠を照合"| R
+    U --> P{"プレビューと確認"}
+    P --> L["ローカルの整理と監査"]
+    P -->|"個別に許可"| C["Codex app-server"]
+    C --> V["再確認と索引更新"]
+    V --> I
+```
+
+リーダーは読み取り専用です。クライアントの履歴を変更する操作は独立した経路を通ります。クライアント、プロファイル、ホスト、元の ID でセッションを識別し、メッセージの位置と内容も照合します。
+
+## 自分の履歴を追加する
+
+- **範囲を指定する。** `demo` から別の領域に切り替え、「数据来源」で履歴の専用フォルダーと正確な作業ディレクトリを登録します。初期設定はメタデータのみです。作業ディレクトリのない拡張形式では `@folder` がフォルダー全体の許可を意味します。[対応表](docs/compatibility.md)をご覧ください。
+- **保存先を確認する。** ローカルのデータベースは暗号化されません。検索用の本文は直近 30 日間、プロジェクトごとに 100 MiB が上限です。採用した知識や抜粋は別に残ります。個人と会社のデータを分け、MCP ホストや同期先による外部共有に注意してください。
+- **操作先を確認する。** ローカルアーカイブと非表示はダッシュボード内だけで有効です。[Codex の履歴操作](docs/compatibility.md#native-codex-actions)には CLI 0.177.1 と明示的な設定が必要です。1 件ずつ確認し、完全削除はアーカイブ済みで保護されていない会話に限り、確認文字列を入力します。他の 25 種類は読み取り専用です。
+
+## ソースからビルド
+
+Rust 1.100.1 とロック済みの依存関係を使用します。Windows GNU では GCC、`windres` と Windows SDK の `fxc.exe` を指す `GPUI_FXC_PATH` が必要です。macOS では Xcode コマンドラインツールを使います。CLI だけの場合、ビルド時に `--workspace` を `-p session-cli` に置き換えます。
+
+```sh
+cargo test --locked --workspace --all-features -j 1 -- --test-threads=1
+cargo build --locked --release --workspace -j 1
+```
+
+[不具合の報告](https://github.com/clickyotter/loretrail/issues)には架空のサンプルとクライアントのバージョンを添え、実際の会話、インデックスや秘密情報は含めないでください。
+
+[利用ガイド · 中国語](docs/接入与使用.md) · [設計 · 中国語](docs/架构与路线图.md) · [検証記録 · 中国語](docs/验证记录.md) · [貢献ガイド](CONTRIBUTING.md) · [MIT](LICENSE) · [第三者ライセンス](THIRD_PARTY/说明.md)

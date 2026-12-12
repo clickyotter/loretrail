@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="344" viewBox="0 0 220 86">
+  <defs>
+    <path id="fir" d="M0 0l-2.8 9 1.6-.7-3.8 8.2 2.4-1.2-4.2 8.2 5.9-1v4.4H1v-4.4l5.7 1-4.3-8.2 2.4 1.3-3.4-8.2 1.6.6z"/>
+    <path id="ridge" d="M0 48l20-12 8 1 14-6 20 12 15-9 8 2 22-16 6 3 14-7 10 6 6-1 14 15 17-10 4 1 6-3 12 7 24-9v64H0z"/>
+    <pattern id="grain" width="11" height="9" patternUnits="userSpaceOnUse">
+      <path d="M1 1h.6M4 7h.3M8 4h1" stroke="#fffae9" stroke-opacity=".22" stroke-width=".5"/>
+    </pattern>
+  </defs>
+  <rect width="220" height="86" fill="#f4f2e9"/>
+  <circle cx="159" cy="22" r="16" fill="#ee764b"/>
+  <path fill="#f4f2e9" d="M135 24h33l-35 1zm16 4h39v1h-39z"/>
+  <path d="M50 17q3-.8 5 2 1-3 5-3M65 11q3 0 4 2 2-3 5-3M34 22q2-.5 4 1 1-2 3-2" fill="none" stroke="#31584e" stroke-width="1.1" stroke-linecap="round"/>
+  <use href="#ridge" fill="#d6d9c5"/>
+  <path fill="#f4f2e9" d="M78 36l29-16 6 3 14-7 10 6 6-1 11 12-12-8-4 1-11-6-3 8-3-4-12 9 1-7-4-2z"/>
+  <path fill="#a8bb9f" d="M0 21l9 5 5-1 14 10 13 2 7 5 11 2 23 11 40-16 10 2 21-8 14 4 21-7 32-16v72H0z"/>
+  <path fill="#749888" d="M0 37l11-4 19 6 12 1 24 13 16 3 22-4 10 3 15-3 20-11 9 2 24-11 6 2 17-1 15-8v61H0z"/>
+  <path fill="#416f60" d="M0 50l27-5 18 5 10-1 14 6 19 4 12 6 28-8 20-2 24-9 20-1 28-10v51H0z"/>
+  <path fill="#e7dfbf" d="M111 52c-23 4-8 6 13 7 25 1 32 5 13 8-18 3-47 4-59 19H45c25-15 62-16 84-20 17-3 5-4-9-5-22-2-39-6-9-9"/>
+  <g fill="#325e50">
+    <use href="#fir" transform="translate(53 38) scale(.76)"/><use href="#fir" transform="translate(62 42) scale(.6)"/>
+    <use href="#fir" transform="translate(39 30) scale(1.06)"/><use href="#fir" transform="translate(175 30) scale(.65)"/>
+    <use href="#fir" transform="translate(167 39) scale(.5)"/><use href="#fir" transform="translate(183 34) scale(.58)"/>
+  </g>
+  <path fill="#234f44" d="M0 40Q38 61 54 60t32 5L43 86H0zm83 46q29-14 61-16t42-13l34-10v39z"/>
+  <g fill="#173e36">
+    <use href="#fir" transform="translate(4 11) scale(2.7)"/><use href="#fir" transform="translate(18 22) scale(2.1)"/>
+    <use href="#fir" transform="translate(32 41) scale(1.4)"/><use href="#fir" transform="translate(46 46) scale(1.16)"/>
+    <use href="#fir" transform="translate(213 15) scale(2.55)"/><use href="#fir" transform="translate(199 27) scale(1.9)"/>
+    <use href="#fir" transform="translate(186 46) scale(1.2)"/><use href="#fir" transform="translate(172 49) scale(1.15)"/>
+    <path d="M0 67l44 10-15 9H0zm100 19q41-10 61-9t59-19v28z"/>
+  </g>
+  <path fill="#fcf5de" d="M65 86q13-11 51-16-35 8-41 16z"/>
+  <rect y="42" width="220" height="44" fill="url(#grain)"/>
+</svg>

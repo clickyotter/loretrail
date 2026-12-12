@@ -79,6 +79,58 @@ impl Store {
         Ok(token)
     }
 
+    /// Consume the one-shot consent before crossing the process boundary.
+    pub fn reserve_native(
+        &mut self,
+        action: &str,
+        digest: &str,
+        epoch: i64,
+        token: &str,
+        sid: &str,
+    ) -> Result<()> {
+        let tx = self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let hash = fingerprint(&[token]);
+        let n=tx.execute("UPDATE approvals SET consumed=1 WHERE token_hash=? AND expires>? AND action=? AND digest=? AND consumed=0",params![hash,unix_now(),action,digest])?;
+        if n != 1 || current_epoch(&tx)? != epoch {
+            audit(&tx, action, sid, "expired_or_changed", &hash)?;
+            tx.commit()?;
+            anyhow::bail!("确认已使用、过期或内容已变化，请重新预览");
+        }
+        tx.execute("DELETE FROM approvals", [])?;
+        audit(&tx, action, sid, "reserved", &hash)?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn finish_native(
+        &mut self,
+        action: &str,
+        sid: &str,
+        token: &str,
+        verified: bool,
+    ) -> Result<()> {
+        let tx = self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        if verified {
+            tx.execute("DELETE FROM message_fts WHERE rowid IN (SELECT seq FROM messages JOIN observations USING(slot) WHERE sid=?)",[sid])?;
+            tx.execute("DELETE FROM observations WHERE sid=?", [sid])?;
+        } else {
+            tx.execute("UPDATE observations SET stale=1 WHERE sid=?", [sid])?;
+        }
+        audit(
+            &tx,
+            action,
+            sid,
+            if verified { "verified" } else { "uncertain" },
+            &fingerprint(&[token]),
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn commit_review(
         &mut self,
         action: &str,

@@ -26,7 +26,7 @@ fn real_cli_commands_reopen_shared_index_and_require_previews() {
     let base = tmp.path();
     assert_eq!(
         run(base, &["probe"])["providers"].as_array().unwrap().len(),
-        4
+        26
     );
     assert!(!base.join("demo").exists());
     assert_eq!(run(base, &["doctor"])["integrity"], "ok");

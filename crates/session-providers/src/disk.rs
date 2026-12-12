@@ -1,5 +1,5 @@
-use crate::ReadProvider;
 use crate::parser::{ResumeState, State};
+use crate::{ReadProvider, database};
 use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use session_core::{PARSER_VERSION, Provider, Record, Source, fingerprint};
@@ -166,13 +166,38 @@ fn recognized(provider: Provider, name: &str) -> bool {
                     || name.ends_with(".jsonl.zstd"))
         }
         Provider::Dsh => generation(name).is_some(),
-        Provider::Claude | Provider::Workbuddy => {
+        p if database::matches(p, name) => true,
+        Provider::Gemini => {
+            name.starts_with("session-") && (name.ends_with(".json") || name.ends_with(".jsonl"))
+        }
+        Provider::Craft => name == "session.jsonl",
+        Provider::Kimi => name == "wire.jsonl",
+        Provider::Grok => name == "updates.jsonl",
+        Provider::Doubao => name == "trajectory.jsonl",
+        Provider::Antigravity => name == "transcript.jsonl",
+        Provider::GrokBot => name.ends_with(".blob") || name.ends_with(".kblob"),
+        Provider::Kilo => name == "api_conversation_history.json",
+        Provider::Claude
+        | Provider::Workbuddy
+        | Provider::Codebuddy
+        | Provider::Qoder
+        | Provider::Qwen
+        | Provider::Cursor
+        | Provider::Pi
+        | Provider::Omp
+        | Provider::Openclaw
+        | Provider::Kiro => {
             name.ends_with(".jsonl")
                 && !matches!(name, "history.jsonl" | "debug.jsonl" | "telemetry.jsonl")
         }
+        _ => false,
     }
 }
 
+fn physical(name: &str) -> &str {
+    name.split_once(database::SEP)
+        .map_or(name, |(file, _)| file)
+}
 impl DiskProvider {
     pub fn open(mut source: Source) -> Result<Self> {
         validate_path(&source.root)?;
@@ -190,7 +215,7 @@ impl DiskProvider {
     }
 
     fn file(&self, entry: &Entry) -> Result<File> {
-        let path = Path::new(&entry.name);
+        let path = Path::new(physical(&entry.name));
         ensure!(
             path.components().all(|c| matches!(c, Component::Normal(_)))
                 && path
@@ -218,7 +243,7 @@ impl DiskProvider {
                 .all(|p| matches!(p, Component::Normal(_))),
             "超出授权目录"
         );
-        let path = self.source.root.join(name);
+        let path = self.source.root.join(physical(name));
         validate_path(&path)?;
         let meta = fs::symlink_metadata(&path)?;
         Ok(Entry {
@@ -276,21 +301,28 @@ impl ReadProvider for DiskProvider {
                     inventory.refused += 1;
                     continue;
                 };
-                if name.starts_with('.')
-                    || matches!(
-                        name,
-                        "node_modules"
-                            | "credentials"
-                            | "auth"
-                            | "secrets"
-                            | "blobs"
-                            | "cache"
-                            | "artifacts"
-                            | "logs"
-                            | "tmp"
-                            | "memories"
-                            | "skills"
-                    )
+                let allowed = matches!(
+                    (self.source.provider, name),
+                    (Provider::Antigravity, ".system_generated" | "logs")
+                        | (Provider::Doubao, ".sessions")
+                );
+                if name.chars().any(char::is_control)
+                    || !allowed
+                        && (name.starts_with('.')
+                            || matches!(
+                                name,
+                                "node_modules"
+                                    | "credentials"
+                                    | "auth"
+                                    | "secrets"
+                                    | "blobs"
+                                    | "cache"
+                                    | "artifacts"
+                                    | "logs"
+                                    | "tmp"
+                                    | "memories"
+                                    | "skills"
+                            ))
                 {
                     continue;
                 }
@@ -324,6 +356,33 @@ impl ReadProvider for DiskProvider {
                 }
                 let relative = path.strip_prefix(&self.source.root)?;
                 let rel = relative.to_str().context("无法精确解码路径")?;
+                if database::matches(self.source.provider, name) {
+                    let Ok(ids) = (|| -> Result<Vec<String>> {
+                        ensure!(meta.len() <= MAX_PHYSICAL_SIZE, "快照超出限制");
+                        let file = File::open(&path)?;
+                        verify_handle(&file, &self.source.root)?;
+                        database::ids(&database::open(&path)?, self.source.provider)
+                    })() else {
+                        inventory.refused += 1;
+                        inventory.incomplete = true;
+                        continue;
+                    };
+                    for id in ids {
+                        if files.len() >= MAX_SOURCE_FILES {
+                            inventory.incomplete = true;
+                            break 'outer;
+                        }
+                        let slot = fingerprint(&[&self.source.id, rel, &id]);
+                        let item = Entry {
+                            name: format!("{rel}{}{id}", database::SEP),
+                            slot: slot.clone(),
+                            stamp: stamp(&meta),
+                            size: meta.len(),
+                        };
+                        files.insert(slot, (0, item));
+                    }
+                    continue;
+                }
                 let (slot, rank) = if self.source.provider == Provider::Dsh {
                     (
                         relative.parent().and_then(Path::to_str).unwrap_or_default(),
@@ -367,6 +426,7 @@ impl ReadProvider for DiskProvider {
                 return Ok(ReadOutcome::Unchanged);
             }
             if !compressed
+                && !self.source.provider.extended()
                 && entry.size > cp.size
                 && cp.state.offset > 0
                 && cp.state.offset <= cp.size
@@ -379,18 +439,45 @@ impl ReadProvider for DiskProvider {
         if !appended {
             file.seek(SeekFrom::Start(0))?;
         }
-        if compressed {
+        if let Some((file_name, key)) = entry.name.split_once(database::SEP) {
+            let p = self.source.provider;
+            ensure!(
+                Path::new(file_name)
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .is_some_and(|s| database::matches(p, s))
+                    && crate::parser::bounded_id(key),
+                "无效的快照定位"
+            );
+            let db = database::open(&self.source.root.join(file_name))?;
+            state.snapshot(
+                &self.source,
+                key,
+                database::read(&db, p, key, &self.source.cwd, self.source.content)?,
+            )?;
+        } else if self.source.provider.extended() {
+            state.extra_file(&self.source, &entry.name, BufReader::new(&mut file))?;
+        } else if compressed {
             let mut decoder = zstd::stream::Decoder::new(&mut file)?;
             decoder.window_log_max(25)?;
             state.consume(BufReader::new(decoder), &self.source)?;
         } else {
             state.consume(BufReader::new(&mut file), &self.source)?;
         }
+        if self.source.provider.extended() {
+            state.fallback_time(
+                file.metadata()?
+                    .modified()?
+                    .duration_since(UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_secs() as i64,
+            );
+        }
         let revision = fingerprint(&[&self.source.id, &entry.name, &entry.stamp]);
         let Some((record, state)) = state.finish(&self.source, &revision) else {
             return Ok(ReadOutcome::Excluded);
         };
-        let prefix_hash = if compressed {
+        let prefix_hash = if compressed || self.source.provider.extended() {
             String::new()
         } else {
             digest_prefix(&mut file, state.offset)?

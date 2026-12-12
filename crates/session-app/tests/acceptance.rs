@@ -78,6 +78,7 @@ fn header(p: Provider, id: &str, t: i64) -> String {
         Provider::Workbuddy => {
             json!({"type":"session-meta","sessionId":id,"timestamp":t,"cwd":"D:/bench"})
         }
+        _ => unreachable!("demo providers only"),
     })
 }
 fn event(p: Provider, id: &str, t: i64, n: usize, value: &str) -> String {
@@ -94,6 +95,7 @@ fn event(p: Provider, id: &str, t: i64, n: usize, value: &str) -> String {
         Provider::Workbuddy => {
             json!({"type":"message","id":uid,"role":"user","timestamp":t,"content":[{"type":"input_text","text":value}]})
         }
+        _ => unreachable!("demo providers only"),
     })
 }
 fn file(root: &Path, p: Provider, id: &str) -> PathBuf {
@@ -118,7 +120,7 @@ fn corpus_200_sessions_30_lookups_120_anchors_100_appends() {
     let now = unix_now();
     let mut ids = Vec::new();
     let mut originals = Vec::new();
-    for p in Provider::ALL {
+    for p in Provider::DEMO {
         let folder = root.join(p.slug());
         fs::create_dir_all(&folder).unwrap();
         let source = manager

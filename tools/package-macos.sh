@@ -12,9 +12,13 @@ test ! -e "$base"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp target/release/LoreTrail "$app/Contents/MacOS/"
 cp target/release/sessionctl "$base/"
+icons="$(python3 -c 'import pathlib;print(max(pathlib.Path("target/release/build").glob("session-desktop-*/out/LoreTrail.iconset"),key=lambda p:(p/"icon_512x512@2x.png").stat().st_mtime_ns))')"
+iconutil -c icns "$icons" -o "$app/Contents/Resources/LoreTrail.icns"
+test -s "$app/Contents/Resources/LoreTrail.icns"
 cp LICENSE README*.md CONTRIBUTING.md "$base/"
 mkdir -p "$base/docs" "$base/THIRD_PARTY"
-cp docs/{接入与使用,架构与路线图,验证记录}.md "$base/docs/"
+cp docs/{接入与使用,架构与路线图,验证记录,compatibility}.md "$base/docs/"
+cp docs/{dashboard,readers}.jpg "$base/docs/"
 cp THIRD_PARTY/*.txt THIRD_PARTY/说明.md "$base/THIRD_PARTY/"
 git ls-files -z 'fixtures/providers/*.jsonl' | while IFS= read -r -d '' file; do
     mkdir -p "$base/$(dirname "$file")"
@@ -39,6 +43,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>LoreTrail</string>
+<key>CFBundleIconFile</key><string>LoreTrail.icns</string>
 <key>CFBundleName</key><string>LoreTrail</string>
 <key>CFBundleIdentifier</key><string>io.github.clickyotter.loretrail</string>
 <key>CFBundlePackageType</key><string>APPL</string>

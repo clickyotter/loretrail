@@ -32,7 +32,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// 显示四端能力与当前构建，永不查找客户端安装
+    /// 显示客户端能力与当前构建，永不查找客户端安装
     Probe,
     /// 检查本分区的 SQLite、外键及索引
     Doctor,
@@ -86,7 +86,7 @@ enum Command {
 
 #[derive(Subcommand)]
 enum SourceCommand {
-    /// 指定包含 JSONL 的文件夹和日志中必须精确匹配的工作目录
+    /// 指定日志或快照所在目录与精确工作目录。扩展格式可显式用 @folder 授权整个专用目录
     Add {
         provider: Provider,
         #[arg(long)]
@@ -429,8 +429,18 @@ fn execute() -> Result<()> {
                 _ => bail!("未知动作"),
             };
             if let Some(token) = r.confirm {
-                app.confirm(&r.ids, action, &token)?;
-                output(json!({"changed":r.ids.len(),"source_files_changed":0}))
+                let native = action.native();
+                app.confirm_checked(
+                    &r.ids,
+                    action,
+                    &token,
+                    r.value.as_deref().unwrap_or_default(),
+                )?;
+                if native {
+                    output(json!({"changed":1,"native_result":"verified"}))
+                } else {
+                    output(json!({"changed":r.ids.len(),"source_files_changed":0}))
+                }
             } else {
                 output(app.preview(&r.ids, action)?)
             }

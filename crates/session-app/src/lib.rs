@@ -2,6 +2,7 @@
 mod index;
 mod lifecycle;
 pub mod mcp;
+mod native;
 mod transfer;
 
 use anyhow::{Context, Result, ensure};

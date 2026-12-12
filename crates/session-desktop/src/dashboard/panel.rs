@@ -63,9 +63,10 @@ impl Dashboard {
                     .child(text(" / ", 12., SUB))
                     .child(text(h.project.clone(), 12., MUTED).truncate())
                     .child(spacer())
+                    .child(icon("clock", 14., SUB))
                     .child(meta(date_time(h.updated))),
             )
-            .child(bold(h.title.clone(), if self.small { 17. } else { 20. }, INK).truncate())
+            .child(bold(h.title.clone(), if self.small { 18. } else { 22. }, INK).truncate())
             .child(
                 row()
                     .gap(px(6.))
@@ -130,7 +131,7 @@ impl Dashboard {
                             .px(px(2.))
                             .border_b_2()
                             .border_color(rgb(if on { GREEN } else { WHITE }))
-                            .hover(|s| s.border_color(rgb(0x7bbbad)))
+                            .hover(|s| s.border_color(rgb(0x779685)))
                             .child(bold(title, 13., if on { GREEN } else { MUTED }))
                     }),
                 ),
@@ -174,7 +175,7 @@ impl Dashboard {
                     body = body.child(
                         card()
                             .when(selected, |s| {
-                                s.bg(rgb(0xf0faf6)).border_color(rgb(0x75c8b1))
+                                s.bg(rgb(0xf2f7ee)).border_color(rgb(0x76a283))
                             })
                             .child(
                                 row()
@@ -323,24 +324,28 @@ impl Dashboard {
         let mut value = card()
             .child(
                 row()
-                    .gap(px(9.))
-                    .child(heading("activity", "价值判断"))
-                    .child(badge(
-                        a.suggested.clone(),
-                        if a.protected { GREEN } else { MUTED },
-                        if a.protected { TINT } else { BG },
-                    ))
-                    .child(spacer())
-                    .child(bold(a.score.to_string(), 24., GREEN))
-                    .child(meta("/ 100")),
-            )
-            .child(
-                row()
-                    .gap(px(7.))
-                    .child(meta(format!("规则置信度 · {}", a.confidence)))
-                    .child(spacer())
+                    .gap(px(if self.small { 10. } else { 16. }))
+                    .child(score_dial(a.score))
+                    .child(
+                        col()
+                            .gap(px(4.))
+                            .flex_1()
+                            .child(
+                                row()
+                                    .gap(px(10.))
+                                    .flex_wrap()
+                                    .child(bold("保留价值", 16., INK))
+                                    .child(badge(
+                                        a.suggested.clone(),
+                                        if a.protected { GREEN } else { BODY },
+                                        if a.protected { TINT } else { BG },
+                                    )),
+                            )
+                            .child(meta(format!("满分 100   ·   规则置信度 {}", a.confidence))),
+                    )
                     .child(link("adjust-class", "调整分类", Ui::More, cx)),
-            );
+            )
+            .child(rule());
         for (i, r) in a.reasons.iter().enumerate() {
             let anchor = r.line.and_then(|n| {
                 d.messages
@@ -352,9 +357,9 @@ impl Dashboard {
                 row()
                     .gap(px(8.))
                     .child(div().size(px(5.)).rounded_full().bg(rgb(if r.points >= 0 {
-                        0x6aaf9d
+                        0x679b7c
                     } else {
-                        0xdba266
+                        0xd67b46
                     })))
                     .child(text(r.note.clone(), 13., BODY).flex_1())
                     .when_some(anchor, |s, reference| {
@@ -384,7 +389,12 @@ impl Dashboard {
         let mut knowledge = card().child(
             row()
                 .gap(px(8.))
-                .child(heading("spark", "知识候选"))
+                .child(
+                    row()
+                        .gap(px(8.))
+                        .child(icon("spark", 18., AMBER))
+                        .child(bold("知识候选", 15., INK)),
+                )
                 .child(badge(format!("{}", d.candidates.len()), GREEN, TINT))
                 .child(spacer())
                 .child(meta("采纳后写入知识库")),

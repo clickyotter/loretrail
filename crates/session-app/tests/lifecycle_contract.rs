@@ -244,7 +244,7 @@ fn changing_dependencies_or_user_cancellation_prevent_dispatch() {
 
 #[test]
 fn dsh_jobs_and_unsupported_providers_fail_closed() {
-    for provider in Provider::ALL {
+    for provider in Provider::DEMO {
         let mut s = fixture(provider);
         s.targets.get_mut("child").unwrap().independent_job = true;
         assert!(s.impact(Intent::Archive).is_none());

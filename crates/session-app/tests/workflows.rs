@@ -177,7 +177,7 @@ fn local_actions_only_with_previews_and_overrides() {
 #[test]
 fn native_mutations_and_running_or_cross_project_batches_are_blocked() {
     let (_tmp, mut app) = demo();
-    for provider in Provider::ALL {
+    for provider in Provider::DEMO {
         let sid = app
             .search(&Filter {
                 provider: Some(provider),

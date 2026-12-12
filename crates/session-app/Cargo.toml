@@ -12,6 +12,7 @@ session-core.workspace = true
 session-providers.workspace = true
 session-store.workspace = true
 anyhow.workspace = true
+blake3.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 uuid.workspace = true
@@ -23,6 +24,3 @@ tempfile.workspace = true
 
 [features]
 lifecycle-verification = []
-
-[dev-dependencies]
-blake3.workspace = true

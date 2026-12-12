@@ -1,57 +1,26 @@
 //! Build the Windows executable resources without a separate icon editor or network step.
 use std::{env, fs, path::PathBuf, process::Command};
 
-fn bitmap(side: usize) -> Vec<u8> {
-    let mut bytes = Vec::new();
-    let height = side * 2;
-    for v in [40, side, height] {
-        bytes.extend((v as u32).to_le_bytes());
-    }
-    bytes.extend(1u16.to_le_bytes());
-    bytes.extend(32u16.to_le_bytes());
-    bytes.extend([0; 24]);
-    for y in (0..side).rev() {
-        for x in 0..side {
-            let mut count = 0;
-            let mut mark = 0;
-            for dy in 0..4 {
-                for dx in 0..4 {
-                    let sample =
-                        |position, sub| ((position * 4 + sub) as f32 + 0.5) * 6.0 / (side as f32);
-                    let xx = (sample(x, dx) - 12.).abs();
-                    let yy = sample(y, dy);
-                    let dx = (xx - 5.8).max(0.);
-                    let dy = ((yy - 12.).abs() - 5.8).max(0.);
-                    if dx * dx + dy * dy > 35.0 {
-                        continue;
-                    }
-                    count += 1;
-                    if xx < 8.3
-                        && ((yy - 3.6 - 0.44 * xx).abs() < 1.05
-                            || [10.7, 15.4, 20.1]
-                                .into_iter()
-                                .any(|base| (yy - base + 0.44 * xx).abs() < 1.05))
-                    {
-                        mark += 1;
-                    }
-                }
-            }
-            for channel in [119, 145, 12] {
-                bytes.push(((mark * 255 + (count - mark) * channel) / count.max(1)) as u8);
-            }
-            bytes.push((count * 255 / 16) as u8);
-        }
-    }
-    bytes.resize(bytes.len() + side.div_ceil(32) * 4 * side, 0);
-    bytes
+fn raster(side: usize) -> Vec<u8> {
+    use resvg::{tiny_skia, usvg};
+    let art = usvg::Tree::from_data(include_bytes!("art/trail.svg"), &usvg::Options::default())
+        .expect("trail artwork");
+    let mut bitmap = tiny_skia::Pixmap::new(side as u32, side as u32).expect("icon dimensions");
+    let scale = side as f32 / art.size().width();
+    resvg::render(
+        &art,
+        tiny_skia::Transform::from_scale(scale, scale),
+        &mut bitmap.as_mut(),
+    );
+    bitmap.encode_png().expect("icon PNG")
 }
 
 fn icon() -> Vec<u8> {
-    let sizes = [16usize, 24, 32, 48, 64, 128];
+    let sizes = [16usize, 24, 32, 48, 64, 128, 256];
     let mut out = vec![0, 0, 1, 0, sizes.len() as u8, 0];
     let mut data = Vec::new();
     for size in sizes {
-        let image = bitmap(size);
+        let image = raster(size);
         out.extend([size as u8, size as u8, 0, 0, 1, 0, 32, 0]);
         out.extend((image.len() as u32).to_le_bytes());
         out.extend(((6 + 16 * sizes.len() + data.len()) as u32).to_le_bytes());
@@ -63,6 +32,22 @@ fn icon() -> Vec<u8> {
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=art/trail.svg");
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        let dir =
+            PathBuf::from(env::var_os("OUT_DIR").expect("build output")).join("LoreTrail.iconset");
+        fs::create_dir_all(&dir).expect("iconset");
+        for side in [16, 32, 128, 256, 512] {
+            for (factor, suffix) in [(1, ""), (2, "@2x")] {
+                fs::write(
+                    dir.join(format!("icon_{side}x{side}{suffix}.png")),
+                    raster(side * factor),
+                )
+                .expect("mac icon");
+            }
+        }
+        return;
+    }
     if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }

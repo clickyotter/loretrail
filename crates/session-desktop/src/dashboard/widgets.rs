@@ -1,24 +1,40 @@
 use super::*;
 
-pub(super) const NAV: u32 = 0x172534;
-pub(super) const NAV_HOVER: u32 = 0x233647;
-pub(super) const NAV_SUB: u32 = 0x9dadbe;
-pub(super) const INK: u32 = 0x182734;
-pub(super) const BODY: u32 = 0x394959;
-pub(super) const MUTED: u32 = 0x657587;
-pub(super) const SUB: u32 = 0x8492a2;
-pub(super) const BORDER: u32 = 0xe1e7ed;
-pub(super) const WHITE: u32 = 0xffffff;
-pub(super) const BG: u32 = 0xf5f7f9;
-pub(super) const GREEN: u32 = 0x087c68;
-pub(super) const TINT: u32 = 0xe4f5ef;
-pub(super) const SEA: u32 = 0x65dcc0;
-pub(super) const AMBER: u32 = 0xa65a10;
-pub(super) const WARM: u32 = 0xfff1dd;
-pub(super) const RED: u32 = 0xb94334;
+// Field journal palette. Ink, linen and pine with ember for attention.
+pub(super) const NAV: u32 = 0xf4f2e9;
+pub(super) const NAV_HOVER: u32 = 0xe7e8dc;
+pub(super) const NAV_SUB: u32 = 0x636f61;
+pub(super) const INK: u32 = 0x1b302b;
+pub(super) const BODY: u32 = 0x394c44;
+pub(super) const MUTED: u32 = 0x617067;
+pub(super) const SUB: u32 = 0x718076;
+pub(super) const BORDER: u32 = 0xe1e4d9;
+pub(super) const WHITE: u32 = 0xfffefa;
+pub(super) const BG: u32 = 0xf6f6f0;
+pub(super) const GREEN: u32 = 0x1b604d;
+pub(super) const PINE: u32 = 0x184c3e;
+pub(super) const TINT: u32 = 0xe2f0e6;
+pub(super) const AMBER: u32 = 0xa24b27;
+pub(super) const WARM: u32 = 0xfce9d9;
+pub(super) const RED: u32 = 0xaf342c;
 pub(super) const ROSE: u32 = 0xfdebe8;
-pub(super) const BLUE: u32 = 0x3e64a7;
-pub(super) const SKY: u32 = 0xeaf1fe;
+pub(super) const BLUE: u32 = 0x335e70;
+pub(super) const SKY: u32 = 0xe5eff1;
+
+pub(super) fn score_dial(score: u8) -> Div {
+    row()
+        .relative()
+        .size(px(72.))
+        .flex_shrink_0()
+        .justify_center()
+        .child(
+            gpui::img(SharedString::from(format!("dial-{score}.svg")))
+                .absolute()
+                .inset_0()
+                .size_full(),
+        )
+        .child(bold(score.to_string(), 25., INK).font_family("Georgia"))
+}
 
 pub(super) fn row() -> Div {
     div().flex().flex_row().items_center().min_w_0()
@@ -58,7 +74,7 @@ pub(super) fn rule() -> Div {
 pub(super) fn card() -> Div {
     col()
         .bg(rgb(WHITE))
-        .rounded(px(11.))
+        .rounded(px(12.))
         .border_1()
         .border_color(rgb(BORDER))
         .p(px(17.))
@@ -69,22 +85,63 @@ pub(super) fn heading(glyph: &'static str, title: impl Into<SharedString>) -> Di
     row()
         .gap(px(8.))
         .child(icon(glyph, 17., GREEN))
-        .child(bold(title, 14., INK))
+        .child(bold(title, 15., INK))
 }
 pub(super) fn provider_mark(p: Provider) -> Div {
-    let (mark, fg, bg) = match p {
-        Provider::Codex => ("C", 0x07624e, 0xd9f1e8),
-        Provider::Claude => ("A", 0x98472b, 0xfce8de),
-        Provider::Dsh => ("D", 0x345cc5, 0xe2ebff),
-        Provider::Workbuddy => ("W", 0x7854ae, 0xf0e8fc),
+    if p.extended() {
+        let pair = match p {
+            Provider::Qoder => "Qo",
+            Provider::Copilot => "Co",
+            Provider::Cursor => "Cu",
+            Provider::Opencode => "Oc",
+            Provider::Kiro => "Ki",
+            Provider::Gemini => "Ge",
+            Provider::Pi => "Pi",
+            Provider::Omp => "Om",
+            Provider::Grok => "Gr",
+            Provider::Kimi => "Km",
+            Provider::Antigravity => "Ag",
+            Provider::Hermes => "He",
+            Provider::Openclaw => "Cl",
+            Provider::Codebuddy => "Cb",
+            Provider::Zcode => "Zc",
+            Provider::Craft => "Cr",
+            Provider::Devin => "De",
+            Provider::Kilo => "Kl",
+            Provider::GrokBot => "Gb",
+            Provider::Mimo => "Mi",
+            Provider::Doubao => "Db",
+            Provider::Qwen => "Qw",
+            _ => "·",
+        };
+        let (fg, bg) = [
+            (GREEN, TINT),
+            (BLUE, SKY),
+            (AMBER, WARM),
+            (0x675477, 0xeee8f2),
+        ][p.slug().bytes().map(usize::from).sum::<usize>() % 4];
+        return row()
+            .justify_center()
+            .size(px(23.))
+            .rounded(px(6.))
+            .flex_shrink_0()
+            .bg(rgb(bg))
+            .child(bold(pair, 11.5, fg));
+    }
+    let (glyph, fg, bg) = match p {
+        Provider::Codex => ("terminal", 0x195948, 0xdcebe0),
+        Provider::Claude => ("sunburst", 0xb64b26, 0xfbe4d3),
+        Provider::Dsh => ("wave", 0x295a99, 0xdceaf8),
+        Provider::Workbuddy => ("orbit", 0x715584, 0xf0e7ef),
+        _ => ("brand", 0x486256, 0xe8ecdf),
     };
     row()
         .justify_center()
-        .size(px(24.))
-        .rounded(px(7.))
+        .size(px(23.))
+        .rounded(px(6.))
         .flex_shrink_0()
         .bg(rgb(bg))
-        .child(bold(mark, 13., fg).font_family("Segoe UI"))
+        .child(icon(glyph, 16., fg))
 }
 
 pub(super) fn press(
@@ -121,7 +178,7 @@ pub(super) fn button(
         .bg(rgb(bg))
         .border_1()
         .border_color(rgb(edge))
-        .hover(move |s| s.bg(rgb(if primary { 0x056958 } else { 0xf2f6f8 })))
+        .hover(move |s| s.bg(rgb(if primary { 0x113d33 } else { 0xf1f3e9 })))
         .child(
             text(label, 13., fg)
                 .font_weight(FontWeight::MEDIUM)
@@ -161,7 +218,7 @@ pub(super) fn chip(
         .px(px(10.))
         .h(px(29.))
         .when(active, |s| s.bg(rgb(TINT)))
-        .hover(|s| s.bg(rgb(0xe6f1ee)))
+        .hover(|s| s.bg(rgb(0xe2eddf)))
         .child(
             text(label, 12.5, if active { GREEN } else { MUTED })
                 .font_weight(if active {
@@ -184,7 +241,7 @@ pub(super) fn icon_button(
         .flex_shrink_0()
         .justify_center()
         .rounded(px(6.))
-        .hover(|s| s.bg(rgb(0xe9eff2)))
+        .hover(|s| s.bg(rgb(0xedefe6)))
         .child(icon(glyph, 17., MUTED))
 }
 
@@ -193,7 +250,7 @@ pub(super) fn input_field(input: &Entity<TextInput>) -> Div {
         .w_full()
         .bg(rgb(WHITE))
         .border_1()
-        .border_color(rgb(0xd6dfe7))
+        .border_color(rgb(0xd6dbce))
         .rounded(px(7.))
         .h(px(38.))
         .px(px(10.))
@@ -216,8 +273,8 @@ pub(super) fn short_time(ts: i64) -> String {
 pub(super) fn nav_label(label: &'static str) -> Div {
     bold(label, 11.5, NAV_SUB)
         .px(px(12.))
-        .mt(px(18.))
-        .mb(px(6.))
+        .mt(px(13.))
+        .mb(px(4.))
         .flex_shrink_0()
 }
 
@@ -243,7 +300,7 @@ pub(super) fn empty(glyph: &'static str, title: &str, note: &str) -> Div {
                 .bg(rgb(TINT))
                 .rounded(px(14.))
                 .justify_center()
-                .mb(px(6.))
+                .mb(px(4.))
                 .child(icon(glyph, 23., GREEN)),
         )
         .child(bold(title.to_owned(), 16., INK))

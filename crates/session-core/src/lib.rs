@@ -12,7 +12,7 @@ use std::fmt::{Display, Formatter};
 use std::path::PathBuf;
 use std::str::FromStr;
 
-pub const PARSER_VERSION: i64 = 2;
+pub const PARSER_VERSION: i64 = 3;
 pub const RULE_VERSION: i64 = 2;
 pub const MAX_MESSAGE_CHARS: usize = 4_096;
 
@@ -23,27 +23,123 @@ pub enum Provider {
     Claude,
     Dsh,
     Workbuddy,
+    Qoder,
+    Copilot,
+    Cursor,
+    Opencode,
+    Kiro,
+    Gemini,
+    Pi,
+    Omp,
+    Grok,
+    Kimi,
+    Antigravity,
+    Hermes,
+    Openclaw,
+    Codebuddy,
+    Zcode,
+    Craft,
+    Devin,
+    Kilo,
+    #[serde(rename = "grok-bot")]
+    GrokBot,
+    Mimo,
+    Doubao,
+    Qwen,
 }
 
 impl Provider {
-    pub const ALL: [Self; 4] = [Self::Codex, Self::Claude, Self::Dsh, Self::Workbuddy];
-
+    pub const DEMO: [Self; 4] = [Self::Codex, Self::Claude, Self::Dsh, Self::Workbuddy];
+    pub const ALL: [Self; 26] = [
+        Self::Codex,
+        Self::Claude,
+        Self::Dsh,
+        Self::Workbuddy,
+        Self::Qoder,
+        Self::Copilot,
+        Self::Cursor,
+        Self::Opencode,
+        Self::Kiro,
+        Self::Gemini,
+        Self::Pi,
+        Self::Omp,
+        Self::Grok,
+        Self::Kimi,
+        Self::Antigravity,
+        Self::Hermes,
+        Self::Openclaw,
+        Self::Codebuddy,
+        Self::Zcode,
+        Self::Craft,
+        Self::Devin,
+        Self::Kilo,
+        Self::GrokBot,
+        Self::Mimo,
+        Self::Doubao,
+        Self::Qwen,
+    ];
     pub fn slug(self) -> &'static str {
         match self {
             Self::Codex => "codex",
             Self::Claude => "claude",
             Self::Dsh => "dsh",
             Self::Workbuddy => "workbuddy",
+            Self::Qoder => "qoder",
+            Self::Copilot => "copilot",
+            Self::Cursor => "cursor",
+            Self::Opencode => "opencode",
+            Self::Kiro => "kiro",
+            Self::Gemini => "gemini",
+            Self::Pi => "pi",
+            Self::Omp => "omp",
+            Self::Grok => "grok",
+            Self::Kimi => "kimi",
+            Self::Antigravity => "antigravity",
+            Self::Hermes => "hermes",
+            Self::Openclaw => "openclaw",
+            Self::Codebuddy => "codebuddy",
+            Self::Zcode => "zcode",
+            Self::Craft => "craft",
+            Self::Devin => "devin",
+            Self::Kilo => "kilo",
+            Self::GrokBot => "grok-bot",
+            Self::Mimo => "mimo",
+            Self::Doubao => "doubao",
+            Self::Qwen => "qwen",
         }
     }
-
     pub fn label(self) -> &'static str {
         match self {
             Self::Codex => "Codex",
             Self::Claude => "Claude Code",
             Self::Dsh => "DSH",
             Self::Workbuddy => "WorkBuddy",
+            Self::Qoder => "Qoder",
+            Self::Copilot => "Copilot CLI",
+            Self::Cursor => "Cursor",
+            Self::Opencode => "OpenCode",
+            Self::Kiro => "Kiro",
+            Self::Gemini => "Gemini CLI",
+            Self::Pi => "Pi",
+            Self::Omp => "Oh My Pi",
+            Self::Grok => "Grok Build",
+            Self::Kimi => "Kimi Code",
+            Self::Antigravity => "Antigravity",
+            Self::Hermes => "Hermes Agent",
+            Self::Openclaw => "OpenClaw",
+            Self::Codebuddy => "CodeBuddy",
+            Self::Zcode => "ZCode",
+            Self::Craft => "Craft Agents",
+            Self::Devin => "Devin",
+            Self::Kilo => "Kilo Code",
+            Self::GrokBot => "Grok Bot",
+            Self::Mimo => "MiMo Code",
+            Self::Doubao => "Doubao Work",
+            Self::Qwen => "Qwen Work",
         }
+    }
+    pub fn extended(self) -> bool {
+        !Self::DEMO.contains(&self)
     }
 }
 
@@ -56,13 +152,24 @@ impl Display for Provider {
 impl FromStr for Provider {
     type Err = anyhow::Error;
     fn from_str(value: &str) -> Result<Self> {
-        match value.to_ascii_lowercase().as_str() {
-            "claude" | "claude-code" => Ok(Self::Claude),
-            "codex" => Ok(Self::Codex),
-            "dsh" => Ok(Self::Dsh),
-            "workbuddy" => Ok(Self::Workbuddy),
-            _ => bail!("请选择 codex、claude、dsh 或 workbuddy"),
-        }
+        let normalized = value.to_ascii_lowercase();
+        let slug = match normalized.as_str() {
+            "claude-code" => "claude",
+            "opencode2" => "opencode",
+            "oh-my-pi" => "omp",
+            "grok-build" => "grok",
+            "kimi-code" => "kimi",
+            "grokbot" => "grok-bot",
+            "craft-agents" => "craft",
+            "mimocode" | "mimo-code" => "mimo",
+            "doubao-work" => "doubao",
+            "qwenwork" | "qwen-work" | "千问办公" => "qwen",
+            v => v,
+        };
+        Self::ALL
+            .into_iter()
+            .find(|p| p.slug() == slug || p.label().eq_ignore_ascii_case(value))
+            .ok_or_else(|| anyhow::anyhow!("未知来源，请运行 sessionctl probe 查看支持列表"))
     }
 }
 

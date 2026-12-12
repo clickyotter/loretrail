@@ -102,6 +102,15 @@ impl Dashboard {
                     body = body.child(line);
                 }
                 if p.confirmation.is_some() {
+                    if p.action == ReviewAction::NativeDelete {
+                        body = body
+                            .child(bold(
+                                format!("请输入 DELETE {}", &p.items[0].id[..8]),
+                                14.,
+                                RED,
+                            ))
+                            .child(self.field_row(0, "永久删除确认", false, cx));
+                    }
                     body = body.child(text(
                         "本次预览三分钟内有效。数据发生变化后需要重新预览。",
                         12.,
@@ -224,54 +233,90 @@ impl Dashboard {
                         cx,
                     ));
                 }
-                body = body
-                    .child(bold("会话分类", 14., INK))
-                    .child(kinds)
-                    .child(rule())
-                    .child(bold("标签与整理", 14., INK))
-                    .child(tags.child(link("add-tag", "加标签", Ui::Tag, cx)))
-                    .child(
-                        row()
-                            .gap(px(8.))
-                            .child(button(
-                                "hide",
-                                "本地隐藏",
-                                Ui::Review(ReviewAction::Hide),
-                                false,
-                                cx,
-                            ))
-                            .child(button(
-                                "back-pending",
-                                "转回待审阅",
-                                Ui::Review(ReviewAction::Pending),
-                                false,
-                                cx,
-                            )),
-                    )
-                    .child(rule())
-                    .child(bold("原生操作暂不可用", 14., INK))
-                    .child(text(
-                        session_app::capabilities(c.head.key.agent).reason,
-                        13.,
-                        MUTED,
-                    ))
-                    .child(
-                        row()
-                            .gap(px(6.))
-                            .child(link(
-                                "blocked-archive",
-                                "查看归档限制",
-                                Ui::Review(ReviewAction::NativeArchive),
-                                cx,
-                            ))
-                            .child(link(
-                                "blocked-delete",
-                                "查看删除限制",
-                                Ui::Review(ReviewAction::NativeDelete),
-                                cx,
-                            )),
-                    );
+                body =
+                    body.child(bold("会话分类", 14., INK))
+                        .child(kinds)
+                        .child(rule())
+                        .child(bold("标签与整理", 14., INK))
+                        .child(tags.child(link("add-tag", "加标签", Ui::Tag, cx)))
+                        .child(
+                            row()
+                                .gap(px(8.))
+                                .child(button(
+                                    "hide",
+                                    "本地隐藏",
+                                    Ui::Review(ReviewAction::Hide),
+                                    false,
+                                    cx,
+                                ))
+                                .child(button(
+                                    "back-pending",
+                                    "转回待审阅",
+                                    Ui::Review(ReviewAction::Pending),
+                                    false,
+                                    cx,
+                                )),
+                        )
+                        .child(rule())
+                        .child(bold("客户端原生操作", 14., INK))
+                        .child(text(
+                            session_app::capabilities(c.head.key.agent).reason,
+                            13.,
+                            MUTED,
+                        ))
+                        .child(row().gap(px(12.)).when(
+                            c.head.key.agent == Provider::Codex,
+                            |line| {
+                                let archived = c.head.archive == Archive::Archived;
+                                let action = if archived {
+                                    ReviewAction::NativeUnarchive
+                                } else {
+                                    ReviewAction::NativeArchive
+                                };
+                                line.child(link(
+                                    "native-archive",
+                                    action.label(),
+                                    Ui::Review(action),
+                                    cx,
+                                ))
+                                .child(link(
+                                    "native-delete",
+                                    "永久删除…",
+                                    Ui::Review(ReviewAction::NativeDelete),
+                                    cx,
+                                ))
+                            },
+                        ));
                 ("会话选项".into(), None)
+            }
+            Dialog::Providers => {
+                let mut options = row().gap(px(7.)).flex_wrap();
+                for p in Provider::ALL {
+                    let active = self.provider == Some(p);
+                    options = options.child(
+                        press(format!("provider-{p}"), Ui::Provider(Some(p)), cx)
+                            .w(px(164.))
+                            .h(px(43.))
+                            .gap(px(9.))
+                            .px(px(10.))
+                            .rounded(px(8.))
+                            .border_1()
+                            .border_color(rgb(if active { GREEN } else { BORDER }))
+                            .bg(rgb(if active { TINT } else { WHITE }))
+                            .hover(|s| s.bg(rgb(TINT)).border_color(rgb(GREEN)))
+                            .child(provider_mark(p))
+                            .child(text(p.label(), 13., INK).truncate()),
+                    );
+                }
+                body = body
+                    .child(
+                        row()
+                            .child(meta("26 类来源 · 仅筛选已登记的会话"))
+                            .child(spacer())
+                            .child(link("clear-provider", "全部来源", Ui::Provider(None), cx)),
+                    )
+                    .child(options);
+                ("按客户端筛选".into(), None)
             }
             Dialog::Filters => {
                 let f = &self.filter_draft;
@@ -363,6 +408,7 @@ impl Dashboard {
                 body=body.child(providers)
                     .child(text(session_app::capabilities(*provider).format,12.,MUTED))
                     .child(self.field_row(0,"项目名称",false,cx)).child(self.field_row(1,"授权历史目录",true,cx))
+                    .when(provider.extended(),|b|b.child(text("缺少工作目录时，可输入 @folder 授权整个专用目录。请勿选择混合项目或个人主目录。",12.5,AMBER)))
                     .child(self.field_row(2,"精确匹配项目工作目录",true,cx)).child(self.field_row(3,"客户端配置标识",false,cx))
                     .child(press("consent",Ui::ToggleContent,cx).gap(px(10.)).py(px(5.))
                         .child(row().justify_center().size(px(17.)).rounded(px(4.)).border_1().border_color(rgb(GREEN))
@@ -398,7 +444,7 @@ impl Dashboard {
                 body=body.child(heading("shield","全部在本地完成"))
                     .child(text("首次使用从内置示例开始。试着搜索「上传 403」，点击命中消息核对来源，再采纳为知识。Ctrl + F 聚焦搜索，Esc 关闭对话框或清除搜索。",14.,BODY))
                     .child(rule()).child(heading("archive","本地整理与原生状态分开"))
-                    .child(text("已归档、未归档和未知反映来源状态。本地归档和隐藏只影响本应用，可在侧栏恢复。所有原生写接口均未开放。",14.,BODY))
+                    .child(text("已归档、未归档和未知反映来源状态。本地归档和隐藏只影响本应用，可在侧栏恢复。Codex 可选原生操作需独立授权。永久删除前须先原生归档。",14.,BODY))
                     .child(rule()).child(heading("source","接入自己的项目"))
                     .child(text("点击左下角切换分区，进入数据来源登记记录。只连接获授权的目录。应用不会自动上传或把完整会话发给模型。",14.,BODY))
                     .child(text(format!("LoreTrail · 知迹 v{}   ·   GPUI 0.3.0   ·   SQLite {}",env!("CARGO_PKG_VERSION"),self.app.sqlite()),12.,MUTED));
@@ -412,7 +458,7 @@ impl Dashboard {
             .size_full()
             .occlude()
             .justify_center()
-            .bg(rgba(0x10212f70))
+            .bg(rgba(0x112f297a))
             .child(
                 col()
                     .w(px(560.))
@@ -466,7 +512,8 @@ impl Dashboard {
                                 cx,
                             ))
                             .when_some(confirm, |s, label| {
-                                s.child(button("submit", label, Ui::Submit, true, cx))
+                                let destructive=matches!(dialog,Dialog::Preview(p) if p.action==ReviewAction::NativeDelete);
+                                s.child(button("submit", if destructive{"确认永久删除"}else{label}, Ui::Submit, true, cx).when(destructive,|b|b.bg(rgb(RED)).border_color(rgb(RED)).hover(|b|b.bg(rgb(0x8a2a22)))))
                             }),
                     ),
             )
