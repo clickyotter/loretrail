@@ -1,0 +1,15 @@
+{
+  "name": "夜鸢 · Iris",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#100d1c",
+    "editorWidget.background": "#19142b",
+    "sideBar.background": "#150f23",
+    "editor.foreground": "#f3eefd",
+    "focusBorder": "#c5a5ff",
+    "textLink.foreground": "#81daff",
+    "charts.purple": "#ffa6c8",
+    "panel.border": "#3b3151",
+    "list.activeSelectionBackground": "#32284c"
+  }
+}

@@ -336,6 +336,55 @@ impl ReadProvider for DiskProvider {
                     inventory.incomplete = true;
                     continue;
                 }
+                if self.source.discovered() {
+                    let p = self.source.provider;
+                    let base = self
+                        .source
+                        .root
+                        .file_name()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or("");
+                    if meta.is_dir() {
+                        if matches!(
+                            p,
+                            Provider::Copilot
+                                | Provider::Opencode
+                                | Provider::Zcode
+                                | Provider::Devin
+                                | Provider::Mimo
+                        ) || (p == Provider::Cursor && base == "globalStorage")
+                            || (p == Provider::Kilo && base == "kilo")
+                            || (p == Provider::Hermes
+                                && ((depth == 0 && name != "profiles") || depth >= 2))
+                            || (p == Provider::Codex
+                                && depth == 0
+                                && !matches!(name, "sessions" | "archived_sessions"))
+                            || (p == Provider::Antigravity
+                                && base == "antigravity-cli"
+                                && depth == 0
+                                && name != "brain")
+                        {
+                            continue;
+                        }
+                    } else {
+                        let below = |folder: &str| {
+                            dir.strip_prefix(&self.source.root)
+                                .is_ok_and(|r| r.iter().any(|v| v == folder))
+                        };
+                        if (p == Provider::Codex && depth == 0)
+                            || (p == Provider::Cursor
+                                && !((base == "globalStorage" && name == "state.vscdb")
+                                    || below("agent-transcripts")))
+                            || (p == Provider::Gemini && !below("chats"))
+                            || (p == Provider::Craft && !below("sessions"))
+                            || (p == Provider::Openclaw
+                                && !below("sessions")
+                                && name != "openclaw-agent.sqlite")
+                        {
+                            continue;
+                        }
+                    }
+                }
                 if meta.is_dir() {
                     if depth >= MAX_DEPTH {
                         inventory.incomplete = true;
@@ -453,7 +502,17 @@ impl ReadProvider for DiskProvider {
             state.snapshot(
                 &self.source,
                 key,
-                database::read(&db, p, key, &self.source.cwd, self.source.content)?,
+                database::read(
+                    &db,
+                    p,
+                    key,
+                    if self.source.discovered() {
+                        "@folder"
+                    } else {
+                        &self.source.cwd
+                    },
+                    self.source.content,
+                )?,
             )?;
         } else if self.source.provider.extended() {
             state.extra_file(&self.source, &entry.name, BufReader::new(&mut file))?;

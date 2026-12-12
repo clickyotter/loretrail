@@ -1,0 +1,15 @@
+{
+  "name": "极夜 · Aurora",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#031113",
+    "editorWidget.background": "#08191e",
+    "sideBar.background": "#061418",
+    "editor.foreground": "#ecffff",
+    "focusBorder": "#59f2c5",
+    "textLink.foreground": "#73ceff",
+    "charts.purple": "#c7aaff",
+    "panel.border": "#214044",
+    "list.activeSelectionBackground": "#0c3536"
+  }
+}

@@ -58,7 +58,7 @@ impl State {
         Ok(())
     }
     fn header(&mut self, s: &Source, v: &Value) -> Result<i64> {
-        if s.cwd == "@folder" {
+        if s.discovered() || s.cwd == "@folder" {
             self.meta.project_matches = Some(true)
         } else {
             for dir in [

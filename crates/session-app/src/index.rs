@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 #[derive(Debug, Default, Clone, Serialize)]
 pub struct ScanReport {
     pub sources: usize,
+    pub discovered: usize,
     pub seen: usize,
     pub parsed: usize,
     pub appended: usize,

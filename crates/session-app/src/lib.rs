@@ -1,4 +1,6 @@
 //! Application services shared by the GPUI, CLI and read-only stdio entry points.
+mod discovery;
+pub use discovery::DevicePaths;
 mod index;
 mod lifecycle;
 pub mod mcp;
@@ -223,8 +225,10 @@ impl Manager {
         }
         related.sort_by(|a, b| b.similarity.total_cmp(&a.similarity));
         related.truncate(4);
-        let can_read_once =
-            card.head.coverage == Coverage::Metadata && self.db.location(id)?.source.content;
+        let can_read_once = card.head.coverage == Coverage::Metadata && {
+            let source = self.db.location(id)?.source;
+            source.content || (source.discovered() && self.config.domain == "device")
+        };
         Ok(Detail {
             card,
             messages: record.messages,
@@ -239,7 +243,7 @@ impl Manager {
 
     pub fn load_once(&self, detail: &mut Detail) -> Result<()> {
         ensure!(detail.can_read_once, "当前来源没有可供临时读取的正文");
-        let record = self.read_source(&detail.card.id())?;
+        let record = self.read_with_permission(&detail.card.id(), true)?;
         ensure!(
             record.head.coverage == Coverage::Fresh
                 && record.head.revision == detail.card.head.revision,
@@ -253,8 +257,16 @@ impl Manager {
 
     /// Just-in-time read, independent of the cache and of file mtime.
     pub fn read_source(&self, id: &str) -> Result<Record> {
+        self.read_with_permission(id, false)
+    }
+    fn read_with_permission(&self, id: &str, once: bool) -> Result<Record> {
         let loc = self.db.location(id)?;
-        ensure!(!loc.stale && loc.source.content, "来源待核或仅授权了元数据");
+        ensure!(
+            !loc.stale
+                && (loc.source.content
+                    || (once && self.config.domain == "device" && loc.source.discovered())),
+            "来源待核或仅授权了元数据"
+        );
         let rec = if self.config.demo() {
             session_providers::examples()?
                 .into_iter()
@@ -262,7 +274,9 @@ impl Manager {
                 .context("示例已变更")?
                 .record
         } else {
-            let p = DiskProvider::open(loc.source.clone())?;
+            let mut source = loc.source.clone();
+            source.content = true;
+            let p = DiskProvider::open(source)?;
             let file = p.inspect(&loc.name)?;
             let ReadOutcome::Parsed { record, .. } = p.read(&file, None)? else {
                 anyhow::bail!("来源已移出授权范围");

@@ -9,7 +9,7 @@ param(
     [switch] $Offline,
     [switch] $PackOnly,
     [ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$')]
-    [string] $Version = 'v0.2.0'
+    [string] $Version = 'v0.3.0'
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -44,7 +44,7 @@ try {
     $meta = cargo metadata --format-version 1 --filter-platform $target @flags | ConvertFrom-Json -AsHashtable -Depth 80
     if ($LASTEXITCODE -ne 0) { throw 'Cargo metadata failed.' }
     $release = Join-Path $meta.target_directory 'release'
-    $inputs = @('LICENSE','README.md','README.en.md','README.zh-CN.md','README.ja.md','docs\compatibility.md','docs\dashboard.jpg','docs\readers.jpg','docs\infinity.webp','CONTRIBUTING.md','快速开始.txt','docs\架构与路线图.md','docs\验证记录.md','docs\接入与使用.md',
+    $inputs = @('LICENSE','README.md','README.en.md','README.zh-CN.md','README.ja.md','docs\compatibility.md','docs\themes.md','docs\themes\orbit.json','docs\themes\trail.json','docs\themes\iris.json','docs\themes\shoal.json','docs\themes\ember.json','docs\themes\aurora.json','docs\dashboard.jpg','docs\readers.jpg','docs\themes.jpg','docs\infinity.webp','CONTRIBUTING.md','快速开始.txt','docs\架构与路线图.md','docs\验证记录.md','docs\接入与使用.md',
         'THIRD_PARTY\说明.md','THIRD_PARTY\GPUI-APACHE-2.0.txt','THIRD_PARTY\SUPPLEMENTAL-NOTICES.txt')
     foreach ($inputFile in $inputs) {
         if (-not (Test-Path -LiteralPath (Join-Path $root $inputFile) -PathType Leaf)) { throw "Missing handoff file $inputFile" }
@@ -54,7 +54,7 @@ try {
     $cliVersion = & (Join-Path $release 'sessionctl.exe') --version
     if ($LASTEXITCODE -ne 0 -or $cliVersion -ne "sessionctl $($Version.Substring(1))") { throw 'CLI version differs from the package label.' }
     $null = New-Item -ItemType Directory -Path $dir
-    foreach ($sub in @('docs','THIRD_PARTY','fixtures')) {
+    foreach ($sub in @('docs','docs\themes','THIRD_PARTY','fixtures')) {
         $null = New-Item -ItemType Directory -Path (Join-Path $dir $sub)
     }
     foreach ($exe in @('LoreTrail.exe','sessionctl.exe')) {

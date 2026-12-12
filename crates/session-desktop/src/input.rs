@@ -565,7 +565,10 @@ impl Element for TextElement {
         let style = window.text_style();
 
         let (display_text, text_color) = if content.is_empty() {
-            (input.placeholder.clone(), rgb(0x78837a).into())
+            (
+                input.placeholder.clone(),
+                rgb(crate::themes::palette().sub).into(),
+            )
         } else {
             (content, style.color)
         };
@@ -628,7 +631,7 @@ impl Element for TextElement {
                         point(bounds.left() + cursor_pos, bounds.top()),
                         size(px(2.), bounds.bottom() - bounds.top()),
                     ),
-                    rgb(0x225d48),
+                    rgb(crate::themes::palette().base.accent),
                 )),
             )
         } else {
@@ -644,7 +647,7 @@ impl Element for TextElement {
                             bounds.bottom(),
                         ),
                     ),
-                    rgba(0x1d755a36),
+                    rgba((crate::themes::palette().base.accent << 8) | 0x49),
                 )),
                 None,
             )

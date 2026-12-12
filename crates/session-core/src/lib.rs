@@ -240,6 +240,9 @@ pub struct Source {
 }
 
 impl Source {
+    pub fn discovered(&self) -> bool {
+        self.cwd == "@device"
+    }
     pub fn key(&self, id: &str) -> SessionKey {
         SessionKey {
             agent: self.provider,

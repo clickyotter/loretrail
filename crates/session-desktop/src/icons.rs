@@ -7,28 +7,38 @@ pub struct Icons;
 impl AssetSource for Icons {
     fn load(&self, path: &str) -> anyhow::Result<Option<Cow<'static, [u8]>>> {
         match path {
+            "mark.svg" => {
+                return Ok(Some(Cow::Borrowed(include_bytes!(
+                    "../../../docs/mark.svg"
+                ))));
+            }
+            "infinity.webp" => {
+                return Ok(Some(Cow::Borrowed(include_bytes!(
+                    "../../../docs/infinity.webp"
+                ))));
+            }
             "ridgeline.svg" => {
                 return Ok(Some(Cow::Borrowed(include_bytes!("../art/ridgeline.svg"))));
             }
             "trail.svg" => return Ok(Some(Cow::Borrowed(include_bytes!("../art/trail.svg")))),
             _ => {}
         }
-        if let Some(n) = path
+        if let Some(data) = path
             .strip_prefix("dial-")
             .and_then(|s| s.strip_suffix(".svg"))
-            .and_then(|s| s.parse::<u8>().ok())
-            .filter(|n| *n <= 100)
         {
+            let mut args = data.split('-');
+            let n = args.next().unwrap_or_default().parse::<u8>()?.min(100);
+            let low = u32::from_str_radix(args.next().unwrap_or_default(), 16)?;
+            let high = u32::from_str_radix(args.next().unwrap_or_default(), 16)?;
             let mut ticks = String::new();
             for i in 0..40 {
                 let color = if i * 100 >= u32::from(n) * 40 {
-                    "#e2e5da"
-                } else if n >= 60 {
-                    "#24765e"
+                    low
                 } else {
-                    "#c06a36"
+                    high
                 };
-                ticks.push_str(&format!(r#"<path d="M50 4v8" stroke="{color}" stroke-width="3.6" stroke-linecap="round" transform="rotate({} 50 50)"/>"#,i*9));
+                ticks.push_str(&format!(r##"<path d="M50 4v8" stroke="#{color:06x}" stroke-width="3.6" stroke-linecap="round" transform="rotate({} 50 50)"/>"##,i*9));
             }
             let dial = format!(
                 r#"<svg width="256" height="256" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">{ticks}</svg>"#
@@ -70,6 +80,9 @@ impl AssetSource for Icons {
             "export" => "M12 3v12M7 8l5-5 5 5M4 14v6h16v-6",
             "clock" => "M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7v5l3 2",
             "activity" => "M3 13h4l3-8 4 14 3-8 2 2h2",
+            "palette" => {
+                "M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 2 2 0 0 1 1-3.8h3C24 13 21 3 12 3M7 12h.4M9 8h.4M14 7h.4M17 10h.4"
+            }
             "spark" => "M10 4q1 7 8 8-7 1-8 8-1-7-8-8 7-1 8-8zM19 2v6M16 5h6",
             "more" => "M5 12h.2M12 12h.2M19 12h.2",
             _ => return Ok(None),

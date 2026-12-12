@@ -129,3 +129,18 @@ new IntersectionObserver(([entry]) => {
   if (entry.isIntersecting) field.unpauseAnimations()
   else field.pauseAnimations()
 }).observe(field)
+
+// Only the six first-party, static palettes affect this in-page demo.
+const workbench = document.querySelector('.workbench')
+function previewPalette(link) {
+  const card = link.closest('.sample')
+  for (const key of ['canvas', 'surface', 'nav', 'ink', 'accent', 'blue', 'violet', 'edge', 'tint']) {
+    workbench.style.setProperty('--' + key, card.style.getPropertyValue('--' + key))
+  }
+  workbench.classList.add('themed')
+  el('preview-name').textContent = card.querySelector('.mini-body b').textContent
+}
+for (const link of document.querySelectorAll('.mini[data-palette]')) {
+  link.addEventListener('click', () => previewPalette(link))
+}
+previewPalette(document.querySelector('[data-palette="orbit"]'))

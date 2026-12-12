@@ -9,11 +9,25 @@ impl Dashboard {
                     .items_center()
                     .justify_center()
                     .gap(px(18.))
-                    .child(bold("还没有登记来源", 18., INK))
+                    .child(bold(
+                        if self.busy.is_some() {
+                            "正在扫描本机会话…"
+                        } else if self.device() {
+                            "未找到可读取的会话目录"
+                        } else {
+                            "还没有登记来源"
+                        },
+                        18.,
+                        colors().base.ink,
+                    ))
                     .child(text(
-                        "先选定客户端、日志文件夹和项目，再按需刷新。",
+                        if self.device() {
+                            "仅检查本机已知路径，其他位置可在数据来源中添加。"
+                        } else {
+                            "先选定客户端、日志文件夹和项目，再按需刷新。"
+                        },
                         13.,
-                        MUTED,
+                        colors().muted,
                     ))
                     .child(button(
                         "enroll",
@@ -23,16 +37,24 @@ impl Dashboard {
                         cx,
                     ));
             }
+            if self.view == View::Suggestions && self.phrase.is_empty() {
+                return col().flex_1().justify_center().p(px(24.)).gap(px(15.))
+                    .child(heading("shield","当前没有低风险清理建议"))
+                    .child(text("完整空记录和较早的短期闲聊才可能入选。仅元数据、活动中、含任务或知识引用的记录不会入选。",13.,colors().body))
+                    .child(row().gap(px(8.)).child(button("old-review","复查旧会话",Ui::Navigate(View::Aged),false,cx))
+                        .child(button("check-duplicate","对照重复记录",Ui::Navigate(View::Duplicates),false,cx)))
+                    .child(link("manage-review","管理正文检索授权",Ui::Navigate(View::Sources),cx));
+            }
             return col()
                 .flex_1()
                 .items_center()
                 .justify_center()
                 .gap(px(14.))
-                .child(bold("没有符合条件的会话", 17., INK))
+                .child(bold("没有符合条件的会话", 17., colors().base.ink))
                 .child(text(
                     "可以切换项目、调整筛选，或刷新已授权的数据来源。",
                     13.,
-                    MUTED,
+                    colors().muted,
                 ))
                 .child(button(
                     "reset-empty",
@@ -52,21 +74,28 @@ impl Dashboard {
             .px(px(pad))
             .pt(px(18.))
             .gap(px(9.))
-            .bg(rgb(WHITE))
+            .bg(rgb(colors().base.surface))
             .border_b_1()
-            .border_color(rgb(BORDER))
+            .border_color(rgb(colors().base.border))
             .child(
                 row()
                     .gap(px(8.))
                     .child(provider_mark(p))
                     .child(meta(p.label()))
-                    .child(text(" / ", 12., SUB))
-                    .child(text(h.project.clone(), 12., MUTED).truncate())
+                    .child(text(" / ", 12., colors().sub))
+                    .child(text(h.project.clone(), 12., colors().muted).truncate())
                     .child(spacer())
-                    .child(icon("clock", 14., SUB))
+                    .child(icon("clock", 14., colors().sub))
                     .child(meta(date_time(h.updated))),
             )
-            .child(bold(h.title.clone(), if self.small { 18. } else { 22. }, INK).truncate())
+            .child(
+                bold(
+                    h.title.clone(),
+                    if self.small { 18. } else { 22. },
+                    colors().base.ink,
+                )
+                .truncate(),
+            )
             .child(
                 row()
                     .gap(px(6.))
@@ -75,17 +104,21 @@ impl Dashboard {
                     .child(badge(
                         c.review.label(),
                         if c.review == ReviewState::Keep {
-                            GREEN
+                            colors().base.accent
                         } else {
-                            MUTED
+                            colors().muted
                         },
                         if c.review == ReviewState::Keep {
-                            TINT
+                            colors().base.tint
                         } else {
-                            BG
+                            colors().base.canvas
                         },
                     ))
-                    .child(badge(format!("原生 · {}", h.archive.label()), MUTED, BG))
+                    .child(badge(
+                        format!("原生 · {}", h.archive.label()),
+                        colors().muted,
+                        colors().base.canvas,
+                    ))
                     .when(h.coverage != Coverage::Fresh, |s| {
                         s.child(badge(
                             if d.ephemeral {
@@ -93,19 +126,16 @@ impl Dashboard {
                             } else {
                                 h.coverage.label()
                             },
-                            AMBER,
-                            WARM,
+                            colors().amber,
+                            colors().warm,
                         ))
                     })
                     .when(h.activity == Activity::Running, |s| {
-                        s.child(badge("回合未结束", AMBER, WARM))
+                        s.child(badge("回合未结束", colors().amber, colors().warm))
                     })
-                    .children(
-                        c.tags
-                            .iter()
-                            .take(3)
-                            .map(|tag| badge(format!("#{tag}"), GREEN, TINT)),
-                    ),
+                    .children(c.tags.iter().take(3).map(|tag| {
+                        badge(format!("#{tag}"), colors().base.accent, colors().base.tint)
+                    })),
             )
             .child(
                 row().gap(px(16.)).h(px(39.)).children(
@@ -130,9 +160,21 @@ impl Dashboard {
                             .h_full()
                             .px(px(2.))
                             .border_b_2()
-                            .border_color(rgb(if on { GREEN } else { WHITE }))
-                            .hover(|s| s.border_color(rgb(0x779685)))
-                            .child(bold(title, 13., if on { GREEN } else { MUTED }))
+                            .border_color(rgb(if on {
+                                colors().base.accent
+                            } else {
+                                colors().base.surface
+                            }))
+                            .hover(|s| s.border_color(rgb(colors().base.accent)))
+                            .child(bold(
+                                title,
+                                13.,
+                                if on {
+                                    colors().base.accent
+                                } else {
+                                    colors().muted
+                                },
+                            ))
                     }),
                 ),
             );
@@ -148,7 +190,7 @@ impl Dashboard {
             Section::Messages => {
                 if d.can_read_once && !d.ephemeral {
                     body=body.child(card().child(heading("clock","正文未缓存"))
-                        .child(text("历史超出保留窗口或正文预算。可临时读取这一条，离开后不保留完整消息。手动采纳的知识和摘录会保存。",13.,BODY))
+                        .child(text("点下方按钮可临时读取这一条，离开后不保留完整消息。检索或采纳前请在数据来源中确认正文授权。",13.,colors().body))
                         .child(row().child(button("read-once","临时读取此会话",Ui::ReadOnce,true,cx))));
                 } else if d.messages.is_empty() {
                     body = body.child(empty(
@@ -175,26 +217,35 @@ impl Dashboard {
                     body = body.child(
                         card()
                             .when(selected, |s| {
-                                s.bg(rgb(0xf2f7ee)).border_color(rgb(0x76a283))
+                                s.bg(rgb(colors().base.tint))
+                                    .border_color(rgb(colors().base.accent))
                             })
                             .child(
                                 row()
                                     .gap(px(8.))
                                     .child(badge(
                                         msg.role.label(),
-                                        if msg.role == Role::User { GREEN } else { BLUE },
-                                        if msg.role == Role::User { TINT } else { SKY },
+                                        if msg.role == Role::User {
+                                            colors().base.accent
+                                        } else {
+                                            colors().base.blue
+                                        },
+                                        if msg.role == Role::User {
+                                            colors().base.tint
+                                        } else {
+                                            colors().sky
+                                        },
                                     ))
                                     .child(meta(format!("记录 {}", msg.number)))
                                     .child(spacer())
                                     .child(meta(short_time(msg.timestamp))),
                             )
-                            .child(text(msg.text.clone(), 14., BODY))
+                            .child(text(msg.text.clone(), 14., colors().body))
                             .when(msg.clipped, |s| {
                                 s.child(text(
                                     "已截取正文前段。回查时会核对完整脱敏内容的摘要。",
                                     12.,
-                                    AMBER,
+                                    colors().amber,
                                 ))
                             })
                             .child(
@@ -256,9 +307,9 @@ impl Dashboard {
             .flex_shrink_0()
             .gap(px(8.))
             .px(px(pad))
-            .bg(rgb(WHITE))
+            .bg(rgb(colors().base.surface))
             .border_t_1()
-            .border_color(rgb(BORDER));
+            .border_color(rgb(colors().base.border));
         if !self.checks.is_empty() {
             footer = footer
                 .child(meta("批量操作只影响已勾选的条目"))
@@ -334,11 +385,19 @@ impl Dashboard {
                                 row()
                                     .gap(px(10.))
                                     .flex_wrap()
-                                    .child(bold("保留价值", 16., INK))
+                                    .child(bold("保留价值", 16., colors().base.ink))
                                     .child(badge(
                                         a.suggested.clone(),
-                                        if a.protected { GREEN } else { BODY },
-                                        if a.protected { TINT } else { BG },
+                                        if a.protected {
+                                            colors().base.accent
+                                        } else {
+                                            colors().body
+                                        },
+                                        if a.protected {
+                                            colors().base.tint
+                                        } else {
+                                            colors().base.canvas
+                                        },
                                     )),
                             )
                             .child(meta(format!("满分 100   ·   规则置信度 {}", a.confidence))),
@@ -357,11 +416,11 @@ impl Dashboard {
                 row()
                     .gap(px(8.))
                     .child(div().size(px(5.)).rounded_full().bg(rgb(if r.points >= 0 {
-                        0x679b7c
+                        colors().base.accent
                     } else {
-                        0xd67b46
+                        colors().amber
                     })))
-                    .child(text(r.note.clone(), 13., BODY).flex_1())
+                    .child(text(r.note.clone(), 13., colors().body).flex_1())
                     .when_some(anchor, |s, reference| {
                         s.child(link(
                             format!("reason-{i}"),
@@ -374,7 +433,11 @@ impl Dashboard {
                         s.child(bold(
                             format!("{:+}", r.points),
                             13.,
-                            if r.points > 0 { GREEN } else { AMBER },
+                            if r.points > 0 {
+                                colors().base.accent
+                            } else {
+                                colors().amber
+                            },
                         ))
                     }),
             );
@@ -383,7 +446,7 @@ impl Dashboard {
             value = value.child(text(
                 "暂未出现明确的价值信号，建议结合工作目标判断。",
                 13.,
-                MUTED,
+                colors().muted,
             ));
         }
         let mut knowledge = card().child(
@@ -392,19 +455,23 @@ impl Dashboard {
                 .child(
                     row()
                         .gap(px(8.))
-                        .child(icon("spark", 18., AMBER))
-                        .child(bold("知识候选", 15., INK)),
+                        .child(icon("spark", 18., colors().amber))
+                        .child(bold("知识候选", 15., colors().base.ink)),
                 )
-                .child(badge(format!("{}", d.candidates.len()), GREEN, TINT))
+                .child(badge(
+                    format!("{}", d.candidates.len()),
+                    colors().base.accent,
+                    colors().base.tint,
+                ))
                 .child(spacer())
                 .child(meta("采纳后写入知识库")),
         );
         if d.can_read_once && !d.ephemeral {
             knowledge = knowledge
                 .child(text(
-                    "正文不在缓存期内。你已授权读取此来源，可临时核对单条历史并采纳知识。",
+                    "正文未缓存。可临时查看这条会话，或在数据来源中开启近期正文检索。",
                     13.,
-                    MUTED,
+                    colors().muted,
                 ))
                 .child(row().child(button(
                     "temp-read",
@@ -418,7 +485,7 @@ impl Dashboard {
                 .child(text(
                     "没有匹配的规则。可从消息证据中选择原话，手动保存为知识。",
                     13.,
-                    MUTED,
+                    colors().muted,
                 ))
                 .child(row().child(link(
                     "view-msg",
@@ -433,7 +500,7 @@ impl Dashboard {
                 .child(
                     row()
                         .gap(px(8.))
-                        .child(badge(k.kind.label(), BLUE, SKY))
+                        .child(badge(k.kind.label(), colors().base.blue, colors().sky))
                         .child(link(
                             format!("candidate-line-{i}"),
                             format!("记录 {}", k.number),
@@ -448,7 +515,7 @@ impl Dashboard {
                             cx,
                         )),
                 )
-                .child(text(clip(&k.body, 170), 13.5, BODY));
+                .child(text(clip(&k.body, 170), 13.5, colors().body));
         }
         let source = card()
             .child(heading("source", "来源与覆盖"))
@@ -456,9 +523,21 @@ impl Dashboard {
                 row()
                     .gap(px(8.))
                     .flex_wrap()
-                    .child(badge(c.head.native_kind.clone(), MUTED, BG))
-                    .child(badge(c.head.coverage.label(), MUTED, BG))
-                    .child(badge(c.head.activity.label(), MUTED, BG)),
+                    .child(badge(
+                        c.head.native_kind.clone(),
+                        colors().muted,
+                        colors().base.canvas,
+                    ))
+                    .child(badge(
+                        c.head.coverage.label(),
+                        colors().muted,
+                        colors().base.canvas,
+                    ))
+                    .child(badge(
+                        c.head.activity.label(),
+                        colors().muted,
+                        colors().base.canvas,
+                    )),
             )
             .child(text(
                 format!(
@@ -466,7 +545,7 @@ impl Dashboard {
                     c.head.message_count, c.head.issues
                 ),
                 12.,
-                MUTED,
+                colors().muted,
             ))
             .child(
                 row()
@@ -480,7 +559,7 @@ impl Dashboard {
     fn relations(&self, d: &Detail, cx: &mut Context<Self>) -> Vec<Div> {
         let mut tree = card().child(heading("link", "父子与分支"));
         if d.parent.is_none() && d.children.is_empty() {
-            tree = tree.child(text("没有找到可识别的父子关系。", 13., MUTED));
+            tree = tree.child(text("没有找到可识别的父子关系。", 13., colors().muted));
         }
         for (i, related) in d.parent.iter().chain(d.children.iter()).enumerate() {
             let label = if d.parent.as_ref() == Some(related) {
@@ -492,8 +571,12 @@ impl Dashboard {
                 tree.child(
                     row()
                         .gap(px(8.))
-                        .child(badge(label, MUTED, BG))
-                        .child(text(other.head.title, 13., BODY).flex_1().truncate())
+                        .child(badge(label, colors().muted, colors().base.canvas))
+                        .child(
+                            text(other.head.title, 13., colors().body)
+                                .flex_1()
+                                .truncate(),
+                        )
                         .child(link(
                             format!("relation-{i}"),
                             "打开",
@@ -502,13 +585,17 @@ impl Dashboard {
                         )),
                 )
             } else {
-                tree.child(text(format!("{label}不在可用的授权范围内"), 13., MUTED))
+                tree.child(text(
+                    format!("{label}不在可用的授权范围内"),
+                    13.,
+                    colors().muted,
+                ))
             };
         }
         let mut similar = card().child(heading("copy", "相似与重复")).child(text(
             "仅对比同项目近期标题、标签和标识符。内容一致的会话也各自保留证据。",
             12.,
-            MUTED,
+            colors().muted,
         ));
         if d.related.is_empty() {
             similar = similar.child(meta("没有找到相近会话"));
@@ -528,8 +615,12 @@ impl Dashboard {
             similar = similar.child(
                 row()
                     .gap(px(8.))
-                    .child(badge(label, GREEN, TINT))
-                    .child(text(r.title.clone(), 13., BODY).flex_1().truncate())
+                    .child(badge(label, colors().base.accent, colors().base.tint))
+                    .child(
+                        text(r.title.clone(), 13., colors().body)
+                            .flex_1()
+                            .truncate(),
+                    )
                     .child(link(
                         format!("related-{i}"),
                         "打开",
@@ -556,17 +647,21 @@ impl Dashboard {
                     .gap(px(10.))
                     .py(px(6.))
                     .rounded(px(6.))
-                    .hover(|s| s.bg(rgb(BG)))
+                    .hover(|s| s.bg(rgb(colors().base.canvas)))
                     .child(badge(
                         format!("v{}", v.version),
                         if i == self.version_index {
-                            GREEN
+                            colors().base.accent
                         } else {
-                            MUTED
+                            colors().muted
                         },
-                        if i == self.version_index { TINT } else { BG },
+                        if i == self.version_index {
+                            colors().base.tint
+                        } else {
+                            colors().base.canvas
+                        },
                     ))
-                    .child(text(v.body.clone(), 13., BODY).truncate().flex_1())
+                    .child(text(v.body.clone(), 13., colors().body).truncate().flex_1())
                     .child(meta(short_time(v.saved_at))),
             );
         }
@@ -583,12 +678,16 @@ impl Dashboard {
                         .child(
                             row()
                                 .gap(px(9.))
-                                .child(badge(a.kind.label(), GREEN, TINT))
+                                .child(badge(
+                                    a.kind.label(),
+                                    colors().base.accent,
+                                    colors().base.tint,
+                                ))
                                 .child(meta(format!("版本 {}", a.version)))
                                 .child(spacer())
                                 .child(meta(date_time(a.saved_at))),
                         )
-                        .child(bold(a.body.clone(), 17., INK))
+                        .child(bold(a.body.clone(), 17., colors().base.ink))
                         .child(
                             row()
                                 .gap(px(8.))
@@ -603,7 +702,7 @@ impl Dashboard {
                 .child(
                     card()
                         .child(heading("link", "采纳时的证据"))
-                        .child(text(a.quote.clone(), 14., BODY))
+                        .child(text(a.quote.clone(), 14., colors().body))
                         .child(meta(format!(
                             "{}   ·   {}   ·   记录 {}",
                             a.provider.label(),
@@ -611,15 +710,23 @@ impl Dashboard {
                             a.message_number
                         )))
                         .when(!a.artifacts.is_empty(), |s| {
-                            s.child(text("成果线索来自陈述，尚未核验文件或提交。", 12., AMBER))
-                                .children(a.artifacts.iter().map(|h| {
-                                    text(format!("{}   {}", h.kind.label(), h.value), 13., BODY)
-                                }))
+                            s.child(text(
+                                "成果线索来自陈述，尚未核验文件或提交。",
+                                12.,
+                                colors().amber,
+                            ))
+                            .children(a.artifacts.iter().map(|h| {
+                                text(
+                                    format!("{}   {}", h.kind.label(), h.value),
+                                    13.,
+                                    colors().body,
+                                )
+                            }))
                         })
                         .child(text(
                             "摘录仅用于追溯。打开时会重新核对会话、记录位置和内容。",
                             12.,
-                            MUTED,
+                            colors().muted,
                         ))
                         .child(
                             row()
@@ -654,11 +761,42 @@ impl Dashboard {
             .overflow_y_scroll()
             .p(px(25.))
             .gap(px(16.));
-        content=content.child(card().child(heading("shield",if demo{"演示分区仅使用 14 条合成记录"}else{"仅访问你登记的来源"}))
-            .child(text(if demo{"无需登录，也不会自动查找客户端文件。切换到独立分区后可添加只读数据来源。"}else{
-                "不同分区使用独立数据库。只在明确允许的目录中匹配指定项目。默认仅索引元数据，正文授权需要单独勾选。"},14.,BODY))
+        content=content.child(card().child(heading("shield",if demo{"演示分区仅使用 14 条合成记录"}else if self.device(){"本机发现 · 按渠道归类"}else{"仅访问你登记的来源"}))
+            .child(text(if demo{"无需登录，也不会自动查找客户端文件。切换到独立分区后可添加只读数据来源。"}else if self.device(){
+                "检查当前系统账号下的已知客户端目录。默认只保留元数据。开启正文检索后，目录中的不同项目会按渠道合并。需要项目隔离请使用独立分区。"
+            }else{
+                "不同分区使用独立数据库。只在明确允许的目录中匹配指定项目。默认仅索引元数据，正文授权需要单独勾选。"},14.,colors().body))
             .child(row().gap(px(10.)).child(button("switch-domain","切换或新建分区",Ui::Domain,demo,cx))
                 .when(!demo,|s|s.child(button("register","添加来源",Ui::Register,true,cx)))));
+        if self.device() {
+            content = content.child(
+                row()
+                    .gap(px(12.))
+                    .flex_wrap()
+                    .child(button(
+                        "discovery-mode",
+                        if self.automatic {
+                            "暂停自动发现"
+                        } else {
+                            "开启自动发现"
+                        },
+                        Ui::ToggleDiscovery,
+                        false,
+                        cx,
+                    ))
+                    .child(link(
+                        "restore-auto",
+                        "重新发现已撤销目录",
+                        Ui::Rediscover,
+                        cx,
+                    ))
+                    .child(meta(if self.automatic {
+                        "启动时及每 45 秒检查"
+                    } else {
+                        "仅手动触发"
+                    })),
+            );
+        }
         if !demo {
             for (i, reg) in self.registrations.iter().enumerate() {
                 let s = &reg.source;
@@ -676,8 +814,8 @@ impl Dashboard {
                             row()
                                 .gap(px(9.))
                                 .child(provider_mark(s.provider))
-                                .child(bold(s.provider.label(), 14., INK))
-                                .child(text(s.project.clone(), 14., BODY).truncate())
+                                .child(bold(s.provider.label(), 14., colors().base.ink))
+                                .child(text(s.project.clone(), 14., colors().body).truncate())
                                 .child(spacer())
                                 .child(badge(
                                     if s.content {
@@ -685,13 +823,25 @@ impl Dashboard {
                                     } else {
                                         "仅元数据"
                                     },
-                                    GREEN,
-                                    TINT,
+                                    colors().base.accent,
+                                    colors().base.tint,
                                 ))
-                                .child(badge(status, MUTED, BG)),
+                                .child(badge(status, colors().muted, colors().base.canvas)),
                         )
-                        .child(text(format!("历史目录   {}", s.root.display()), 13., BODY))
-                        .child(text(format!("匹配目录   {}", s.cwd), 13., BODY))
+                        .child(text(
+                            format!("历史目录   {}", s.root.display()),
+                            13.,
+                            colors().body,
+                        ))
+                        .child(text(
+                            if s.discovered() {
+                                "本机发现 · 此渠道下所有项目".into()
+                            } else {
+                                format!("匹配目录   {}", s.cwd)
+                            },
+                            13.,
+                            colors().body,
+                        ))
                         .child(
                             row()
                                 .child(meta(
@@ -700,6 +850,15 @@ impl Dashboard {
                                         .unwrap_or_else(|| "尚未扫描".to_owned()),
                                 ))
                                 .child(spacer())
+                                .when(s.discovered() && !s.content, |row| {
+                                    row.child(link(
+                                        format!("allow-{i}"),
+                                        "开启正文检索",
+                                        Ui::AllowText(s.id.clone(), s.provider.label().into()),
+                                        cx,
+                                    ))
+                                    .child(div().w(px(15.)))
+                                })
                                 .child(link(
                                     format!("revoke-{i}"),
                                     "撤销授权",
@@ -719,10 +878,10 @@ impl Dashboard {
                     row()
                         .gap(px(10.))
                         .child(provider_mark(p))
-                        .child(bold(p.label(), 14., INK))
+                        .child(bold(p.label(), 14., colors().base.ink))
                         .child(meta(cap.format)),
                 )
-                .child(text(cap.reason, 13., MUTED));
+                .child(text(cap.reason, 13., colors().muted));
         }
         col().flex_1().child(content.child(caps))
     }

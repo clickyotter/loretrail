@@ -1,0 +1,15 @@
+{
+  "name": "余烬 · Ember",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#130d10",
+    "editorWidget.background": "#20171a",
+    "sideBar.background": "#171014",
+    "editor.foreground": "#fff3e4",
+    "focusBorder": "#ffb26b",
+    "textLink.foreground": "#f89197",
+    "charts.purple": "#f7ce8d",
+    "panel.border": "#483039",
+    "list.activeSelectionBackground": "#40271d"
+  }
+}

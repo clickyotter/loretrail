@@ -6,6 +6,7 @@ mod widgets;
 
 use super::icons::icon;
 use super::input::TextInput;
+use crate::themes::{Shelf, palette as colors};
 use anyhow::{Context as _, Result, ensure};
 use gpui::{
     App, ClipboardItem, Context, Div, Entity, FocusHandle, FontWeight, KeyDownEvent,
@@ -37,6 +38,7 @@ enum View {
     Keep,
     Duplicates,
     Suggestions,
+    Aged,
     Knowledge,
     Archive,
     Hidden,
@@ -51,7 +53,8 @@ impl View {
             Self::Keep => "已保留",
             Self::Duplicates => "重复会话",
             Self::Knowledge => "知识库",
-            Self::Suggestions => "整理建议",
+            Self::Suggestions => "清理建议",
+            Self::Aged => "旧会话复查",
             Self::Archive => "本地归档",
             Self::Hidden => "已隐藏",
             Self::Sources => "数据来源",
@@ -65,6 +68,7 @@ impl View {
             Self::Duplicates => "copy",
             Self::Knowledge => "book",
             Self::Suggestions => "spark",
+            Self::Aged => "clock",
             Self::Archive => "archive",
             Self::Hidden => "hidden",
             Self::Sources => "source",
@@ -72,7 +76,7 @@ impl View {
     }
     fn state(self) -> Option<ReviewState> {
         match self {
-            Self::Pending => Some(ReviewState::Pending),
+            Self::Pending | Self::Aged => Some(ReviewState::Pending),
             Self::Keep => Some(ReviewState::Keep),
             Self::Archive => Some(ReviewState::LocalArchive),
             Self::Hidden => Some(ReviewState::Hidden),
@@ -93,6 +97,8 @@ enum Section {
 
 enum Dialog {
     Preview(Preview),
+    AllowText(String, String),
+    Rediscover,
     Edit {
         reference: String,
         session_id: String,
@@ -117,12 +123,17 @@ enum Dialog {
         ev: Evidence,
     },
     Export(ExportPreview),
+    Themes,
     Help,
 }
 
 #[derive(Clone)]
 enum Ui {
     Navigate(View),
+    SelectSuggestions,
+    ToggleDiscovery,
+    AllowText(String, String),
+    Rediscover,
     Project(Option<String>),
     Provider(Option<Provider>),
     Filters,
@@ -161,6 +172,11 @@ enum Ui {
     Export,
     ExportPage(usize),
     Help,
+    Themes,
+    ShowTheme(usize),
+    RemoveTheme(usize),
+    ImportTheme,
+    Market,
     Dismiss,
     ClearSearch,
 }
@@ -187,6 +203,10 @@ impl Filters {
 
 pub struct Dashboard {
     app: Manager,
+    locations: Option<session_app::DevicePaths>,
+    automatic: bool,
+    pending_refresh: bool,
+    themes: Shelf,
     focus: FocusHandle,
     search: Entity<TextInput>,
     phrase: String,
@@ -221,7 +241,12 @@ pub struct Dashboard {
 }
 
 impl Dashboard {
-    pub fn new(app: Manager, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        app: Manager,
+        locations: Option<session_app::DevicePaths>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let search = cx.new(|cx| TextInput::new("搜索会话、消息或错误码", "", 200, cx));
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
@@ -249,6 +274,9 @@ impl Dashboard {
         })
         .detach();
         let mut dashboard = Self {
+            automatic: app.discovery_enabled().unwrap_or(false),
+            locations,
+            themes: Shelf::new(&app.config().base),
             app,
             focus,
             search,
@@ -278,14 +306,19 @@ impl Dashboard {
             list_scroll: ScrollHandle::new(),
             panel_scroll: ScrollHandle::new(),
             busy: None,
+            pending_refresh: false,
             query_no: 0,
             export_page: 0,
             small: false,
         };
         dashboard.reload(cx);
+        dashboard.arm_discovery(cx);
         dashboard
     }
 
+    fn device(&self) -> bool {
+        self.app.config().domain == "device"
+    }
     fn reset_page(&mut self) {
         self.page = 0;
         self.selected = None;
@@ -306,6 +339,7 @@ impl Dashboard {
             tag: self.filters.tag.clone(),
             query: self.phrase.clone(),
             since: self.filters.days.map(|d| unix_now() - i64::from(d) * 86400),
+            until: (self.view == View::Aged).then(|| unix_now() - 30 * 86400),
             only_duplicates: self.view == View::Duplicates,
             only_suggestions: self.view == View::Suggestions,
             offset: self.page * PAGE,
@@ -321,6 +355,7 @@ impl Dashboard {
     }
 
     fn reload(&mut self, cx: &mut Context<Self>) {
+        self.pending_refresh = false;
         if let Err(e) = self.load() {
             self.results.clear();
             self.detail = None;

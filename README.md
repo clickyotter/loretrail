@@ -3,9 +3,9 @@
 <p align="center"><strong>Find the fix. Keep the decision. Reopen the exact message.</strong></p>
 <p align="center"><b>English</b> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp; <a href="README.ja.md">日本語</a></p>
 <p align="center">
-  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.2.0"><img alt="Download v0.2.0" src="https://img.shields.io/badge/release-v0.2.0-087E71?style=flat-square"></a>
+  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.3.0"><img alt="Download v0.3.0" src="https://img.shields.io/badge/release-v0.3.0-2371AC?style=flat-square"></a>
   <a href="docs/compatibility.md"><img alt="26 readers" src="https://img.shields.io/badge/readers-26-305F99?style=flat-square"></a>
-  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.2.0"></a>
+  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.3.0"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-495367?style=flat-square"></a>
 </p>
 
@@ -19,19 +19,35 @@ Our goal is to support every AI coding harness. The web demo uses three fictiona
 
 | Platform | Desktop | Portable bundle with CLI |
 | --- | --- | --- |
-| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-windows-x64.zip) |
-| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-arm64.zip) |
-| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-x86_64.zip) |
+| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-windows-x64.zip) |
+| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-arm64.zip) |
+| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-x86_64.zip) |
 
-[Release notes](https://github.com/clickyotter/loretrail/releases/tag/v0.2.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/SHA256SUMS.txt) · [Supported formats](docs/compatibility.md)
+[Release notes](https://github.com/clickyotter/loretrail/releases/tag/v0.3.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/SHA256SUMS.txt) · [Supported formats](docs/compatibility.md)
 
 > Start with the ZIP for the app, CLI, fixtures and notices. Extract it first. Windows builds are unsigned. Mac builds are ad hoc signed and have no Apple notarization. Follow your device policy. The interface and CLI help are in Simplified Chinese.
 
 ![LoreTrail on Windows showing the demo upload investigation and its evidence](docs/dashboard.jpg)
 
+## Make it yours
+
+**Orbit** brings the site's cyan, blue and violet light trails to the desktop. Open **主题市场** (Themes) in the sidebar to try another palette. Choose **导入本地主题** to load a local VS Code color theme, VSIX, or a supported DSH theme pack. Search by name, preview the result and choose **应用并保存** to keep it. Esc discards the preview.
+
+[Preview six palettes](https://clickyotter.github.io/loretrail/#themes) · [Supported color formats](docs/themes.md) · [Submit a theme](https://github.com/clickyotter/loretrail/issues/new?template=theme.yml)
+
+Only static colors are imported. Plugin commands, fonts, scripts and syntax highlighting stay outside LoreTrail.
+
+## Find sessions on this computer
+
+Open LoreTrail to start in **device**. The desktop checks known history folders for the current account, groups sessions by client and checks again every **45 seconds** while open. Choose **扫描本机** to scan now, or pause automatic discovery under **数据来源**. Revoked folders stay excluded. Some clients need a local export or a closed database snapshot.
+
+The scanner parses supported records locally and keeps metadata by default. Read one session temporarily or enable text search for a directory. A directory may span projects. To avoid discovery altogether, launch with `--domain personal` for a manual space, or `--domain demo` for examples.
+
+**清理建议** lists low-risk candidates to review before local archive. Duplicates and pending sessions older than 30 days have separate views. Age alone never triggers cleanup.
+
 ## Follow one fix in two minutes
 
-Open LoreTrail. The default `demo` space contains **14 fictional sessions across three projects**. It never searches your home directory.
+Open the space switcher at bottom left and enter `demo` for **14 fictional sessions across three projects**. The CLI defaults to this space.
 
 1. Search for **上传 403**. Choose **修复上传 403，排查临时凭证失效** from the three hits.
 2. In **消息证据** (messages), select record 5 and click **采纳为知识** (save as knowledge). Edit the decision in your own words. The original excerpt stays separate.
@@ -67,7 +83,7 @@ On Windows use `.\sessionctl.exe`. Expect three hits, then two with the Codex fi
 
 ```mermaid
 flowchart TB
-    A["Approved files and snapshots"] --> R["26 readers · scope and redaction"]
+    A["Known client folders · manual imports"] --> R["26 readers · scope and redaction"]
     R --> I[("SQLite · WAL · FTS5")]
     I --> D["Search · rules · duplicates"]
     D --> U["GPUI · sessionctl"]
@@ -85,7 +101,7 @@ The readers have no mutation API. The optional native bridge runs separately fro
 
 ## Connect your own history
 
-- **Choose a boundary.** Switch out of `demo`, register a dedicated directory and enter the exact project working directory. Metadata is the default. For formats without a working directory, `@folder` explicitly allows the entire dedicated folder. See the [26-reader matrix](docs/compatibility.md).
+- **Choose a boundary.** For tighter isolation start with `--domain personal`, register a dedicated directory and enter the exact project working directory. Metadata is the default. For formats without a working directory, `@folder` explicitly allows the entire dedicated folder. See the [26-reader matrix](docs/compatibility.md).
 - **Know what is stored.** The local database is unencrypted. Searchable text has a 30-day window and a 100 MiB budget per project. Accepted knowledge and quotes persist independently. Keep personal and company data in separate spaces. An MCP host or a synced export folder may share data externally.
 - **Choose the effect.** Local archive and hide change the dashboard. [Native Codex actions](docs/compatibility.md#native-codex-actions) require explicit configuration, Codex CLI 0.177.1, a fresh preview and one target. Permanent deletion requires an archived, unprotected session and a typed confirmation. The other 25 families are read-only at the source.
 

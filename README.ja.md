@@ -3,9 +3,9 @@
 <p align="center"><strong>解決策を見つけ、判断の理由を残し、元の発言に戻る。</strong></p>
 <p align="center"><a href="README.md">English</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp; <b>日本語</b></p>
 <p align="center">
-  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.2.0"><img alt="Download v0.2.0" src="https://img.shields.io/badge/release-v0.2.0-087E71?style=flat-square"></a>
+  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.3.0"><img alt="Download v0.3.0" src="https://img.shields.io/badge/release-v0.3.0-2371AC?style=flat-square"></a>
   <a href="docs/compatibility.md"><img alt="26 readers" src="https://img.shields.io/badge/readers-26-305F99?style=flat-square"></a>
-  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.2.0"></a>
+  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.3.0"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-495367?style=flat-square"></a>
 </p>
 
@@ -19,19 +19,35 @@
 
 | 環境 | デスクトップ | CLI 同梱の ZIP |
 | --- | --- | --- |
-| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-windows-x64.zip) |
-| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-arm64.zip) |
-| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-x86_64.zip) |
+| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-windows-x64.zip) |
+| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-arm64.zip) |
+| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-x86_64.zip) |
 
-[リリースノート](https://github.com/clickyotter/loretrail/releases/tag/v0.2.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/SHA256SUMS.txt) · [対応形式](docs/compatibility.md)
+[リリースノート](https://github.com/clickyotter/loretrail/releases/tag/v0.3.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/SHA256SUMS.txt) · [対応形式](docs/compatibility.md)
 
 > 初めて使う場合は ZIP を展開してください。アプリ、CLI、サンプル、ライセンスを同梱しています。Windows 版は未署名、Mac 版はアドホック署名のみで Apple の公証は受けていません。端末のセキュリティ方針に従ってください。画面と CLI のヘルプは簡体字中国語です。
 
 ![Windows 版のデモでアップロード障害の根拠を確認する画面](docs/dashboard.jpg)
 
+## テーマを選ぶ
+
+標準の **Orbit（光轨）** は公式サイトと同じ黒を基調に、シアン、青、紫を使います。サイドバーの **主题市场** を開き、**导入本地主题** から VS Code のカラーテーマ、VSIX、対応する DSH テーマパックを選べます。名前で絞り込み、プレビュー後に **应用并保存** で保存します。Esc でキャンセルできます。
+
+[6 種類の配色を試す](https://clickyotter.github.io/loretrail/#themes) · [対応形式と制限](docs/themes.md) · [テーマを投稿](https://github.com/clickyotter/loretrail/issues/new?template=theme.yml)
+
+取り込むのは静的な配色のみです。拡張機能のコードは実行せず、構文ハイライトとフォントは変更しません。
+
+## この端末の会話を見つける
+
+デスクトップ版は **device** で起動し、現在のユーザーの既知の履歴フォルダーを調べてツール別に表示します。起動中は **45 秒**ごとに再確認します。「扫描本机」で今すぐ確認し、「数据来源」で自動検出を停止できます。許可を取り消したフォルダーは自動で再登録されません。一部の形式ではエクスポートや終了後のスナップショットが必要です。
+
+履歴をローカルで解析し、初期設定ではメタデータのみを保存します。1 件だけ一時的に読むか、複数プロジェクトを含み得るフォルダー単位で本文検索を許可できます。自動検出を使わない場合は `--domain personal` または `--domain demo` で起動してください。
+
+「清理建议」で候補と理由を確認してからローカルにアーカイブできます。重複や 30 日以上前の未確認の履歴も別に表示できます。自動削除は行いません。
+
 ## 2 分で試す
 
-初期画面の `demo` には **3 プロジェクト、14 件の架空の会話** が入っています。実際の履歴は自動で検索しません。
+左下の領域名から `demo` を開くと、**3 プロジェクト、14 件の架空の会話**を試せます。CLI の初期設定も `demo` です。
 
 1. **上传 403** と入力し、3 件の結果から「修复上传 403，排查临时凭证失效」を選びます。
 2. 「消息证据」の 5 番目の記録から「采纳为知识」を選択します。判断を自分の言葉で記録できます。元の抜粋は別に保存されます。
@@ -67,7 +83,7 @@ Windows では `./sessionctl` の代わりに `.\sessionctl.exe` を使います
 
 ```mermaid
 flowchart TB
-    A["許可した履歴とスナップショット"] --> R["26 種のリーダーと範囲確認"]
+    A["既知の履歴と手動で追加した記録"] --> R["26 種のリーダーと範囲確認"]
     R --> I[("SQLite · WAL · FTS5")]
     I --> D["検索・分類・重複判定"]
     D --> U["GPUI · sessionctl"]
@@ -85,7 +101,7 @@ flowchart TB
 
 ## 自分の履歴を追加する
 
-- **範囲を指定する。** `demo` から別の領域に切り替え、「数据来源」で履歴の専用フォルダーと正確な作業ディレクトリを登録します。初期設定はメタデータのみです。作業ディレクトリのない拡張形式では `@folder` がフォルダー全体の許可を意味します。[対応表](docs/compatibility.md)をご覧ください。
+- **範囲を指定する。** `--domain personal` で手動登録用の領域を開き、「数据来源」で履歴の専用フォルダーと正確な作業ディレクトリを登録します。初期設定はメタデータのみです。作業ディレクトリのない拡張形式では `@folder` がフォルダー全体の許可を意味します。[対応表](docs/compatibility.md)をご覧ください。
 - **保存先を確認する。** ローカルのデータベースは暗号化されません。検索用の本文は直近 30 日間、プロジェクトごとに 100 MiB が上限です。採用した知識や抜粋は別に残ります。個人と会社のデータを分け、MCP ホストや同期先による外部共有に注意してください。
 - **操作先を確認する。** ローカルアーカイブと非表示はダッシュボード内だけで有効です。[Codex の履歴操作](docs/compatibility.md#native-codex-actions)には CLI 0.177.1 と明示的な設定が必要です。1 件ずつ確認し、完全削除はアーカイブ済みで保護されていない会話に限り、確認文字列を入力します。他の 25 種類は読み取り専用です。
 

@@ -1,0 +1,15 @@
+{
+  "name": "浅滩 · Shoal",
+  "type": "light",
+  "colors": {
+    "editor.background": "#eef5fa",
+    "editorWidget.background": "#fcfeff",
+    "sideBar.background": "#e9f2fc",
+    "editor.foreground": "#0e2d4d",
+    "focusBorder": "#00649d",
+    "textLink.foreground": "#3056aa",
+    "charts.purple": "#674bb8",
+    "panel.border": "#cdddea",
+    "list.activeSelectionBackground": "#dceeff"
+  }
+}

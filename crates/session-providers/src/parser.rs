@@ -157,7 +157,7 @@ impl State {
         }
         let meta = ResumeState {
             id,
-            project_matches: None,
+            project_matches: source.discovered().then_some(true),
             title: String::new(),
             title_priority: 0,
             native_kind: if is_subagent {
@@ -269,7 +269,7 @@ impl State {
                 _ => field(&row, "/cwd"),
             };
             if !cwd.is_empty() {
-                let eligible = same_project(&source.cwd, cwd);
+                let eligible = source.discovered() || same_project(&source.cwd, cwd);
                 if self.meta.project_matches == Some(true) && !eligible {
                     bail!("会话跨越授权项目范围");
                 }

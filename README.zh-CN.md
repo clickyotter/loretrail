@@ -3,9 +3,9 @@
 <p align="center"><strong>找回解决方案，留下决策依据，随时回到原话。</strong></p>
 <p align="center"><a href="README.md">English</a> &nbsp;·&nbsp; <b>简体中文</b> &nbsp;·&nbsp; <a href="README.ja.md">日本語</a></p>
 <p align="center">
-  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.2.0"><img alt="Download v0.2.0" src="https://img.shields.io/badge/release-v0.2.0-087E71?style=flat-square"></a>
+  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.3.0"><img alt="Download v0.3.0" src="https://img.shields.io/badge/release-v0.3.0-2371AC?style=flat-square"></a>
   <a href="docs/compatibility.md"><img alt="26 readers" src="https://img.shields.io/badge/readers-26-305F99?style=flat-square"></a>
-  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.2.0"></a>
+  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.3.0"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-495367?style=flat-square"></a>
 </p>
 
@@ -19,19 +19,35 @@
 
 | 平台 | 桌面应用 | 含命令行的便携包 |
 | --- | --- | --- |
-| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-windows-x64.zip) |
-| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-arm64.zip) |
-| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/LoreTrail-v0.2.0-macos-x86_64.zip) |
+| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-windows-x64.zip) |
+| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-arm64.zip) |
+| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-x86_64.zip) |
 
-[版本说明](https://github.com/clickyotter/loretrail/releases/tag/v0.2.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.2.0/SHA256SUMS.txt) · [格式对照表](docs/compatibility.md)
+[版本说明](https://github.com/clickyotter/loretrail/releases/tag/v0.3.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/SHA256SUMS.txt) · [格式对照表](docs/compatibility.md)
 
 > 首次使用推荐 ZIP，解压后即可打开桌面应用，包内还含命令行、示例和许可声明。Windows 版未签名，Mac 版采用临时签名，未经 Apple 公证。请遵循设备安全策略。界面和命令行帮助为简体中文。
 
 ![知迹 Windows 实机界面，展示合成的上传故障记录及决策依据](docs/dashboard.jpg)
 
+## 换成你熟悉的配色
+
+默认「光轨」沿用官网的黑底和青蓝紫光线。打开左下角的**主题市场**，选山径、夜鸢，或点**导入本地主题**，选择 VS Code 配色文件、VSIX 或受支持的 DSH 主题包。按名称筛选后点选预览，点**应用并保存**保留，按 Esc 取消。
+
+[在线试用六套配色](https://clickyotter.github.io/loretrail/#themes) · [格式与限制](docs/themes.md) · [提交主题](https://github.com/clickyotter/loretrail/issues/new?template=theme.yml)
+
+知迹只读取静态配色，不执行插件脚本或命令，不接管编辑器语法高亮和字体。
+
+## 找到本机的会话
+
+双击启动，知迹会在 **device** 分区检查当前系统账号的常见历史目录，按客户端归类。运行中每 **45 秒**检查一次，也可点**扫描本机**立即更新。在「数据来源」里可暂停自动发现。撤销的目录不会自动加回。部分格式需要手动导出或关闭客户端后生成一致快照。
+
+知迹在本地解析日志，默认只保留元数据。可**临时读取此会话**，或按目录**开启正文检索**。一个目录可能含多个项目。要跳过本机发现，用 `--domain personal` 启动手动分区，或用 `--domain demo` 只看演示。
+
+**清理建议**列出低风险候选，核对理由和影响后才能本地归档。重复会话和超过 30 天的待审记录可单独查看。不会因为记录较旧就自动清理。
+
 ## 两分钟找回一条解决方案
 
-打开知迹，默认进入 `demo` 演示分区。这里有 **3 个项目、14 条合成会话**，程序不会自行查找真实历史。
+点左下角的分区名，输入 `demo`，即可看到 **3 个项目、14 条合成会话**。CLI 默认进入演示分区。
 
 1. 搜索 **上传 403**，从 3 条结果里选择「修复上传 403，排查临时凭证失效」。
 2. 进入「消息证据」，在记录 5 点击「采纳为知识」。把决策精简为「上传时提前两分钟刷新临时凭证」，原话会作为摘录单独保存。
@@ -67,7 +83,7 @@ Windows 下把 `./sessionctl` 换成 `.\sessionctl.exe`。两次搜索应依次�
 
 ```mermaid
 flowchart TB
-    A["授权文件与离线快照"] --> R["26 类读取器 · 项目校验与脱敏"]
+    A["常见历史目录与手动接入"] --> R["26 类读取器 · 项目校验与脱敏"]
     R --> I[("SQLite · WAL · FTS5")]
     I --> D["检索 · 分类规则 · 重复组"]
     D --> U["GPUI · sessionctl"]

@@ -12,8 +12,8 @@
     <meta property="og:image" content="https://clickyotter.github.io/loretrail/infinity.webp" />
     <link rel="canonical" href="https://clickyotter.github.io/loretrail/" />
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="trail.css?v=2" />
-    <script src="trail.js?v=2" defer></script>
+    <link rel="stylesheet" href="trail.css?v=030" />
+    <script src="trail.js?v=030" defer></script>
   </head>
   <body id="top">
     <header>
@@ -26,7 +26,8 @@
         <nav>
           <a href="#demo">交互演示</a>
           <a href="#support">支持范围</a>
-          <a href="#privacy">数据与隐私</a>
+          <a href="#themes">主题市场</a>
+          <a href="#privacy">隐私</a>
           <a href="#start">快速开始</a>
         </nav>
         <a class="git" href="https://github.com/clickyotter/loretrail">
@@ -52,9 +53,9 @@
             <span>思路不断线。</span>
           </h1>
           <p>
-            用知迹跨工具搜索本地 AI 编程会话。<br />保存关键决定，随时回到当时的原话。
+            打开就能按工具找回本机会话。<br />保存关键决定，随时回到当时那条消息。
           </p>
-          <div class="vision">我们的目标是支持市面上所有 AI 编程 Harness。</div>
+          <div class="vision"><a href="#themes">新版「光轨」主题 · 试用 VS Code 和 DSH 配色 ↗</a></div>
           <div class="buttons">
             <a class="cta" href="#demo">
               <svg width="17" height="18" viewBox="0 0 18 18" aria-hidden="true">
@@ -67,7 +68,7 @@
               <span>↓</span>
             </a>
           </div>
-          <div class="meta">Windows x64 · macOS &nbsp; / &nbsp; 0.2.0 &nbsp; / &nbsp; MIT</div>
+          <div class="meta">Windows x64 · macOS &nbsp; / &nbsp; 0.3.0 &nbsp; / &nbsp; MIT</div>
         </div>
         <div class="flux" aria-hidden="true">
           <img src="infinity.webp" width="1923" height="818" alt="" />
@@ -94,17 +95,23 @@
         <strong>WorkBuddy</strong>
       </div>
       <div class="support-note bound">
-        当前支持 26 类来源，使用合成样本验证。<a href="https://github.com/clickyotter/loretrail/blob/main/docs/compatibility.md">查看全部格式与限制 ↗</a>
+        格式通过合成样本验证。<a href="https://github.com/clickyotter/loretrail/blob/main/docs/compatibility.md">查看全部格式与限制 ↗</a>
         <a
           href="https://github.com/clickyotter/loretrail/issues/new?title=Harness%20%E9%80%82%E9%85%8D%E5%BB%BA%E8%AE%AE"
         >
           提名下一个 Harness ↗
         </a>
       </div>
+      <details class="catalog bound">
+        <summary>查看全部 26 类来源</summary>
+        <ul><li>Codex</li><li>Claude Code</li><li>DeepSeek Harness</li><li>WorkBuddy</li><li>Qoder</li><li>Copilot CLI</li><li>Cursor</li><li>OpenCode</li><li>Kiro</li><li>Gemini CLI</li><li>Pi</li><li>Oh My Pi</li><li>Grok Build</li><li>Kimi Code</li><li>Antigravity</li><li>Hermes Agent</li><li>OpenClaw</li><li>CodeBuddy</li><li>ZCode</li><li>Craft Agents</li><li>Devin</li><li>Kilo Code</li><li>Grok Bot</li><li>MiMo Code</li><li>Doubao Work</li><li>Qwen Work</li></ul>
+        <p>支持范围随客户端和记录格式而异，部分需要本地导出或快照。原生归档与删除目前仅限另行授权的 Codex。</p>
+      </details>
       <section id="demo" class="bound section">
         <div class="eyebrow">01 &nbsp; / &nbsp; INTERACTIVE DEMO</div>
         <h2>上次的上传 403，有结论了吗？</h2>
         <p>试着从三个会话里选一条，采纳决定，再回到原始消息。这里只用合成示例，刷新后重置。</p>
+        <a class="palette-link" href="#themes"><span id="preview-name">光轨 · Orbit</span>　换个主题 ↓</a>
         <div class="workbench">
           <div class="bar">
             <span>
@@ -138,16 +145,83 @@
             </div>
           </div>
         </div>
-        <p class="note">这是简化的网页演示。桌面版默认打开 14 个示例会话，接入真实日志前需要你指定范围。</p>
+        <p class="note">网页仅使用虚构示例。桌面版启动时扫描已知目录，运行中每 45 秒检查新会话。可随时点「扫描本机」，也能暂停自动发现。</p>
+      </section>
+      <section id="themes" class="bound section">
+        <div class="eyebrow">02 &nbsp; / &nbsp; THEME MARKET</div>
+        <h2>主题市场</h2>
+        <p>「光轨」是桌面版的默认主题。选一套配色，在上面的会话里试试看。</p>
+        <div class="gallery">
+          <article class="sample" style="--canvas:#05070d;--surface:#0c111c;--nav:#070b13;--ink:#eff5ff;--accent:#61e9fa;--blue:#88b2ff;--violet:#b09aff;--edge:#27334a;--tint:#112b40">
+            <a class="mini" href="#demo" data-palette="orbit" aria-label="在演示中预览光轨 · Orbit">
+              <span class="mini-side"><b>∞</b><i></i><i></i><i></i></span>
+              <span class="mini-body"><b>光轨 · Orbit</b><span></span><i></i><i></i>
+                <span class="swatch"><i></i><i></i><i></i></span>
+              </span>
+            </a>
+            <div class="row"><span>内置 · 深色</span><a href="themes/orbit.json" download="loretrail-orbit.json" aria-label="下载光轨 · Orbit主题">下载 JSON ↓</a></div>
+          </article>
+          <article class="sample" style="--canvas:#f6f6f0;--surface:#fffefa;--nav:#f4f2e9;--ink:#1b302b;--accent:#1b604d;--blue:#335e70;--violet:#715584;--edge:#dfe3d8;--tint:#e2f0e6">
+            <a class="mini" href="#demo" data-palette="trail" aria-label="在演示中预览山径 · Trail">
+              <span class="mini-side"><b>∞</b><i></i><i></i><i></i></span>
+              <span class="mini-body"><b>山径 · Trail</b><span></span><i></i><i></i>
+                <span class="swatch"><i></i><i></i><i></i></span>
+              </span>
+            </a>
+            <div class="row"><span>内置 · 浅色</span><a href="themes/trail.json" download="loretrail-trail.json" aria-label="下载山径 · Trail主题">下载 JSON ↓</a></div>
+          </article>
+          <article class="sample" style="--canvas:#100d1c;--surface:#19142b;--nav:#150f23;--ink:#f3eefd;--accent:#c5a5ff;--blue:#81daff;--violet:#ffa6c8;--edge:#3b3151;--tint:#32284c">
+            <a class="mini" href="#demo" data-palette="iris" aria-label="在演示中预览夜鸢 · Iris">
+              <span class="mini-side"><b>∞</b><i></i><i></i><i></i></span>
+              <span class="mini-body"><b>夜鸢 · Iris</b><span></span><i></i><i></i>
+                <span class="swatch"><i></i><i></i><i></i></span>
+              </span>
+            </a>
+            <div class="row"><span>内置 · 深色</span><a href="themes/iris.json" download="loretrail-iris.json" aria-label="下载夜鸢 · Iris主题">下载 JSON ↓</a></div>
+          </article>
+          <article class="sample" style="--canvas:#eef5fa;--surface:#fcfeff;--nav:#e9f2fc;--ink:#0e2d4d;--accent:#00649d;--blue:#3056aa;--violet:#674bb8;--edge:#cdddea;--tint:#dceeff">
+            <a class="mini" href="#demo" data-palette="shoal" aria-label="在演示中预览浅滩 · Shoal">
+              <span class="mini-side"><b>∞</b><i></i><i></i><i></i></span>
+              <span class="mini-body"><b>浅滩 · Shoal</b><span></span><i></i><i></i>
+                <span class="swatch"><i></i><i></i><i></i></span>
+              </span>
+            </a>
+            <div class="row"><span>市场精选 · 浅色</span><a href="themes/shoal.json" download="loretrail-shoal.json" aria-label="下载浅滩 · Shoal主题">下载 JSON ↓</a></div>
+          </article>
+          <article class="sample" style="--canvas:#130d10;--surface:#20171a;--nav:#171014;--ink:#fff3e4;--accent:#ffb26b;--blue:#f89197;--violet:#f7ce8d;--edge:#483039;--tint:#40271d">
+            <a class="mini" href="#demo" data-palette="ember" aria-label="在演示中预览余烬 · Ember">
+              <span class="mini-side"><b>∞</b><i></i><i></i><i></i></span>
+              <span class="mini-body"><b>余烬 · Ember</b><span></span><i></i><i></i>
+                <span class="swatch"><i></i><i></i><i></i></span>
+              </span>
+            </a>
+            <div class="row"><span>市场精选 · 深色</span><a href="themes/ember.json" download="loretrail-ember.json" aria-label="下载余烬 · Ember主题">下载 JSON ↓</a></div>
+          </article>
+          <article class="sample" style="--canvas:#031113;--surface:#08191e;--nav:#061418;--ink:#ecffff;--accent:#59f2c5;--blue:#73ceff;--violet:#c7aaff;--edge:#214044;--tint:#0c3536">
+            <a class="mini" href="#demo" data-palette="aurora" aria-label="在演示中预览极夜 · Aurora">
+              <span class="mini-side"><b>∞</b><i></i><i></i><i></i></span>
+              <span class="mini-body"><b>极夜 · Aurora</b><span></span><i></i><i></i>
+                <span class="swatch"><i></i><i></i><i></i></span>
+              </span>
+            </a>
+            <div class="row"><span>市场精选 · 深色</span><a href="themes/aurora.json" download="loretrail-aurora.json" aria-label="下载极夜 · Aurora主题">下载 JSON ↓</a></div>
+          </article>
+        </div>
+        <p>在桌面版左下角打开「主题市场」，选择「导入本地主题」。可选下载的 JSON、VS Code 配色扩展或 DSH 静态主题包。预览满意后点「应用并保存」。</p>
+        <div class="more">
+          <a href="dashboard.jpg">查看光轨实机截图 ↗</a>
+          <a href="https://github.com/clickyotter/loretrail/blob/main/docs/themes.md">导入格式与限制 ↗</a>
+          <a href="https://github.com/clickyotter/loretrail/issues/new?template=theme.yml">提交自己的主题 ↗</a>
+        </div>
       </section>
       <section id="privacy" class="bound section">
-        <div class="eyebrow">02 &nbsp; / &nbsp; LOCAL FIRST</div>
+        <div class="eyebrow">03 &nbsp; / &nbsp; LOCAL FIRST</div>
         <h2>你决定哪些记录值得留下。</h2>
         <div class="cols">
           <div>
-            <h3>只读接入</h3>
+            <h3>扫描与清理</h3>
             <p>
-              按客户端、历史目录和工作目录划定范围。默认只保留元数据，正文检索需另行授权。本地归档只改变大盘。Codex 原生归档和删除须单独授权并逐条确认。
+              默认只保留元数据，正文检索按目录开启。清理建议、重复会话和 30 天前的待审记录分开查看。本地归档可恢复。Codex 原生操作须单独授权并逐条确认。
             </p>
           </div>
           <div>
@@ -171,11 +245,16 @@
       </section>
       <section class="start" id="start">
         <div class="bound">
-          <div class="eyebrow">03 &nbsp; / &nbsp; QUICK START</div>
+          <div class="eyebrow">04 &nbsp; / &nbsp; QUICK START</div>
           <h2>在 Windows 或 Mac 上试试知迹</h2>
           <p>
-            从 <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.2.0">GitHub Releases</a> 下载适合系统的 ZIP，解压后即可打开。Mac 也可选对应芯片的 DMG。Windows 版未签名，Mac 版采用临时签名，未经 Apple 公证。
+            从 <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.3.0">GitHub Releases</a> 下载适合系统的 ZIP，解压后即可打开。Mac 也可选对应芯片的 DMG。Windows 版未签名，Mac 版采用临时签名，未经 Apple 公证。
           </p>
+          <div class="downloads">
+            <div><b>Windows x64</b><a href="https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-windows-x64.zip">便携 ZIP ↓</a></div>
+            <div><b>Mac · Apple Silicon</b><a href="https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-arm64.dmg">DMG ↓</a><a href="https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-arm64.zip">ZIP ↓</a></div>
+            <div><b>Mac · Intel</b><a href="https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-x86_64.dmg">DMG ↓</a><a href="https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-x86_64.zip">ZIP ↓</a></div>
+          </div>
           <p>
             如需在 Windows 从源码构建，准备 Rust GNU 工具链、GCC、windres 和 Windows SDK，把
             <code>GPUI_FXC_PATH</code>
@@ -192,7 +271,7 @@ cargo build --release --workspace --locked -j 1
           </div>
           <p>首次构建需要联网下载依赖。打开演示分区，搜索「上传 403」即可开始。</p>
           <div class="more">
-            <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.2.0">下载 0.2.0 ↗</a>
+            <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.3.0">下载 0.3.0 ↗</a>
             <a href="https://github.com/clickyotter/loretrail/blob/main/README.zh-CN.md#从源码构建">完整构建指南 ↗</a>
             <a href="https://github.com/clickyotter/loretrail/blob/main/docs/验证记录.md">测试记录 ↗</a>
             <a href="https://github.com/clickyotter/loretrail/issues">反馈问题 ↗</a>

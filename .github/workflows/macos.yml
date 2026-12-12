@@ -44,8 +44,8 @@ jobs:
             target/release
           key: rust-1.100.1-${{ matrix.arch }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
           restore-keys: rust-1.100.1-${{ matrix.arch }}-
-      - name: Verify synthetic transcripts and CLI
-        run: cargo test --release --locked --workspace --exclude session-desktop --all-features -- --test-threads=1
+      - name: Verify synthetic transcripts, theme imports and CLI
+        run: cargo test --release --locked --workspace --all-features -- --test-threads=1
       - name: Build desktop and CLI
         run: cargo build --release --workspace --locked
       - name: Assemble and check app, disk image and archive

@@ -2,7 +2,11 @@
 
 [English](../README.md) · [简体中文](../README.zh-CN.md) · [日本語](../README.ja.md)
 
-**0.2.0 · 26 families, tested with synthetic records.** A row describes data that LoreTrail can import. It does not certify every release, reproduce a client's complete conversation view, or grant permission to change a history. Use `sessionctl probe` for the machine-readable list. The built-in demo covers the first four families.
+**0.3.0 · 26 families, tested with synthetic records.** A row describes data that LoreTrail can import. It does not certify every release, reproduce a client's complete conversation view, or grant permission to change a history. Use `sessionctl probe` for the machine-readable list. The built-in demo covers the first four families.
+
+**Desktop discovery.** The desktop starts in `device` and looks in [known client locations](../crates/session-app/src/discovery.rs), including `~/.codex/{sessions,archived_sessions}`, `~/.claude/projects`, `~/.dsh/sessions` and `~/.workbuddy/projects`. It checks for changes every 45 seconds while idle. Click **扫描本机** to scan on demand. Some formats require a separate export or an offline database without pending writes. A listed reader does not imply every installation can be discovered. Local parsing is required even for metadata. Automatic registrations never grant native actions.
+
+双击桌面版默认检查当前账号的已知历史目录，按渠道合并不同项目。点击「数据来源」暂停自动发现，或按目录单独开启正文检索。在混用公司与个人项目的机器上，可直接以 `--domain personal` 启动手动分区。要只看示例，请使用 `--domain demo`。
 
 | Client | CLI ID | Local input | Coverage and limits |
 | --- | --- | --- | --- |

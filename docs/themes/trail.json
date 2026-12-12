@@ -1,0 +1,15 @@
+{
+  "name": "山径 · Trail",
+  "type": "light",
+  "colors": {
+    "editor.background": "#f6f6f0",
+    "editorWidget.background": "#fffefa",
+    "sideBar.background": "#f4f2e9",
+    "editor.foreground": "#1b302b",
+    "focusBorder": "#1b604d",
+    "textLink.foreground": "#335e70",
+    "charts.purple": "#715584",
+    "panel.border": "#dfe3d8",
+    "list.activeSelectionBackground": "#e2f0e6"
+  }
+}

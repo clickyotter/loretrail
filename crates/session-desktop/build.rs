@@ -3,7 +3,7 @@ use std::{env, fs, path::PathBuf, process::Command};
 
 fn raster(side: usize) -> Vec<u8> {
     use resvg::{tiny_skia, usvg};
-    let art = usvg::Tree::from_data(include_bytes!("art/trail.svg"), &usvg::Options::default())
+    let art = usvg::Tree::from_data(include_bytes!("art/orbit.svg"), &usvg::Options::default())
         .expect("trail artwork");
     let mut bitmap = tiny_skia::Pixmap::new(side as u32, side as u32).expect("icon dimensions");
     let scale = side as f32 / art.size().width();
@@ -32,7 +32,7 @@ fn icon() -> Vec<u8> {
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
-    println!("cargo:rerun-if-changed=art/trail.svg");
+    println!("cargo:rerun-if-changed=art/orbit.svg");
     if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
         let dir =
             PathBuf::from(env::var_os("OUT_DIR").expect("build output")).join("LoreTrail.iconset");

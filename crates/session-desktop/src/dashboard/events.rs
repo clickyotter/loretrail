@@ -39,6 +39,9 @@ impl Dashboard {
         {
             let _ = self.app.cancel(token);
         }
+        if matches!(self.dialog, Some(Dialog::Themes)) {
+            self.themes.reset();
+        }
         self.dialog = None;
         self.fields.clear();
         window.focus(&self.focus, cx);
@@ -53,6 +56,31 @@ impl Dashboard {
 
     fn act(&mut self, event: Ui, window: &mut Window, cx: &mut Context<Self>) -> Result<()> {
         match event {
+            Ui::ToggleDiscovery => {
+                ensure!(self.busy.is_none(), "请先停止当前扫描");
+                self.app.set_discovery(!self.automatic)?;
+                self.automatic = !self.automatic;
+                if self.automatic {
+                    self.start_scan(cx)?;
+                } else {
+                    self.notice = Some((false, "已暂停自动发现，仍可手动扫描。".into()));
+                }
+            }
+            Ui::AllowText(id, project) => {
+                self.open(Dialog::AllowText(id, project), &[], window, cx)
+            }
+            Ui::Rediscover => self.open(Dialog::Rediscover, &[], window, cx),
+            Ui::SelectSuggestions => {
+                ensure!(self.view == View::Suggestions, "请进入清理建议");
+                self.checks = self
+                    .results
+                    .iter()
+                    .filter(|h| {
+                        !h.card.assessment.protected && h.card.assessment.suggested == "可本地整理"
+                    })
+                    .map(|h| h.card.id())
+                    .collect();
+            }
             Ui::Navigate(v) => {
                 self.view = v;
                 if v == View::Sources {
@@ -65,6 +93,9 @@ impl Dashboard {
                 self.load()?;
             }
             Ui::Project(p) => {
+                if self.device() {
+                    self.provider = None;
+                }
                 self.project = p;
                 if self.view == View::Sources {
                     self.view = View::All;
@@ -75,6 +106,9 @@ impl Dashboard {
             Ui::Providers => self.open(Dialog::Providers, &[], window, cx),
             Ui::Provider(p) => {
                 self.close(window, cx);
+                if self.device() {
+                    self.project = None;
+                }
                 self.provider = p;
                 self.reset_page();
                 self.load()?;
@@ -276,7 +310,7 @@ impl Dashboard {
             Ui::Submit => self.submit(window, cx)?,
             Ui::Domain => {
                 let name = if self.app.config().demo() {
-                    "personal"
+                    "device"
                 } else {
                     "demo"
                 };
@@ -350,6 +384,14 @@ impl Dashboard {
                 })
                 .detach();
             }
+            Ui::Themes => {
+                self.open(Dialog::Themes, &[("按名称筛选配色", "", 48)], window, cx);
+                cx.observe(&self.fields[0], |_, _, cx| cx.notify()).detach();
+            }
+            Ui::Market => cx.open_url("https://clickyotter.github.io/loretrail/#themes"),
+            Ui::ShowTheme(index) => self.themes.show(index),
+            Ui::RemoveTheme(index) => self.themes.remove(index),
+            Ui::ImportTheme => self.pick_theme(cx),
             Ui::Help => self.open(Dialog::Help, &[], window, cx),
             Ui::Dismiss => {}
         }
@@ -360,7 +402,17 @@ impl Dashboard {
         let first = self.value(0, cx);
         let values = (0..4).map(|i| self.value(i, cx)).collect::<Vec<_>>();
         let mut notice = String::new();
+        let mut rescan = false;
         match self.dialog.as_ref().context("请先打开操作面板")? {
+            Dialog::Themes => {
+                self.themes.save()?;
+                self.close(window, cx);
+                self.notice = Some((
+                    false,
+                    format!("已应用「{}」", self.themes.list[self.themes.selected].name),
+                ));
+                return Ok(());
+            }
             Dialog::Preview(p) => {
                 let token = p.confirmation.as_deref().context("此操作不可用")?;
                 let ids = p.items.iter().map(|it| it.id.clone()).collect::<Vec<_>>();
@@ -408,12 +460,24 @@ impl Dashboard {
                 self.filters = std::mem::replace(&mut self.filter_draft, Filters::empty());
                 self.reset_page();
             }
+            Dialog::AllowText(id, _) => {
+                ensure!(self.busy.is_none(), "请先等待扫描完成");
+                self.app.allow_device_content(id)?;
+                rescan = true;
+            }
+            Dialog::Rediscover => {
+                ensure!(self.busy.is_none(), "请先等待扫描完成");
+                self.app.restore_discovery()?;
+                rescan = true;
+            }
             Dialog::Domain => {
                 ensure!(self.busy.is_none(), "请先等待当前分区刷新完毕");
                 let config = Config::new(&first, Some(self.app.config().base.clone()))?;
                 let manager = Manager::open(config)?;
                 self.app = manager;
-                self.view = if self.app.config().demo() {
+                self.automatic = self.app.discovery_enabled()?;
+                rescan = self.automatic;
+                self.view = if self.app.config().demo() || self.device() {
                     View::All
                 } else {
                     View::Sources
@@ -441,7 +505,7 @@ impl Dashboard {
                     cwd: values[2].clone(),
                     content: *content,
                 })?;
-                notice = "来源已登记。点击「刷新」读取已授权范围。".into();
+                notice = "来源已登记。请扫描或刷新已授权范围。".into();
             }
             Dialog::Revoke { id, .. } => {
                 ensure!(self.busy.is_none(), "请先等待刷新结束");
@@ -457,6 +521,9 @@ impl Dashboard {
             _ => {}
         }
         self.close(window, cx);
+        if rescan {
+            self.start_scan(cx)?;
+        }
         if !notice.is_empty() {
             self.notice = Some((false, notice));
         }
@@ -466,6 +533,53 @@ impl Dashboard {
             self.reload(cx);
         }
         Ok(())
+    }
+
+    fn pick_theme(&mut self, cx: &mut Context<Self>) {
+        let Some(field) = self.fields.first().cloned() else {
+            return;
+        };
+        let prompt = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some("打开主题或插件包".into()),
+        });
+        cx.spawn(async move |this, cx| {
+            let Ok(Ok(Some(mut paths))) = prompt.await else {
+                return;
+            };
+            let Some(path) = paths.pop() else {
+                return;
+            };
+            let result = cx
+                .background_spawn(async move { crate::themes::read_themes(&path) })
+                .await;
+            this.update(cx, |this, cx| {
+                if !matches!(this.dialog, Some(Dialog::Themes))
+                    || this.fields.first() != Some(&field)
+                {
+                    return;
+                }
+                this.notice = Some(
+                    match result.and_then(|items| {
+                        let count = items.len();
+                        this.themes.add(items)?;
+                        field.update(cx, |f, cx| f.set("", cx));
+                        Ok(count)
+                    }) {
+                        Ok(count) => (
+                            false,
+                            format!("识别到 {count} 套配色，点击「应用并保存」保留。"),
+                        ),
+                        Err(e) => (true, format!("无法导入 · {e}")),
+                    },
+                );
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
     }
 
     fn pick_folder(&mut self, idx: usize, cx: &mut Context<Self>) {
@@ -494,23 +608,109 @@ impl Dashboard {
         .detach();
     }
 
+    pub(super) fn arm_discovery(&mut self, cx: &mut Context<Self>) {
+        if self.automatic
+            && let Err(e) = self.start_scan(cx)
+        {
+            self.notice = Some((true, e.to_string()));
+        }
+        cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor()
+                    .timer(std::time::Duration::from_secs(45))
+                    .await;
+                if this
+                    .update(cx, |this, cx| {
+                        if this.automatic
+                            && this.dialog.is_none()
+                            && this.busy.is_none()
+                            && this.checks.is_empty()
+                            && let Err(e) = this.scan_mode(cx, true)
+                        {
+                            this.notice = Some((true, e.to_string()));
+                            cx.notify();
+                        }
+                    })
+                    .is_err()
+                {
+                    break;
+                }
+            }
+        })
+        .detach();
+    }
+
     fn start_scan(&mut self, cx: &mut Context<Self>) -> Result<()> {
+        self.scan_mode(cx, false)
+    }
+    fn scan_mode(&mut self, cx: &mut Context<Self>, quiet: bool) -> Result<()> {
         if self.busy.is_some() {
             return Ok(());
         }
         let config = self.app.config().clone();
         let project = self.project.clone();
+        let locations = self.locations.clone();
+        let device = self.device();
+        if device {
+            ensure!(locations.is_some(), "系统用户目录不可用，请使用自定义分区");
+        }
         let stop = Arc::new(AtomicBool::new(false));
         self.busy = Some(stop.clone());
         let job = cx.background_spawn(async move {
             let mut mgr = Manager::open(config)?;
-            mgr.scan(project.as_deref(), false, &stop, |_| {})
+            if device {
+                if quiet && !mgr.discovery_enabled()? {
+                    return Ok(session_app::ScanReport::default());
+                }
+                mgr.scan_device(locations.as_ref().context("用户目录不可用")?, &stop)
+            } else {
+                mgr.scan(project.as_deref(), false, &stop, |_| {})
+            }
         });
         cx.spawn(async move |this, cx| {
             let result = job.await;
             this.update(cx, |this, cx| {
                 this.busy = None;
+                cx.notify();
+                if quiet && (this.dialog.is_some() || !this.checks.is_empty()) {
+                    this.pending_refresh = true;
+                    return;
+                }
+                if quiet
+                    && !this.pending_refresh
+                    && result.as_ref().is_ok_and(|r| {
+                        r.discovered + r.parsed + r.stale + r.evicted == 0
+                            && r.issues + r.offline == 0
+                    })
+                {
+                    return;
+                }
+                let old = (
+                    this.selected.clone(),
+                    this.section,
+                    this.message_page,
+                    this.anchor.clone(),
+                    this.panel_scroll.offset(),
+                );
                 this.notice = Some(match result {
+                    Ok(r) if device => (
+                        r.offline + r.issues > 0,
+                        format!(
+                            "{} · {} 个目录 · 读取或更新 {} · 未变 {} · 离线 {} · 异常 {}",
+                            if r.cancelled {
+                                "已停止"
+                            } else if quiet {
+                                "自动发现"
+                            } else {
+                                "扫描完成"
+                            },
+                            r.sources,
+                            r.parsed,
+                            r.skipped,
+                            r.offline,
+                            r.issues
+                        ),
+                    ),
                     Ok(r) => (
                         r.offline + r.issues > 0,
                         format!(
@@ -531,6 +731,16 @@ impl Dashboard {
                     Err(e) => (true, e.to_string()),
                 });
                 this.reload(cx);
+                if quiet && this.selected == old.0 && this.detail.is_some() {
+                    this.section = old.1;
+                    this.message_page = old.2.min(
+                        this.detail
+                            .as_ref()
+                            .map_or(0, |d| d.messages.len().saturating_sub(1) / MESSAGES),
+                    );
+                    this.anchor = old.3;
+                    this.panel_scroll.set_offset(old.4);
+                }
             })
             .ok();
         })

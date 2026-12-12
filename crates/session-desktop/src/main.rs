@@ -2,6 +2,7 @@
 mod dashboard;
 mod icons;
 mod input;
+mod themes;
 
 use clap::Parser;
 use dashboard::Dashboard;
@@ -14,10 +15,13 @@ use std::path::PathBuf;
 #[derive(Parser)]
 #[command(version, about = "LoreTrail · 知迹 · 会话与知识管理")]
 struct Args {
-    #[arg(long, default_value = "demo")]
+    #[arg(long, default_value = "device")]
     domain: String,
     #[arg(long)]
     data_dir: Option<PathBuf>,
+    /// 仅在指定的隔离用户目录内查找标准会话路径，需使用单独的数据目录
+    #[arg(long, requires = "data_dir")]
+    scan_home: Option<PathBuf>,
     /// 在应用数据目录中写入仅含图形设备和版本的启动诊断
     #[arg(long)]
     diagnostics: bool,
@@ -51,6 +55,12 @@ fn alert(message: &str) {
 
 fn main() {
     let args = Args::parse();
+    let locations = match args.scan_home {
+        Some(home) => std::path::absolute(home)
+            .ok()
+            .map(session_app::DevicePaths::under),
+        None => session_app::DevicePaths::current(),
+    };
     let manager = match Config::new(&args.domain, args.data_dir).and_then(Manager::open) {
         Ok(manager) => manager,
         Err(e) => {
@@ -108,7 +118,7 @@ fn main() {
                         }
                     });
                 }
-                cx.new(|cx| Dashboard::new(manager, window, cx))
+                cx.new(|cx| Dashboard::new(manager, locations, window, cx))
             });
             cx.spawn(async move |cx| {
                 if let Err(e) = task.await {

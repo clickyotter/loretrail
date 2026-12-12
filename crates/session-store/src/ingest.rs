@@ -58,7 +58,21 @@ fn generation_matches(db: &Connection, id: &str, generation: i64) -> Result<()> 
 
 fn metadata(head: &Head) -> Head {
     let mut h = head.clone();
-    h.title = format!("{} · 元数据", h.key.agent.label());
+    h.title = if h.key.profile.starts_with("device-") {
+        let suffix: String = h
+            .key
+            .native_id
+            .chars()
+            .rev()
+            .take(10)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .collect();
+        format!("{} · {}", h.key.agent.label(), redact(&suffix))
+    } else {
+        format!("{} · 元数据", h.key.agent.label())
+    };
     h.coverage = match h.coverage {
         Coverage::Fresh => Coverage::Metadata,
         x => x,
@@ -91,10 +105,66 @@ pub(crate) fn record_for(db: &Connection, slot: &str) -> Result<Record> {
 }
 
 impl Store {
+    pub fn discovery_enabled(&self) -> Result<bool> {
+        Ok(!self.conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM settings WHERE name='discovery_paused')",
+            [],
+            |r| r.get::<_, bool>(0),
+        )?)
+    }
+    pub fn set_discovery(&mut self, enabled: bool) -> Result<()> {
+        if enabled {
+            self.conn
+                .execute("DELETE FROM settings WHERE name='discovery_paused'", [])?;
+        } else {
+            self.conn.execute(
+                "INSERT OR REPLACE INTO settings(name,value) VALUES('discovery_paused','1')",
+                [],
+            )?;
+        }
+        Ok(())
+    }
+    pub fn restore_discovery(&mut self) -> Result<()> {
+        self.conn
+            .execute("DELETE FROM settings WHERE name GLOB 'skip-device:*'", [])?;
+        Ok(())
+    }
+    pub fn allow_device_content(&mut self, id: &str) -> Result<()> {
+        let tx = self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let raw: String = tx.query_row("SELECT settings FROM sources WHERE id=?", [id], |r| {
+            r.get(0)
+        })?;
+        let mut source: Source = decode(&raw)?;
+        ensure!(
+            source.discovered() && !source.content,
+            "来源不支持此操作或已授权正文"
+        );
+        source.content = true;
+        tx.execute(
+            "UPDATE sources SET settings=?,status='waiting',generation=generation+1 WHERE id=?",
+            params![json(&source)?, id],
+        )?;
+        tx.execute("UPDATE observations SET parser=0 WHERE source_id=?", [id])?;
+        audit(&tx, "grant_content", id, "ok", "")?;
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn register(&mut self, source: &Source) -> Result<bool> {
         let tx = self
             .conn
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        if source.discovered()
+            && tx.query_row(
+                "SELECT EXISTS(SELECT 1 FROM settings WHERE name='skip-device:'||?1)",
+                [&source.id],
+                |r| r.get::<_, bool>(0),
+            )?
+        {
+            return Ok(false);
+        }
         let existing: Option<String> = tx
             .query_row(
                 "SELECT settings FROM sources WHERE id=?",
@@ -158,6 +228,7 @@ impl Store {
             SELECT seq FROM messages JOIN observations USING(slot) WHERE source_id=?)",
             [id],
         )?;
+        tx.execute("INSERT OR REPLACE INTO settings(name,value) SELECT 'skip-device:'||id,'1' FROM sources WHERE id=? AND json_extract(settings,'$.cwd')='@device'",[id])?;
         let count = tx.execute("DELETE FROM observations WHERE source_id=?", [id])?;
         ensure!(
             tx.execute("DELETE FROM sources WHERE id=?", [id])? == 1,

@@ -2,6 +2,10 @@
 
 欢迎提交格式兼容、检索、可访问性与数据安全方面的改进。Please use synthetic data only.
 
+## Themes · 主题投稿
+
+[Browse the gallery](https://clickyotter.github.io/loretrail/#themes) or [submit a static palette](https://github.com/clickyotter/loretrail/issues/new?template=theme.yml). Please include authorship and redistribution terms. 先看[主题格式](docs/themes.md)，请只提供静态 JSON，写清作者、来源和许可。预览使用演示分区。
+
 ## 复现问题
 
 报告里写明系统、LoreTrail 版本、来源家族、预期结果、实际结果与最短步骤。请重新编造几行可以触发问题的样例。不要发送真实转录、索引、备份、账号、密钥、公司路径或带有这些内容的截图。不要把授权令牌放进命令行参数或工单。

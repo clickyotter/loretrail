@@ -1,0 +1,15 @@
+{
+  "name": "光轨 · Orbit",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#05070d",
+    "editorWidget.background": "#0c111c",
+    "sideBar.background": "#070b13",
+    "editor.foreground": "#eff5ff",
+    "focusBorder": "#61e9fa",
+    "textLink.foreground": "#88b2ff",
+    "charts.purple": "#b09aff",
+    "panel.border": "#27334a",
+    "list.activeSelectionBackground": "#112b40"
+  }
+}
