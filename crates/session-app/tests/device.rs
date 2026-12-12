@@ -54,6 +54,10 @@ fn empty_device_new_files_multiple_cwds_and_persistent_exclusion() {
     assert!(m.read_source(&hit.card.id()).is_err());
     m.load_once(&mut detail).unwrap();
     assert!(detail.ephemeral && !detail.messages.is_empty());
+    assert!(detail.preview_only && detail.candidates.is_empty());
+    let anchor = detail.messages[0].reference(&hit.card.id());
+    assert!(m.live_evidence(&hit.card.id(), &anchor).is_err());
+    m.load_once(&mut detail).unwrap();
     let query = Filter {
         query: "fixture98765".into(),
         ..Default::default()

@@ -92,6 +92,7 @@ pub struct Detail {
     pub related: Vec<Related>,
     pub can_read_once: bool,
     pub ephemeral: bool,
+    pub preview_only: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -225,9 +226,12 @@ impl Manager {
         }
         related.sort_by(|a, b| b.similarity.total_cmp(&a.similarity));
         related.truncate(4);
-        let can_read_once = card.head.coverage == Coverage::Metadata && {
+        let (can_read_once, preview_only) = if card.head.coverage == Coverage::Metadata {
             let source = self.db.location(id)?.source;
-            source.content || (source.discovered() && self.config.domain == "device")
+            let preview = !source.content && source.discovered() && self.config.domain == "device";
+            (source.content || preview, preview)
+        } else {
+            (false, false)
         };
         Ok(Detail {
             card,
@@ -238,6 +242,7 @@ impl Manager {
             related,
             can_read_once,
             ephemeral: false,
+            preview_only,
         })
     }
 
@@ -249,7 +254,9 @@ impl Manager {
                 && record.head.revision == detail.card.head.revision,
             "记录不完整或来源已更改，请重新刷新"
         );
-        detail.candidates = candidates(&record);
+        if !detail.preview_only {
+            detail.candidates = candidates(&record);
+        }
         detail.messages = record.messages;
         detail.ephemeral = true;
         Ok(())

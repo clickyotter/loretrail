@@ -192,6 +192,26 @@ impl Dashboard {
                     body=body.child(card().child(heading("clock","正文未缓存"))
                         .child(text("点下方按钮可临时读取这一条，离开后不保留完整消息。检索或采纳前请在数据来源中确认正文授权。",13.,colors().body))
                         .child(row().child(button("read-once","临时读取此会话",Ui::ReadOnce,true,cx))));
+                } else if d.ephemeral && d.preview_only {
+                    body = body.child(
+                        card()
+                            .child(text(
+                                "仅临时查看这条会话。保存知识或搜索正文前，请先核对目录范围。",
+                                13.,
+                                colors().body,
+                            ))
+                            .child(
+                                row()
+                                    .gap(px(14.))
+                                    .child(link("reload-preview", "重新读取", Ui::ReadOnce, cx))
+                                    .child(link(
+                                        "source-permissions",
+                                        "管理正文检索授权",
+                                        Ui::Navigate(View::Sources),
+                                        cx,
+                                    )),
+                            ),
+                    );
                 } else if d.messages.is_empty() {
                     body = body.child(empty(
                         "inbox",
@@ -251,12 +271,14 @@ impl Dashboard {
                             .child(
                                 row()
                                     .gap(px(8.))
-                                    .child(link(
-                                        format!("inspect-{}", msg.number),
-                                        "核对来源",
-                                        Ui::Inspect(reference.clone()),
-                                        cx,
-                                    ))
+                                    .when(!d.preview_only, |s| {
+                                        s.child(link(
+                                            format!("inspect-{}", msg.number),
+                                            "核对来源",
+                                            Ui::Inspect(reference.clone()),
+                                            cx,
+                                        ))
+                                    })
                                     .child(link(
                                         format!("copy-{}", msg.number),
                                         "复制锚点",
@@ -266,6 +288,7 @@ impl Dashboard {
                                     .child(spacer())
                                     .when(
                                         msg.role != Role::Tool
+                                            && !d.preview_only
                                             && (h.coverage == Coverage::Fresh || d.ephemeral)
                                             && !msg.text.contains("[敏感内容已省略]"),
                                         |s| {
@@ -478,6 +501,19 @@ impl Dashboard {
                     "临时读取此会话",
                     Ui::ReadOnce,
                     false,
+                    cx,
+                )));
+        } else if d.preview_only {
+            knowledge = knowledge
+                .child(text(
+                    "临时查看不会建立正文索引。保存知识前，请先核对目录范围。",
+                    13.,
+                    colors().muted,
+                ))
+                .child(row().child(link(
+                    "summary-permissions",
+                    "管理正文检索授权",
+                    Ui::Navigate(View::Sources),
                     cx,
                 )));
         } else if d.candidates.is_empty() {
