@@ -12,8 +12,8 @@
     <meta property="og:image" content="https://clickyotter.github.io/loretrail/infinity.webp" />
     <link rel="canonical" href="https://clickyotter.github.io/loretrail/" />
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="trail.css?v=030" />
-    <script src="trail.js?v=030" defer></script>
+    <link rel="stylesheet" href="trail.css?v=040" />
+    <script src="trail.js?v=040" defer></script>
   </head>
   <body id="top">
     <header>
@@ -27,6 +27,7 @@
           <a href="#demo">交互演示</a>
           <a href="#support">支持范围</a>
           <a href="#themes">主题市场</a>
+          <a href="#ai">AI 助手</a>
           <a href="#privacy">隐私</a>
           <a href="#start">快速开始</a>
         </nav>
@@ -55,7 +56,7 @@
           <p>
             打开就能按工具找回本机会话。<br />保存关键决定，随时回到当时那条消息。
           </p>
-          <div class="vision"><a href="#themes">新版「光轨」主题 · 试用 VS Code 和 DSH 配色 ↗</a></div>
+          <div class="vision"><a href="#ai">新版 AI 助手 · 接入本机工具或自己的模型 ↗</a></div>
           <div class="buttons">
             <a class="cta" href="#demo">
               <svg width="17" height="18" viewBox="0 0 18 18" aria-hidden="true">
@@ -68,7 +69,7 @@
               <span>↓</span>
             </a>
           </div>
-          <div class="meta">Windows x64 · macOS &nbsp; / &nbsp; 0.3.0 &nbsp; / &nbsp; MIT</div>
+          <div class="meta">Windows x64 · macOS &nbsp; / &nbsp; 0.4.0 &nbsp; / &nbsp; MIT</div>
         </div>
         <div class="flux" aria-hidden="true">
           <img src="infinity.webp" width="1923" height="818" alt="" />
@@ -147,8 +148,37 @@
         </div>
         <p class="note">网页仅使用虚构示例。桌面版启动时扫描已知目录，运行中每 45 秒检查新会话。可随时点「扫描本机」，也能暂停自动发现。</p>
       </section>
+      <section id="ai" class="bound section">
+        <div class="eyebrow">02 &nbsp; / &nbsp; AI ASSISTANT</div>
+        <h2>从一段对话里，留下值得复用的决定。</h2>
+        <p>在桌面端选择本机编程助手，或连接自己的模型。展开下方选项，找到适合你的接入方式。</p>
+        <div class="ai-grid">
+          <div class="ai-paths">
+            <details open name="provider">
+              <summary>已安装 Codex 或 Claude Code</summary>
+              <p>首次启动会查找原生 CLI。核对路径后，先用固定短句测试。工具可能使用你的账号访问云端服务。</p>
+            </details>
+            <details name="provider">
+              <summary>我有自己的 API Key</summary>
+              <p>支持 OpenAI Chat、Responses、Anthropic Messages、Gemini 和兼容网关。可直接选 DeepSeek 预设。密钥只需在桌面端输入。</p>
+            </details>
+            <details name="provider">
+              <summary>我想使用本机模型</summary>
+              <p>选择 Ollama，填入已安装的模型名称和本机服务地址。需要离线处理时，请确认该服务使用本地模型并且不会转发。</p>
+            </details>
+            <a href="https://github.com/clickyotter/loretrail/blob/main/docs/ai.md">查看配置与隐私边界 ↗</a>
+          </div>
+          <article class="ai-example">
+            <div>知识候选 &nbsp; / &nbsp; 虚构示例</div>
+            <h3>在临时凭证过期前两分钟刷新</h3>
+            <blockquote>“确认采用提前两分钟刷新，待办是验证断点续传。”</blockquote>
+            <p>核对引用的消息，再决定是否保存。清理建议同样要经过本地规则和你的确认。</p>
+          </article>
+        </div>
+        <p class="note">自动发现不调用模型。每次分析前可以预览并排除片段。远端服务会收到确认发送的内容，并可能计费。</p>
+      </section>
       <section id="themes" class="bound section">
-        <div class="eyebrow">02 &nbsp; / &nbsp; THEME MARKET</div>
+        <div class="eyebrow">03 &nbsp; / &nbsp; THEME MARKET</div>
         <h2>主题市场</h2>
         <p>「光轨」是桌面版的默认主题。选一套配色，在上面的会话里试试看。</p>
         <div class="gallery">
@@ -215,7 +245,7 @@
         </div>
       </section>
       <section id="privacy" class="bound section">
-        <div class="eyebrow">03 &nbsp; / &nbsp; LOCAL FIRST</div>
+        <div class="eyebrow">04 &nbsp; / &nbsp; LOCAL FIRST</div>
         <h2>你决定哪些记录值得留下。</h2>
         <div class="cols">
           <div>
@@ -245,15 +275,15 @@
       </section>
       <section class="start" id="start">
         <div class="bound">
-          <div class="eyebrow">04 &nbsp; / &nbsp; QUICK START</div>
+          <div class="eyebrow">05 &nbsp; / &nbsp; QUICK START</div>
           <h2>在 Windows 或 Mac 上试试知迹</h2>
           <p>
-            从 <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.3.0">GitHub Releases</a> 下载适合系统的 ZIP，解压后即可打开。Mac 也可选对应芯片的 DMG。Windows 版未签名，Mac 版采用临时签名，未经 Apple 公证。
+            从 <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.4.0">GitHub Releases</a> 下载适合系统的 ZIP，解压后即可打开。Mac 也可选对应芯片的 DMG。Windows 版未签名，Mac 版采用临时签名，未经 Apple 公证。
           </p>
           <div class="downloads">
-            <div><b>Windows x64</b><a href="https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-windows-x64.zip">便携 ZIP ↓</a></div>
-            <div><b>Mac · Apple Silicon</b><a href="https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-arm64.dmg">DMG ↓</a><a href="https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-arm64.zip">ZIP ↓</a></div>
-            <div><b>Mac · Intel</b><a href="https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-x86_64.dmg">DMG ↓</a><a href="https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-x86_64.zip">ZIP ↓</a></div>
+            <div><b>Windows x64</b><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-windows-x64.zip">便携 ZIP ↓</a></div>
+            <div><b>Mac · Apple Silicon</b><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.dmg">DMG ↓</a><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.zip">ZIP ↓</a></div>
+            <div><b>Mac · Intel</b><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.dmg">DMG ↓</a><a href="https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.zip">ZIP ↓</a></div>
           </div>
           <p>
             如需在 Windows 从源码构建，准备 Rust GNU 工具链、GCC、windres 和 Windows SDK，把
@@ -271,7 +301,7 @@ cargo build --release --workspace --locked -j 1
           </div>
           <p>首次构建需要联网下载依赖。打开演示分区，搜索「上传 403」即可开始。</p>
           <div class="more">
-            <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.3.0">下载 0.3.0 ↗</a>
+            <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.4.0">下载 0.4.0 ↗</a>
             <a href="https://github.com/clickyotter/loretrail/blob/main/README.zh-CN.md#从源码构建">完整构建指南 ↗</a>
             <a href="https://github.com/clickyotter/loretrail/blob/main/docs/验证记录.md">测试记录 ↗</a>
             <a href="https://github.com/clickyotter/loretrail/issues">反馈问题 ↗</a>

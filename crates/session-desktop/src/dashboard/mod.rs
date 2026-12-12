@@ -1,4 +1,10 @@
+mod assistant;
 mod dialogs;
+use crate::ai::{
+    self, Backend,
+    wire::{Profile, Protocol, Secret},
+};
+use assistant::{AiCmd, AiPage};
 mod events;
 mod layout;
 mod panel;
@@ -96,6 +102,7 @@ enum Section {
 }
 
 enum Dialog {
+    Ai(AiPage),
     Preview(Preview),
     AllowText(String, String),
     Rediscover,
@@ -129,6 +136,7 @@ enum Dialog {
 
 #[derive(Clone)]
 enum Ui {
+    Ai(AiCmd),
     Navigate(View),
     SelectSuggestions,
     ToggleDiscovery,
@@ -202,6 +210,8 @@ impl Filters {
 }
 
 pub struct Dashboard {
+    model: ai::Settings,
+    analysis: ai::Workspace,
     app: Manager,
     locations: Option<session_app::DevicePaths>,
     automatic: bool,
@@ -274,6 +284,8 @@ impl Dashboard {
         })
         .detach();
         let mut dashboard = Self {
+            model: ai::Settings::new(app.config()),
+            analysis: ai::Workspace::default(),
             automatic: app.discovery_enabled().unwrap_or(false),
             locations,
             themes: Shelf::new(&app.config().base),
@@ -313,6 +325,9 @@ impl Dashboard {
         };
         dashboard.reload(cx);
         dashboard.arm_discovery(cx);
+        if dashboard.model.onboarding {
+            dashboard.open(Dialog::Ai(AiPage::Welcome), &[], window, cx);
+        }
         dashboard
     }
 
@@ -467,6 +482,7 @@ impl Dashboard {
 
 impl Drop for Dashboard {
     fn drop(&mut self) {
+        self.analysis.clear();
         if let Some(c) = &self.busy {
             c.store(true, Ordering::Relaxed);
         }

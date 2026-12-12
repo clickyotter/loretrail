@@ -3,9 +3,9 @@
 <p align="center"><strong>找回解决方案，留下决策依据，随时回到原话。</strong></p>
 <p align="center"><a href="README.md">English</a> &nbsp;·&nbsp; <b>简体中文</b> &nbsp;·&nbsp; <a href="README.ja.md">日本語</a></p>
 <p align="center">
-  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.3.0"><img alt="Download v0.3.0" src="https://img.shields.io/badge/release-v0.3.0-2371AC?style=flat-square"></a>
+  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.4.0"><img alt="Download v0.4.0" src="https://img.shields.io/badge/release-v0.4.0-2371AC?style=flat-square"></a>
   <a href="docs/compatibility.md"><img alt="26 readers" src="https://img.shields.io/badge/readers-26-305F99?style=flat-square"></a>
-  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.3.0"></a>
+  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.4.0"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-495367?style=flat-square"></a>
 </p>
 
@@ -19,11 +19,11 @@
 
 | 平台 | 桌面应用 | 含命令行的便携包 |
 | --- | --- | --- |
-| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-windows-x64.zip) |
-| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-arm64.zip) |
-| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-x86_64.zip) |
+| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-windows-x64.zip) |
+| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.zip) |
+| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.zip) |
 
-[版本说明](https://github.com/clickyotter/loretrail/releases/tag/v0.3.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/SHA256SUMS.txt) · [格式对照表](docs/compatibility.md)
+[版本说明](https://github.com/clickyotter/loretrail/releases/tag/v0.4.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/SHA256SUMS.txt) · [格式对照表](docs/compatibility.md)
 
 > 首次使用推荐 ZIP，解压后即可打开桌面应用，包内还含命令行、示例和许可声明。Windows 版未签名，Mac 版采用临时签名，未经 Apple 公证。请遵循设备安全策略。界面和命令行帮助为简体中文。
 
@@ -44,6 +44,16 @@
 知迹在本地解析日志，默认只保留元数据。可**临时读取此会话**，或按目录**开启正文检索**。一个目录可能含多个项目。要跳过本机发现，用 `--domain personal` 启动手动分区，或用 `--domain demo` 只看演示。
 
 **清理建议**列出低风险候选，核对理由和影响后才能本地归档。重复会话和超过 30 天的待审记录可单独查看。不会因为记录较旧就自动清理。
+
+## 接入你自己的模型
+
+首次启动可选本机 Codex CLI 或 Claude Code，也可在左下角的 **AI 助手**连接 **OpenAI Chat Completions、OpenAI Responses、Anthropic Messages、Gemini、Ollama**。另有 DeepSeek 预设和自定义 JSON 网关。详见 [接入指南](docs/ai.md)。
+
+1. 使用固定短句测试连接。密钥默认只在本次运行中使用，可选保存到系统凭据库。
+2. 在已授权正文的会话点「AI 提炼」，在知识库点「AI 复盘来源」，或勾选同项目（自动发现时为同渠道）的 1–5 条会话点「AI 复查」。
+3. 检查目标服务和消息范围，排除不需要的片段后再发送。核对引用的原话后再采纳决策、事实、经验、成果或待办。模型不能删除会话。建议归档仍需通过本地规则并单独确认。
+
+自动发现不调用模型。本机 CLI 或网关也可能转发到外部服务并产生费用。
 
 ## 两分钟找回一条解决方案
 
@@ -88,6 +98,10 @@ flowchart TB
     I --> D["检索 · 分类规则 · 重复组"]
     D --> U["GPUI · sessionctl"]
     U --> K["确认知识与历史版本"]
+    U --> S{"核对片段与发送目标"}
+    S --> M["本机 CLI 或模型 API"]
+    M --> A["带引用的草稿与清理意见"]
+    A --> U
     K --> E["Markdown · MCP"]
     K -.->|"核验证据"| R
     U --> P{"预览并确认"}

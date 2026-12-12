@@ -33,6 +33,7 @@ actions!(
 );
 
 pub struct TextInput {
+    secret: bool,
     scroll: Pixels,
     limit: usize,
     focus_handle: FocusHandle,
@@ -155,14 +156,14 @@ impl TextInput {
     }
 
     fn copy(&mut self, _: &Copy, _: &mut Window, cx: &mut Context<Self>) {
-        if !self.selected_range.is_empty() {
+        if !self.secret && !self.selected_range.is_empty() {
             cx.write_to_clipboard(ClipboardItem::new_string(
                 self.content[self.selected_range.clone()].to_string(),
             ));
         }
     }
     fn cut(&mut self, _: &Cut, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.selected_range.is_empty() {
+        if !self.secret && !self.selected_range.is_empty() {
             cx.write_to_clipboard(ClipboardItem::new_string(
                 self.content[self.selected_range.clone()].to_string(),
             ));
@@ -285,6 +286,7 @@ impl TextInput {
             .map(|c| if c.is_control() { ' ' } else { c })
             .collect();
         Self {
+            secret: false,
             focus_handle: cx.focus_handle().tab_stop(true),
             selected_range: text.len()..text.len(),
             content: text.into(),
@@ -299,6 +301,9 @@ impl TextInput {
         }
     }
 
+    pub fn mask_secret(&mut self) {
+        self.secret = true;
+    }
     pub fn value(&self) -> &str {
         self.content.as_ref()
     }
@@ -332,6 +337,9 @@ impl EntityInputHandler for TextInput {
     ) -> Option<String> {
         let range = self.range_from_utf16(&range_utf16);
         actual_range.replace(self.range_to_utf16(&range));
+        if self.secret {
+            return None;
+        }
         Some(self.content[range].to_string())
     }
 
@@ -396,7 +404,8 @@ impl EntityInputHandler for TextInput {
             .or(self.marked_range.clone())
             .unwrap_or(self.selected_range.clone());
 
-        if self.content.len() - range.len() + new_text.len() > self.limit * 4
+        if (self.secret && !new_text.bytes().all(|b| b.is_ascii_graphic()))
+            || self.content.len() - range.len() + new_text.len() > self.limit * 4
             || new_text.chars().any(char::is_control)
             || self.content.chars().count() - self.content[range.clone()].chars().count()
                 + new_text.chars().count()
@@ -428,7 +437,8 @@ impl EntityInputHandler for TextInput {
             .or(self.marked_range.clone())
             .unwrap_or(self.selected_range.clone());
 
-        if self.content.len() - range.len() + new_text.len() > self.limit * 4
+        if (self.secret && !new_text.bytes().all(|b| b.is_ascii_graphic()))
+            || self.content.len() - range.len() + new_text.len() > self.limit * 4
             || new_text.chars().any(char::is_control)
             || self.content.chars().count() - self.content[range.clone()].chars().count()
                 + new_text.chars().count()
@@ -559,7 +569,11 @@ impl Element for TextElement {
         cx: &mut App,
     ) -> Self::PrepaintState {
         let input = self.input.read(cx);
-        let content = input.content.clone();
+        let content = if input.secret {
+            "*".repeat(input.content.len()).into()
+        } else {
+            input.content.clone()
+        };
         let selected_range = input.selected_range.clone();
         let cursor = input.cursor_offset();
         let style = window.text_style();

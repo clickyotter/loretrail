@@ -3,9 +3,9 @@
 <p align="center"><strong>解決策を見つけ、判断の理由を残し、元の発言に戻る。</strong></p>
 <p align="center"><a href="README.md">English</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp; <b>日本語</b></p>
 <p align="center">
-  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.3.0"><img alt="Download v0.3.0" src="https://img.shields.io/badge/release-v0.3.0-2371AC?style=flat-square"></a>
+  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.4.0"><img alt="Download v0.4.0" src="https://img.shields.io/badge/release-v0.4.0-2371AC?style=flat-square"></a>
   <a href="docs/compatibility.md"><img alt="26 readers" src="https://img.shields.io/badge/readers-26-305F99?style=flat-square"></a>
-  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.3.0"></a>
+  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.4.0"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-495367?style=flat-square"></a>
 </p>
 
@@ -19,11 +19,11 @@
 
 | 環境 | デスクトップ | CLI 同梱の ZIP |
 | --- | --- | --- |
-| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-windows-x64.zip) |
-| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-arm64.zip) |
-| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/LoreTrail-v0.3.0-macos-x86_64.zip) |
+| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-windows-x64.zip) |
+| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.zip) |
+| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.zip) |
 
-[リリースノート](https://github.com/clickyotter/loretrail/releases/tag/v0.3.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.3.0/SHA256SUMS.txt) · [対応形式](docs/compatibility.md)
+[リリースノート](https://github.com/clickyotter/loretrail/releases/tag/v0.4.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/SHA256SUMS.txt) · [対応形式](docs/compatibility.md)
 
 > 初めて使う場合は ZIP を展開してください。アプリ、CLI、サンプル、ライセンスを同梱しています。Windows 版は未署名、Mac 版はアドホック署名のみで Apple の公証は受けていません。端末のセキュリティ方針に従ってください。画面と CLI のヘルプは簡体字中国語です。
 
@@ -44,6 +44,14 @@
 履歴をローカルで解析し、初期設定ではメタデータのみを保存します。1 件だけ一時的に読むか、複数プロジェクトを含み得るフォルダー単位で本文検索を許可できます。自動検出を使わない場合は `--domain personal` または `--domain demo` で起動してください。
 
 「清理建议」で候補と理由を確認してからローカルにアーカイブできます。重複や 30 日以上前の未確認の履歴も別に表示できます。自動削除は行いません。
+
+## 自分のモデルを使う
+
+デスクトップの「AI 助手」で Codex CLI、Claude Code、OpenAI Chat Completions、OpenAI Responses、Anthropic Messages、Gemini、Ollama を選べます。DeepSeek 用プリセットと JSON ゲートウェイにも対応します。[設定と制限](docs/ai.md)。
+
+接続テストでは固定の短文のみを送信します。キーは実行中のみ保持し、必要なら OS の資格情報ストアに保存できます。本文の利用を許可した会話の「AI 提炼」、知識の「AI 复盘来源」、または同じプロジェクト（自動検出では同じチャネル）から最大 5 件を選んで「AI 复查」を使います。送信先と抜粋を確認してから送信してください。ローカルの CLI も外部サービスを利用する場合があります。
+
+提案は元の発言と照合して保存します。モデルによる自動削除はありません。ローカルアーカイブにはルールの確認とユーザーの承認が必要です。
 
 ## 2 分で試す
 
@@ -88,6 +96,10 @@ flowchart TB
     I --> D["検索・分類・重複判定"]
     D --> U["GPUI · sessionctl"]
     U --> K["確認済みの知識と版"]
+    U --> S{"抜粋と送信先を確認"}
+    S --> M["CLI またはモデル API"]
+    M --> A["引用付きの提案"]
+    A --> U
     K --> E["Markdown · MCP"]
     K -.->|"根拠を照合"| R
     U --> P{"プレビューと確認"}

@@ -487,7 +487,12 @@ impl Dashboard {
                     colors().base.tint,
                 ))
                 .child(spacer())
-                .child(meta("采纳后写入知识库")),
+                .child(link(
+                    "ai-distill",
+                    "AI 提炼",
+                    Ui::Ai(AiCmd::Review(false)),
+                    cx,
+                )),
         );
         if d.can_read_once && !d.ephemeral {
             knowledge = knowledge
@@ -729,6 +734,12 @@ impl Dashboard {
                                 .gap(px(8.))
                                 .child(meta(a.project.clone()))
                                 .child(spacer())
+                                .child(link(
+                                    "ai-library",
+                                    "AI 复盘来源",
+                                    Ui::Ai(AiCmd::Review(false)),
+                                    cx,
+                                ))
                                 .child(link("copy-body", "复制正文", Ui::Copy(a.body.clone()), cx))
                                 .when(self.version_index == 0, |s| {
                                     s.child(button("edit", "保存新版本", Ui::Edit, true, cx))

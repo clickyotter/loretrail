@@ -10,7 +10,7 @@ impl Dashboard {
         cx.notify();
     }
 
-    fn open(
+    pub(super) fn open(
         &mut self,
         dialog: Dialog,
         fields: &[(&'static str, &str, usize)],
@@ -31,7 +31,13 @@ impl Dashboard {
         }
     }
 
-    fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(Dialog::Ai(page)) = &self.dialog {
+            self.model.dismiss();
+            if matches!(page, AiPage::Working | AiPage::Preview) {
+                self.analysis.clear();
+            }
+        }
         if let Some(Dialog::Preview(Preview {
             confirmation: Some(token),
             ..
@@ -47,7 +53,7 @@ impl Dashboard {
         window.focus(&self.focus, cx);
     }
 
-    fn value(&self, idx: usize, cx: &App) -> String {
+    pub(super) fn value(&self, idx: usize, cx: &App) -> String {
         self.fields
             .get(idx)
             .map(|f| f.read(cx).value().trim().to_owned())
@@ -56,6 +62,7 @@ impl Dashboard {
 
     fn act(&mut self, event: Ui, window: &mut Window, cx: &mut Context<Self>) -> Result<()> {
         match event {
+            Ui::Ai(cmd) => self.ai_action(cmd, window, cx)?,
             Ui::ToggleDiscovery => {
                 ensure!(self.busy.is_none(), "请先停止当前扫描");
                 self.app.set_discovery(!self.automatic)?;
@@ -399,6 +406,9 @@ impl Dashboard {
     }
 
     fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Result<()> {
+        if let Some(Dialog::Ai(page)) = &self.dialog {
+            return self.ai_action(AiCmd::Confirm(*page), window, cx);
+        }
         let first = self.value(0, cx);
         let values = (0..4).map(|i| self.value(i, cx)).collect::<Vec<_>>();
         let mut notice = String::new();
@@ -474,6 +484,8 @@ impl Dashboard {
                 ensure!(self.busy.is_none(), "请先等待当前分区刷新完毕");
                 let config = Config::new(&first, Some(self.app.config().base.clone()))?;
                 let manager = Manager::open(config)?;
+                self.analysis.clear();
+                self.model = ai::Settings::new(manager.config());
                 self.app = manager;
                 self.automatic = self.app.discovery_enabled()?;
                 rescan = self.automatic;
@@ -509,6 +521,7 @@ impl Dashboard {
             }
             Dialog::Revoke { id, .. } => {
                 ensure!(self.busy.is_none(), "请先等待刷新结束");
+                self.analysis.clear();
                 let count = self.app.revoke(id)?;
                 notice = format!("已清除 {count} 条索引并撤销项目共享，保留用户采纳的知识");
             }

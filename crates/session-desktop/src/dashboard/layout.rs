@@ -227,6 +227,24 @@ impl Dashboard {
                     .border_t_1()
                     .border_color(rgb(colors().base.border))
                     .child(
+                        press("model", Ui::Ai(AiCmd::Setup), cx)
+                            .h(px(36.))
+                            .gap(px(11.))
+                            .px(px(12.))
+                            .rounded(px(8.))
+                            .hover(|s| s.bg(rgb(colors().hover)))
+                            .child(icon("spark", 17., colors().base.accent))
+                            .child(text("AI 助手", 14., colors().body))
+                            .child(spacer())
+                            .child(meta(if !self.analysis.reports.is_empty() {
+                                "有结果"
+                            } else if self.model.active.is_some() {
+                                "已配置"
+                            } else {
+                                "设置"
+                            })),
+                    )
+                    .child(
                         press("appearance", Ui::Themes, cx)
                             .h(px(36.))
                             .gap(px(11.))
@@ -416,6 +434,7 @@ impl Dashboard {
                 ))
                 .child(spacer())
                 .child(link("clear-checks", "取消选择", Ui::ClearChecks, cx))
+                .child(link("ai-batch", "AI 复查", Ui::Ai(AiCmd::Review(true)), cx))
                 .child(button("tag-batch", "加标签", Ui::Tag, false, cx))
                 .when(!recovery, |s| {
                     s.child(button(
@@ -835,6 +854,14 @@ impl Render for Dashboard {
                                 .flex_shrink_0()
                                 .bg(rgb(colors().base.tint))
                                 .child(text(note, 12.5, colors().body).flex_1())
+                                .when(self.selected.is_some() && self.checks.is_empty(), |s| {
+                                    s.child(link(
+                                        "ai-clean",
+                                        "AI 复查本条",
+                                        Ui::Ai(AiCmd::Review(true)),
+                                        cx,
+                                    ))
+                                })
                                 .when(
                                     self.view == View::Suggestions
                                         && !self.results.is_empty()

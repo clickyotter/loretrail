@@ -1,7 +1,7 @@
 use super::*;
 
 impl Dashboard {
-    fn field_row(
+    pub(super) fn field_row(
         &self,
         idx: usize,
         label: &'static str,
@@ -39,6 +39,11 @@ impl Dashboard {
         };
         let mut body = col().gap(px(14.)).flex_shrink_0();
         let (title, confirm) = match dialog {
+            Dialog::Ai(page) => {
+                let (content, title, action) = self.ai_view(*page, cx);
+                body = content;
+                (title.into(), action)
+            }
             Dialog::Preview(p) => {
                 body = body
                     .child(
@@ -154,7 +159,7 @@ impl Dashboard {
                     body = body.child(kinds);
                 }
                 body=body.child(self.field_row(0,"知识正文",false,cx))
-                    .child(text("候选来自本地规则。请核对内容是否属实。保存时会保留摘录和锚点，后续修订不覆盖原版本。",13.,colors().muted));
+                    .child(text("请对照原话核实候选内容。AI 草稿可能有误。保存时会保留摘录和锚点，后续修订不覆盖原版本。",13.,colors().muted));
                 if revising.is_some() {
                     ("修订知识".to_owned(), Some("保存新版本"))
                 } else {
@@ -560,12 +565,12 @@ impl Dashboard {
                 )
             }
             Dialog::Help => {
-                body=body.child(heading("shield","全部在本地完成"))
+                body=body.child(heading("shield","默认本地处理 · AI 按需调用"))
                     .child(text("首次打开会按渠道发现本机会话，默认只索引元数据。点击「扫描本机」随时更新，切换 demo 可试搜「上传 403」。Ctrl + F 聚焦搜索，Esc 关闭对话框或清除搜索。",14.,colors().body))
                     .child(rule()).child(heading("archive","本地整理与原生状态分开"))
                     .child(text("已归档、未归档和未知反映来源状态。本地归档和隐藏只影响本应用，可在侧栏恢复。Codex 可选原生操作需独立授权。永久删除前须先原生归档。",14.,colors().body))
                     .child(rule()).child(heading("source","接入自己的项目"))
-                    .child(text("点击左下角切换分区，进入数据来源登记记录。只连接获授权的目录。应用不会自动上传或把完整会话发给模型。",14.,colors().body))
+                    .child(text("点击左下角切换分区，进入数据来源登记记录。只连接获授权的目录。联网分析需要你先确认目标和消息范围。",14.,colors().body))
                     .child(text(format!("LoreTrail · 知迹 v{}   ·   GPUI 0.3.0   ·   SQLite {}",env!("CARGO_PKG_VERSION"),self.app.sqlite()),12.,colors().muted));
                 ("使用说明".into(), None)
             }
@@ -580,7 +585,7 @@ impl Dashboard {
             .bg(rgba(0x02061399))
             .child(
                 col()
-                    .w(px(560.))
+                    .w(px(if matches!(dialog,Dialog::Ai(_)){650.}else{560.}))
                     .max_w_full()
                     .bg(rgb(colors().base.surface))
                     .rounded(px(14.))
@@ -601,8 +606,8 @@ impl Dashboard {
                     .child(
                         div()
                             .id(SharedString::from(format!(
-                                "modal-scroll-{}",
-                                self.export_page
+                                "modal-scroll-{}-{:?}",
+                                self.export_page, match dialog {Dialog::Ai(p)=>Some(p),_=>None}
                             )))
                             .max_h(max_h)
                             .overflow_y_scroll()

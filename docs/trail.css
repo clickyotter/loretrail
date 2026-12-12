@@ -942,3 +942,25 @@ input {
   .mini { min-height: 146px; }
   .mini-body { margin: 12px; }
 }
+
+.ai-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: clamp(30px, 6vw, 90px);
+  margin: 35px 0 22px;
+}
+.ai-paths details { border-top: 1px solid var(--border); padding: 16px 0; }
+.ai-paths summary { font-size: 18px; font-weight: 600; cursor: pointer; }
+.ai-paths details[open] summary, .ai-paths a { color: var(--green); }
+.ai-paths p, .ai-example p { color: var(--muted); margin: 10px 0 0; font-size: 15px; }
+.ai-example {
+  padding: clamp(20px, 3vw, 38px);
+  border: 1px solid #293753;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at top right, #202448, transparent 70%), #0a101c;
+}
+.ai-example div { font: 13px var(--mono); color: var(--green); letter-spacing: .1em; }
+.ai-example h3 { margin: 17px 0; font-size: clamp(20px, 2.2vw, 27px); line-height: 1.4; }
+.ai-example blockquote { border-left: 2px solid #9087ef; margin: 19px 0; padding-left: 16px; }
+@media (max-width: 800px) { .ai-grid { grid-template-columns: 1fr; } }

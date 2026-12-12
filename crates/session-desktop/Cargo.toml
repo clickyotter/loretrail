@@ -25,6 +25,13 @@ tar = { version = "0.4", default-features = false }
 clap.workspace = true
 gpui = { version = "=0.3.0", default-features = false }
 unicode-segmentation = "1"
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+url = "2"
+zeroize = "1"
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+keyring = { version = "3.6", default-features = false, features = ["windows-native", "apple-native"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 gpui_platform = { version = "=0.3.0", default-features = false, features = ["runtime_shaders"] }
