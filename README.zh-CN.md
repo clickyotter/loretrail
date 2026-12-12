@@ -3,9 +3,9 @@
 <p align="center"><strong>找回解决方案，留下决策依据，随时回到原话。</strong></p>
 <p align="center"><a href="README.md">English</a> &nbsp;·&nbsp; <b>简体中文</b> &nbsp;·&nbsp; <a href="README.ja.md">日本語</a></p>
 <p align="center">
-  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.4.0"><img alt="Download v0.4.0" src="https://img.shields.io/badge/release-v0.4.0-2371AC?style=flat-square"></a>
+  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.5.0"><img alt="Download v0.5.0" src="https://img.shields.io/badge/release-v0.5.0-2371AC?style=flat-square"></a>
   <a href="docs/compatibility.md"><img alt="26 readers" src="https://img.shields.io/badge/readers-26-305F99?style=flat-square"></a>
-  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.4.0"></a>
+  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.5.0"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-495367?style=flat-square"></a>
 </p>
 
@@ -19,13 +19,15 @@
 
 | 平台 | 桌面应用 | 含命令行的便携包 |
 | --- | --- | --- |
-| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-windows-x64.zip) |
-| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.zip) |
-| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.zip) |
+| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-windows-x64.zip) |
+| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-arm64.zip) |
+| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-x86_64.zip) |
 
-[版本说明](https://github.com/clickyotter/loretrail/releases/tag/v0.4.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/SHA256SUMS.txt) · [格式对照表](docs/compatibility.md)
+[版本说明](https://github.com/clickyotter/loretrail/releases/tag/v0.5.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/SHA256SUMS.txt) · [格式对照表](docs/compatibility.md)
 
 > 首次使用推荐 ZIP，解压后即可打开桌面应用，包内还含命令行、示例和许可声明。Windows 版未签名，Mac 版采用临时签名，未经 Apple 公证。请遵循设备安全策略。界面和命令行帮助为简体中文。
+
+**0.5.0 新版** · 「光轨」桌面沿用官网的发光书页，26 类来源各有独立图标。点开「评分依据」，可从带记录号的理由直接回到原话。
 
 ![知迹 Windows 实机界面，展示合成的上传故障记录及决策依据](docs/dashboard.jpg)
 
@@ -85,7 +87,7 @@ Windows 下把 `./sessionctl` 换成 `.\sessionctl.exe`。两次搜索应依次�
 <details>
 <summary>在线交互演示</summary>
 
-[![项目主页](docs/infinity.webp)](https://clickyotter.github.io/loretrail/#demo)
+[![项目主页](docs/orbit-book.webp)](https://clickyotter.github.io/loretrail/#demo)
 
 </details>
 

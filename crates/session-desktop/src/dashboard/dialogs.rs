@@ -588,7 +588,8 @@ impl Dashboard {
                     .w(px(if matches!(dialog,Dialog::Ai(_)){650.}else{560.}))
                     .max_w_full()
                     .bg(rgb(colors().base.surface))
-                    .rounded(px(14.))
+                    .rounded(px(17.))
+                    .border_1().border_color(rgb(colors().base.border))
                     .shadow_lg()
                     .overflow_hidden()
                     .child(
@@ -598,6 +599,14 @@ impl Dashboard {
                             .flex_shrink_0()
                             .border_b_1()
                             .border_color(rgb(colors().base.border))
+                            .bg(wash(colors().base.tint,colors().base.surface))
+                            .gap(px(10.))
+                            .child(icon(match dialog {
+                                Dialog::Ai(_)=>"spark", Dialog::Themes=>"palette", Dialog::Providers=>"source",
+                                Dialog::Filters=>"sliders", Dialog::Edit {..}=>"book", Dialog::Tag=>"tag",
+                                Dialog::Preview(_)=>"shield", Dialog::Domain=>"folder",Dialog::More=>"more",
+                                Dialog::Export(_)=>"export", _=>"info"
+                            },20.,if matches!(dialog,Dialog::Ai(_)){colors().base.violet}else{colors().base.accent}))
                             .child(bold(title, 17., colors().base.ink).truncate().min_w_0())
                             .child(spacer())
                             .child(icon_button("close", "x", Ui::Close, cx)),

@@ -3,9 +3,9 @@
 <p align="center"><strong>解決策を見つけ、判断の理由を残し、元の発言に戻る。</strong></p>
 <p align="center"><a href="README.md">English</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp; <b>日本語</b></p>
 <p align="center">
-  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.4.0"><img alt="Download v0.4.0" src="https://img.shields.io/badge/release-v0.4.0-2371AC?style=flat-square"></a>
+  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.5.0"><img alt="Download v0.5.0" src="https://img.shields.io/badge/release-v0.5.0-2371AC?style=flat-square"></a>
   <a href="docs/compatibility.md"><img alt="26 readers" src="https://img.shields.io/badge/readers-26-305F99?style=flat-square"></a>
-  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.4.0"></a>
+  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.5.0"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-495367?style=flat-square"></a>
 </p>
 
@@ -19,13 +19,15 @@
 
 | 環境 | デスクトップ | CLI 同梱の ZIP |
 | --- | --- | --- |
-| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-windows-x64.zip) |
-| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.zip) |
-| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.zip) |
+| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-windows-x64.zip) |
+| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-arm64.zip) |
+| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-x86_64.zip) |
 
-[リリースノート](https://github.com/clickyotter/loretrail/releases/tag/v0.4.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/SHA256SUMS.txt) · [対応形式](docs/compatibility.md)
+[リリースノート](https://github.com/clickyotter/loretrail/releases/tag/v0.5.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/SHA256SUMS.txt) · [対応形式](docs/compatibility.md)
 
 > 初めて使う場合は ZIP を展開してください。アプリ、CLI、サンプル、ライセンスを同梱しています。Windows 版は未署名、Mac 版はアドホック署名のみで Apple の公証は受けていません。端末のセキュリティ方針に従ってください。画面と CLI のヘルプは簡体字中国語です。
+
+**0.5.0 の新機能** · 既定の「光轨」に公式サイトと同じ光る本を取り入れ、26 種のソースに個別のアイコンを用意しました。「评分依据」を開くと、記録番号から判断のもとになった発言を確認できます。
 
 ![Windows 版のデモでアップロード障害の根拠を確認する画面](docs/dashboard.jpg)
 
@@ -83,7 +85,7 @@ Windows では `./sessionctl` の代わりに `.\sessionctl.exe` を使います
 <details>
 <summary>ブラウザーで試す</summary>
 
-[![プロジェクトサイト](docs/infinity.webp)](https://clickyotter.github.io/loretrail/#demo)
+[![プロジェクトサイト](docs/orbit-book.webp)](https://clickyotter.github.io/loretrail/#demo)
 
 </details>
 

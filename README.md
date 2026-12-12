@@ -3,9 +3,9 @@
 <p align="center"><strong>Find the fix. Keep the decision. Reopen the exact message.</strong></p>
 <p align="center"><b>English</b> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp; <a href="README.ja.md">日本語</a></p>
 <p align="center">
-  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.4.0"><img alt="Download v0.4.0" src="https://img.shields.io/badge/release-v0.4.0-2371AC?style=flat-square"></a>
+  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.5.0"><img alt="Download v0.5.0" src="https://img.shields.io/badge/release-v0.5.0-2371AC?style=flat-square"></a>
   <a href="docs/compatibility.md"><img alt="26 readers" src="https://img.shields.io/badge/readers-26-305F99?style=flat-square"></a>
-  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.4.0"></a>
+  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.5.0"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-495367?style=flat-square"></a>
 </p>
 
@@ -19,13 +19,15 @@ Our goal is to support every AI coding harness. The web demo uses three fictiona
 
 | Platform | Desktop | Portable bundle with CLI |
 | --- | --- | --- |
-| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-windows-x64.zip) |
-| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-arm64.zip) |
-| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/LoreTrail-v0.4.0-macos-x86_64.zip) |
+| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-windows-x64.zip) |
+| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-arm64.zip) |
+| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-x86_64.zip) |
 
-[Release notes](https://github.com/clickyotter/loretrail/releases/tag/v0.4.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.4.0/SHA256SUMS.txt) · [Supported formats](docs/compatibility.md)
+[Release notes](https://github.com/clickyotter/loretrail/releases/tag/v0.5.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/SHA256SUMS.txt) · [Supported formats](docs/compatibility.md)
 
 > Start with the ZIP for the app, CLI, fixtures and notices. Extract it first. Windows builds are unsigned. Mac builds are ad hoc signed and have no Apple notarization. Follow your device policy. The interface and CLI help are in Simplified Chinese.
+
+**New in 0.5.0** · The Orbit desktop pairs the site’s luminous book with distinct icons for all 26 sources. Expand **评分依据** under a retention score and follow a numbered link to the message that informed it.
 
 ![LoreTrail on Windows showing the demo upload investigation and its evidence](docs/dashboard.jpg)
 
@@ -85,7 +87,7 @@ On Windows use `.\sessionctl.exe`. Expect three hits, then two with the Codex fi
 <details>
 <summary>Interactive demo</summary>
 
-[![Project site](docs/infinity.webp)](https://clickyotter.github.io/loretrail/#demo)
+[![Project site](docs/orbit-book.webp)](https://clickyotter.github.io/loretrail/#demo)
 
 </details>
 

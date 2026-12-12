@@ -27,11 +27,11 @@ impl Dashboard {
         let number = self.total(view);
         press(format!("nav-{view:?}"), Ui::Navigate(view), cx)
             .flex_shrink_0()
-            .h(px(36.))
+            .h(px(37.))
             .gap(px(11.))
             .px(px(12.))
             .rounded(px(8.))
-            .when(active, |s| s.bg(rgb(colors().base.tint)))
+            .when(active, |s| s.bg(wash(colors().base.tint, colors().sky)))
             .hover(move |s| {
                 s.bg(rgb(if active {
                     colors().base.tint
@@ -161,7 +161,7 @@ impl Dashboard {
             .child(self.nav(View::Archive, cx))
             .child(self.nav(View::Hidden, cx))
             .child(div().h(px(16.)).flex_shrink_0());
-        let width = if self.small { 178. } else { 220. };
+        let width = if self.small { 180. } else { 218. };
         col()
             .w(px(width))
             .h_full()
@@ -171,52 +171,49 @@ impl Dashboard {
             .border_color(rgb(colors().base.border))
             .child(
                 row()
-                    .h(px(if self.small { 63. } else { 70. }))
+                    .h(px(68.))
                     .flex_shrink_0()
-                    .px(px(if self.small { 15. } else { 20. }))
+                    .px(px(if self.small { 12. } else { 20. }))
                     .gap(px(7.))
+                    .border_b_1()
+                    .border_color(rgb(colors().base.border))
+                    .bg(wash(colors().base.tint, colors().base.nav))
                     .child(
-                        gpui::img(if colors().trail {
-                            "trail.svg"
-                        } else {
-                            "mark.svg"
-                        })
-                        .size(px(if self.small { 27. } else { 32. }))
-                        .flex_shrink_0(),
+                        gpui::img("mark.svg")
+                            .w(px(if self.small { 30. } else { 36. }))
+                            .h(px(31.))
+                            .flex_shrink_0(),
                     )
                     .child(
                         bold(
-                            "LoreTrail",
-                            if self.small { 20. } else { 22. },
+                            "知迹",
+                            if self.small { 16. } else { 19. },
                             colors().base.ink,
                         )
                         .whitespace_nowrap(),
                     )
-                    .when(!self.small, |bar| {
-                        bar.child(bold("知迹", 12., colors().base.accent).whitespace_nowrap())
-                    }),
-            )
-            .child(
-                div()
-                    .relative()
-                    .w(px(width - 1.))
-                    .h(px(width * 0.4))
-                    .flex_shrink_0()
-                    .overflow_hidden()
-                    .when(colors().trail, |s| {
-                        s.child(gpui::img("ridgeline.svg").size_full())
-                    })
-                    .when(!colors().trail, |s| {
-                        s.child(
-                            gpui::img("infinity.webp")
-                                .absolute()
-                                .w(px(width * 1.52))
-                                .h(px(width * 0.647))
-                                .right(px(-width * 0.02))
-                                .top(px(-width * 0.105)),
+                    .child(
+                        bold(
+                            "LoreTrail",
+                            if self.small { 17. } else { 20. },
+                            colors().base.ink,
                         )
-                    }),
+                        .font_family(if cfg!(target_os = "macos") {
+                            "Helvetica Neue"
+                        } else {
+                            "Segoe UI"
+                        })
+                        .whitespace_nowrap(),
+                    ),
             )
+            .when(colors().trail, |s| {
+                s.child(
+                    gpui::img("ridgeline.svg")
+                        .w_full()
+                        .h(px(62.))
+                        .flex_shrink_0(),
+                )
+            })
             .child(links)
             .child(
                 col()
@@ -233,7 +230,7 @@ impl Dashboard {
                             .px(px(12.))
                             .rounded(px(8.))
                             .hover(|s| s.bg(rgb(colors().hover)))
-                            .child(icon("spark", 17., colors().base.accent))
+                            .child(icon("spark", 18., colors().base.violet))
                             .child(text("AI 助手", 14., colors().body))
                             .child(spacer())
                             .child(meta(if !self.analysis.reports.is_empty() {
@@ -268,7 +265,9 @@ impl Dashboard {
                     .child(
                         press("domain", Ui::Domain, cx)
                             .rounded(px(8.))
-                            .bg(rgb(colors().hover))
+                            .bg(wash(colors().base.tint, colors().base.surface))
+                            .border_1()
+                            .border_color(rgb(colors().base.border))
                             .gap(px(10.))
                             .p(px(11.))
                             .hover(|s| s.bg(rgb(colors().base.tint)))
@@ -319,14 +318,17 @@ impl Dashboard {
         let busy = self.busy.is_some();
         let bar = row()
             .px(px(if self.small { 16. } else { 24. }))
-            .h(px(66.))
+            .h(px(68.))
             .gap(px(13.))
             .bg(rgb(colors().base.surface))
             .flex_shrink_0()
             .border_b_1()
             .border_color(rgb(colors().base.border))
+            .when(!self.small, |s| {
+                s.child(icon(self.view.glyph(), 21., colors().base.accent))
+            })
             .child(
-                bold(self.view.title(), 21., colors().base.ink)
+                bold(self.view.title(), 20., colors().base.ink)
                     .whitespace_nowrap()
                     .flex_shrink_0(),
             )
@@ -341,9 +343,9 @@ impl Dashboard {
         bar.when(self.view != View::Sources, |s| {
             s.child(
                 row()
-                    .w(px(if self.small { 245. } else { 370. }))
+                    .w(px(if self.small { 238. } else { 356. }))
                     .min_w(px(145.))
-                    .h(px(37.))
+                    .h(px(38.))
                     .gap(px(8.))
                     .px(px(11.))
                     .rounded(px(8.))
@@ -387,12 +389,17 @@ impl Dashboard {
             .border_1()
             .border_color(rgb(colors().base.border))
             .flex_shrink_0()
-            .h(px(36.))
-            .hover(|s| s.bg(rgb(colors().base.canvas)))
+            .h(px(37.))
+            .bg(rgb(colors().base.tint))
+            .hover(|s| s.bg(rgb(colors().hover)))
             .child(icon(
                 if busy { "x" } else { "refresh" },
                 16.,
-                if busy { colors().amber } else { colors().body },
+                if busy {
+                    colors().amber
+                } else {
+                    colors().base.accent
+                },
             ))
             .child(text(
                 if busy {
@@ -403,7 +410,11 @@ impl Dashboard {
                     "刷新"
                 },
                 13.,
-                colors().body,
+                if busy {
+                    colors().amber
+                } else {
+                    colors().base.accent
+                },
             )),
         )
         .child(icon_button("help", "info", Ui::Help, cx))
@@ -536,7 +547,7 @@ impl Dashboard {
                         .rounded(px(6.))
                         .flex_shrink_0()
                         .hover(|s| s.bg(rgb(colors().base.tint)))
-                        .child(icon("filter", 16., colors().base.accent))
+                        .child(icon("sliders", 16., colors().base.accent))
                         .child(text(
                             if self.filters.active() {
                                 "已筛选"
@@ -580,29 +591,31 @@ impl Dashboard {
         press(format!("session-{index}"), Ui::Select(id.clone()), cx)
             .w_full()
             .flex_shrink_0()
-            .gap(px(9.))
-            .px(px(if self.small { 10. } else { 15. }))
-            .py(px(12.))
+            .gap(px(8.))
+            .px(px(if self.small { 8. } else { 12. }))
+            .py(px(11.))
+            .border_1()
+            .rounded(px(11.))
+            .border_color(rgb(if active {
+                crate::themes::mix(colors().base.accent, colors().base.tint, 94)
+            } else {
+                colors().base.nav
+            }))
             .relative()
             .when(active, |s| {
                 s.child(
                     div()
                         .absolute()
-                        .left_0()
-                        .top(px(11.))
-                        .bottom(px(11.))
+                        .left(px(0.))
+                        .top(px(19.))
+                        .bottom(px(19.))
                         .w(px(3.))
                         .rounded_r(px(3.))
                         .bg(rgb(colors().base.accent)),
                 )
             })
-            .border_b_1()
-            .border_color(rgb(colors().base.border))
-            .bg(rgb(if active {
-                colors().base.tint
-            } else {
-                colors().base.surface
-            }))
+            .bg(rgb(colors().base.nav))
+            .when(active, |s| s.bg(wash(colors().base.tint, colors().sky)))
             .hover(move |s| {
                 s.bg(rgb(if active {
                     colors().base.tint
@@ -638,7 +651,7 @@ impl Dashboard {
                         row()
                             .gap(px(7.))
                             .child(provider_mark(p))
-                            .child(text(p.label(), 12., colors().muted).font_family(
+                            .child(text(p.label(), 12.5, colors().body).truncate().font_family(
                                 if cfg!(target_os = "macos") {
                                     "Helvetica Neue"
                                 } else {
@@ -646,20 +659,22 @@ impl Dashboard {
                                 },
                             ))
                             .when(show_sub, |s| {
-                                s.child(badge("分支", colors().muted, colors().hover))
+                                s.child(icon("branch", 15., colors().base.blue))
+                                    .child(meta("分支"))
                             })
                             .when(c.knowledge_count > 0, |s| {
                                 s.child(icon("book", 14., colors().base.accent))
                             })
                             .child(spacer())
                             .child(
-                                text(short_time(c.head.updated), 12., colors().muted).font_family(
-                                    if cfg!(target_os = "macos") {
+                                text(short_time(c.head.updated), 12., colors().muted)
+                                    .flex_shrink_0()
+                                    .whitespace_nowrap()
+                                    .font_family(if cfg!(target_os = "macos") {
                                         "Helvetica Neue"
                                     } else {
                                         "Segoe UI"
-                                    },
-                                ),
+                                    }),
                             ),
                     )
                     .child(
@@ -681,6 +696,8 @@ impl Dashboard {
     fn results_list(&self, cx: &mut Context<Self>) -> Div {
         let mut list = col()
             .id("results-scroll")
+            .gap(px(4.))
+            .p(px(if self.small { 6. } else { 9. }))
             .flex_1()
             .overflow_y_scroll()
             .track_scroll(&self.list_scroll);
@@ -691,9 +708,14 @@ impl Dashboard {
                     press(format!("asset-{i}"), Ui::Select(a.id.clone()), cx)
                         .w_full()
                         .flex_shrink_0()
-                        .p(px(16.))
-                        .border_b_1()
-                        .border_color(rgb(colors().base.border))
+                        .p(px(15.))
+                        .rounded(px(10.))
+                        .border_1()
+                        .border_color(rgb(if active {
+                            colors().base.blue
+                        } else {
+                            colors().base.border
+                        }))
                         .bg(rgb(if active {
                             colors().base.tint
                         } else {
@@ -753,9 +775,9 @@ impl Dashboard {
         };
         col()
             .h_full()
-            .w(px(if self.small { 296. } else { 382. }))
+            .w(px(if self.small { 272. } else { 354. }))
             .flex_shrink_0()
-            .bg(rgb(colors().base.surface))
+            .bg(rgb(colors().base.nav))
             .border_r_1()
             .border_color(rgb(colors().base.border))
             .child(
@@ -765,7 +787,9 @@ impl Dashboard {
                     .px(px(17.))
                     .border_b_1()
                     .border_color(rgb(colors().base.border))
-                    .child(bold(heading, 12., colors().body))
+                    .gap(px(7.))
+                    .child(icon("clock", 14., colors().sub))
+                    .child(bold(heading, 12.5, colors().body))
                     .child(spacer())
                     .child(meta(page)),
             )
@@ -822,7 +846,10 @@ impl Dashboard {
 
 impl Render for Dashboard {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.small = window.viewport_size().width < px(1160.);
+        self.small = window.viewport_size().width < px(1150.);
+        let reserved = if self.small { 452. } else { 572. };
+        self.wide_detail = window.viewport_size().width >= px(reserved + 550.)
+            && window.viewport_size().height >= px(640.);
         let content = if self.view == View::Sources {
             self.sources(cx)
         } else {

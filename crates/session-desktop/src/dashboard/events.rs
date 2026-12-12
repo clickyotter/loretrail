@@ -183,6 +183,7 @@ impl Dashboard {
                 self.anchor = None;
                 self.panel_scroll.set_offset(Default::default());
             }
+            Ui::ToggleReasons => self.show_reasons = !self.show_reasons,
             Ui::Section(section) => {
                 self.section = section;
                 self.panel_scroll.set_offset(Default::default());

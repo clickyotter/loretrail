@@ -30,7 +30,7 @@ mkdir -p "$base/docs/themes"
 cp docs/themes.md docs/ai.md "$base/docs/"
 cp docs/architecture-{en,zh-CN,ja}.svg "$base/docs/"
 cp docs/themes/{orbit,trail,iris,shoal,ember,aurora}.json "$base/docs/themes/"
-cp docs/{dashboard,readers,themes,ai-review}.jpg docs/infinity.webp "$base/docs/"
+cp docs/{dashboard,readers,themes,ai-review}.jpg docs/orbit-book.webp "$base/docs/"
 cp THIRD_PARTY/*.txt THIRD_PARTY/说明.md "$base/THIRD_PARTY/"
 git ls-files -z 'fixtures/providers/*.jsonl' | while IFS= read -r -d '' file; do
     mkdir -p "$base/$(dirname "$file")"

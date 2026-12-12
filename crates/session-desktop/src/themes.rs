@@ -56,6 +56,7 @@ pub struct Palette {
     pub lavender: u32,
     pub pressed: u32,
     pub trail: bool,
+    pub orbit: bool,
 }
 
 pub fn mix(fg: u32, bg: u32, weight: u32) -> u32 {
@@ -149,6 +150,7 @@ impl Colors {
             sky: soften(base.blue),
             lavender: soften(base.violet),
             trail,
+            orbit: false,
         }
     }
 }
@@ -223,7 +225,9 @@ impl Shelf {
     pub fn show(&mut self, index: usize) {
         if let Some(theme) = self.list.get(index) {
             self.selected = index;
-            CURRENT.set(theme.colors.palette(index == 1));
+            let mut palette = theme.colors.palette(index == 1);
+            palette.orbit = index == 0;
+            CURRENT.set(palette);
         }
     }
     pub fn add(&mut self, items: Vec<Theme>) -> Result<()> {

@@ -8,7 +8,10 @@ impl Dashboard {
                     .flex_1()
                     .items_center()
                     .justify_center()
-                    .gap(px(18.))
+                    .gap(px(14.))
+                    .px(px(16.))
+                    .text_center()
+                    .when(colors().orbit, |s| s.child(book(216.)))
                     .child(bold(
                         if self.busy.is_some() {
                             "正在扫描本机会话…"
@@ -50,6 +53,9 @@ impl Dashboard {
                 .items_center()
                 .justify_center()
                 .gap(px(14.))
+                .p(px(16.))
+                .text_center()
+                .when(colors().orbit, |s| s.child(book(190.)))
                 .child(bold("没有符合条件的会话", 17., colors().base.ink))
                 .child(text(
                     "可以切换项目、调整筛选，或刷新已授权的数据来源。",
@@ -69,12 +75,29 @@ impl Dashboard {
         let p = h.key.agent;
         let pad = if self.small { 15. } else { 24. };
         let recovery = matches!(c.review, ReviewState::Hidden | ReviewState::LocalArchive);
+        let illustrated = self.wide_detail && colors().orbit;
         let head = col()
+            .relative()
+            .overflow_hidden()
+            .when(illustrated, |s| {
+                s.child(div().absolute().top(px(3.)).right(px(9.)).child(book(223.)))
+                    .pr(px(232.))
+            })
             .flex_shrink_0()
-            .px(px(pad))
-            .pt(px(18.))
-            .gap(px(9.))
-            .bg(rgb(colors().base.surface))
+            .pl(px(pad))
+            .when(!illustrated, |s| s.pr(px(pad)))
+            .pt(px(if self.small { 13. } else { 17. }))
+            .gap(px(if self.small { 7. } else { 9. }))
+            .bg(if illustrated {
+                // Reach the book's dark background before its left edge, even at 550 px.
+                gpui::linear_gradient(
+                    90.,
+                    gpui::linear_color_stop(rgb(colors().base.surface), 0.),
+                    gpui::linear_color_stop(rgb(0x01030d), 0.56),
+                )
+            } else {
+                wash(colors().base.surface, colors().base.canvas)
+            })
             .border_b_1()
             .border_color(rgb(colors().base.border))
             .child(
@@ -83,10 +106,9 @@ impl Dashboard {
                     .child(provider_mark(p))
                     .child(meta(p.label()))
                     .child(text(" / ", 12., colors().sub))
-                    .child(text(h.project.clone(), 12., colors().muted).truncate())
-                    .child(spacer())
-                    .child(icon("clock", 14., colors().sub))
-                    .child(meta(date_time(h.updated))),
+                    .child(text(h.project.clone(), 12.5, colors().body).truncate())
+                    .child(text("·", 12., colors().sub))
+                    .child(meta(date_time(h.updated)).flex_shrink_0()),
             )
             .child(
                 bold(
@@ -160,12 +182,22 @@ impl Dashboard {
                             .h_full()
                             .px(px(2.))
                             .border_b_2()
-                            .border_color(rgb(if on {
-                                colors().base.accent
+                            .border_color(if on {
+                                rgb(colors().base.accent)
                             } else {
-                                colors().base.surface
-                            }))
+                                rgba(0)
+                            })
                             .hover(|s| s.border_color(rgb(colors().base.accent)))
+                            .gap(px(6.))
+                            .child(icon(
+                                ["overview", "inbox", "branch"][i],
+                                15.,
+                                if on {
+                                    colors().base.accent
+                                } else {
+                                    colors().muted
+                                },
+                            ))
                             .child(bold(
                                 title,
                                 13.,
@@ -396,6 +428,11 @@ impl Dashboard {
         let a = &c.assessment;
         let id = c.id();
         let mut value = card()
+            .p(px(if self.small { 13. } else { 16. }))
+            .bg(wash(
+                colors().base.surface,
+                crate::themes::mix(colors().base.tint, colors().base.surface, 105),
+            ))
             .child(
                 row()
                     .gap(px(if self.small { 10. } else { 16. }))
@@ -423,54 +460,88 @@ impl Dashboard {
                                         },
                                     )),
                             )
-                            .child(meta(format!("满分 100   ·   规则置信度 {}", a.confidence))),
+                            .child(text(
+                                format!("满分 100   ·   规则置信度 {}", a.confidence),
+                                12.,
+                                colors().muted,
+                            )),
                     )
-                    .child(link("adjust-class", "调整分类", Ui::More, cx)),
-            )
-            .child(rule());
-        for (i, r) in a.reasons.iter().enumerate() {
-            let anchor = r.line.and_then(|n| {
-                d.messages
-                    .iter()
-                    .find(|m| m.number == n)
-                    .map(|m| m.reference(&id))
-            });
-            value = value.child(
-                row()
-                    .gap(px(8.))
-                    .child(div().size(px(5.)).rounded_full().bg(rgb(if r.points >= 0 {
-                        colors().base.accent
-                    } else {
-                        colors().amber
-                    })))
-                    .child(text(r.note.clone(), 13., colors().body).flex_1())
-                    .when_some(anchor, |s, reference| {
-                        s.child(link(
-                            format!("reason-{i}"),
-                            format!("记录 {}", r.line.unwrap_or(0)),
-                            Ui::OpenSession(id.clone(), Some(reference)),
-                            cx,
-                        ))
-                    })
-                    .when(r.points != 0, |s| {
-                        s.child(bold(
-                            format!("{:+}", r.points),
-                            13.,
-                            if r.points > 0 {
-                                colors().base.accent
-                            } else {
-                                colors().amber
-                            },
-                        ))
-                    }),
+                    .child(
+                        press("score-reasons", Ui::ToggleReasons, cx)
+                            .gap(px(5.))
+                            .rounded(px(7.))
+                            .px(px(8.))
+                            .h(px(32.))
+                            .flex_shrink_0()
+                            .hover(|s| s.bg(rgb(colors().base.tint)))
+                            .child(text(
+                                if self.show_reasons {
+                                    "收起依据".to_owned()
+                                } else {
+                                    format!("评分依据  {}", a.reasons.len())
+                                },
+                                12.5,
+                                colors().base.accent,
+                            ))
+                            .child(icon(
+                                if self.show_reasons { "up" } else { "down" },
+                                14.,
+                                colors().base.accent,
+                            )),
+                    ),
             );
-        }
-        if a.reasons.is_empty() {
-            value = value.child(text(
-                "暂未出现明确的价值信号，建议结合工作目标判断。",
-                13.,
-                colors().muted,
-            ));
+        if self.show_reasons {
+            value = value.child(rule());
+            for (i, r) in a.reasons.iter().enumerate() {
+                let anchor = r.line.and_then(|n| {
+                    d.messages
+                        .iter()
+                        .find(|m| m.number == n)
+                        .map(|m| m.reference(&id))
+                });
+                value = value.child(
+                    row()
+                        .gap(px(8.))
+                        .child(div().size(px(5.)).rounded_full().bg(rgb(if r.points >= 0 {
+                            colors().base.accent
+                        } else {
+                            colors().amber
+                        })))
+                        .child(text(r.note.clone(), 13., colors().body).flex_1())
+                        .when_some(anchor, |s, reference| {
+                            s.child(link(
+                                format!("reason-{i}"),
+                                format!("记录 {}", r.line.unwrap_or(0)),
+                                Ui::OpenSession(id.clone(), Some(reference)),
+                                cx,
+                            ))
+                        })
+                        .when(r.points != 0, |s| {
+                            s.child(bold(
+                                format!("{:+}", r.points),
+                                13.,
+                                if r.points > 0 {
+                                    colors().base.accent
+                                } else {
+                                    colors().amber
+                                },
+                            ))
+                        }),
+                );
+            }
+            if a.reasons.is_empty() {
+                value = value.child(text(
+                    "暂未出现明确的价值信号，建议结合工作目标判断。",
+                    13.,
+                    colors().muted,
+                ));
+            }
+            value = value.child(row().justify_end().child(link(
+                "adjust-class",
+                "调整分类",
+                Ui::More,
+                cx,
+            )));
         }
         let mut knowledge = card().child(
             row()
@@ -478,7 +549,7 @@ impl Dashboard {
                 .child(
                     row()
                         .gap(px(8.))
-                        .child(icon("spark", 18., colors().amber))
+                        .child(icon("book", 18., colors().base.accent))
                         .child(bold("知识候选", 15., colors().base.ink)),
                 )
                 .child(badge(
@@ -487,12 +558,17 @@ impl Dashboard {
                     colors().base.tint,
                 ))
                 .child(spacer())
-                .child(link(
-                    "ai-distill",
-                    "AI 提炼",
-                    Ui::Ai(AiCmd::Review(false)),
-                    cx,
-                )),
+                .child(
+                    press("ai-distill", Ui::Ai(AiCmd::Review(false)), cx)
+                        .gap(px(7.))
+                        .rounded(px(8.))
+                        .h(px(30.))
+                        .px(px(11.))
+                        .bg(rgb(colors().lavender))
+                        .hover(|s| s.bg(rgb(colors().hover)))
+                        .child(icon("spark", 16., colors().base.violet))
+                        .child(bold("AI 提炼", 12.5, colors().base.violet)),
+                ),
         );
         if d.can_read_once && !d.ephemeral {
             knowledge = knowledge
@@ -556,7 +632,13 @@ impl Dashboard {
                             cx,
                         )),
                 )
-                .child(text(clip(&k.body, 170), 13.5, colors().body));
+                .child(
+                    text(clip(&k.body, 170), 14., colors().body)
+                        .pl(px(11.))
+                        .mb(px(3.))
+                        .border_l_2()
+                        .border_color(rgb(colors().base.border)),
+                );
         }
         let source = card()
             .child(heading("source", "来源与覆盖"))

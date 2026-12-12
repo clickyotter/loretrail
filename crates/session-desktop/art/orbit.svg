@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#070b13"/><defs><linearGradient id="g"><stop stop-color="#60faff"/><stop offset=".52" stop-color="#499bff"/><stop offset="1" stop-color="#c398ff"/></linearGradient></defs><g transform="translate(4 10) rotate(-15 28 22)" fill="none" stroke="url(#g)" stroke-linecap="round"><path d="M28 22C8-9 -7 42 17 32C24 29 30 17 38 12C61 2 48 53 28 22Z" stroke-width="5"/><path d="M11 28Q16 34 26 20T43 13" stroke-width="1.6"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="night" x2=".45" y2="1">
+      <stop stop-color="#132c49"/><stop offset=".58" stop-color="#081428"/><stop offset="1" stop-color="#0e1026"/>
+    </linearGradient>
+    <linearGradient id="light" x1="0" y1=".6" x2="1" y2=".35">
+      <stop stop-color="#65fff1"/><stop offset=".48" stop-color="#52c4ff"/><stop offset=".75" stop-color="#7392ff"/><stop offset="1" stop-color="#d0a1ff"/>
+    </linearGradient>
+    <linearGradient id="leaf" x2="1" y2=".3">
+      <stop stop-color="#2291ce"/><stop offset=".48" stop-color="#92faff"/><stop offset=".53" stop-color="#62d5ff"/><stop offset="1" stop-color="#6750d8"/>
+    </linearGradient>
+    <path id="loop" d="M32 23C22 8 9 17 11 26S24 39 32 23C40 7 53 10 53 20S41 34 32 23Z"/>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#night)" stroke="#254268"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#loop" stroke="#3368af" stroke-width="8" opacity=".33"/>
+    <use href="#loop" stroke="url(#light)" stroke-width="5.3"/>
+    <path d="M14 23C17 15 26 18 32 24S46 31 50 23" stroke="#d9fcff" stroke-opacity=".62" stroke-width="1.3"/>
+    <path d="M9 47Q21 46 32 52Q43 46 55 47" stroke="url(#light)" stroke-width="3.2"/>
+  </g>
+  <path d="M11 37Q24 35 32 44Q39 34 53 34V43Q41 42 32 49Q23 43 11 43Z" fill="url(#leaf)"/>
+  <path d="M32 45Q40 35 53 34M32 45Q24 36 11 37" fill="none" stroke="#e0ffff" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M36 51L40 49V57L38 56L36 58Z" fill="#78dffc"/>
+</svg>

@@ -12,8 +12,10 @@ impl Dashboard {
         let (title, confirm) = match page {
             AiPage::Welcome | AiPage::Setup => {
                 if page == AiPage::Welcome {
-                    body=body.child(heading("spark","从本机会话开始，按需开启 AI"))
-                        .child(note("打开时会检查已知历史目录。默认只保留元数据，每 45 秒检查变化。可在「数据来源」暂停。关闭引导即可继续使用本地规则。"));
+                    body=body.child(row().gap(px(14.)).child(col().flex_1().gap(px(7.))
+                        .child(heading("spark","从本机会话开始，按需开启 AI"))
+                        .child(note("默认只保留元数据，空闲时每 45 秒检查一次已知目录。可在「数据来源」暂停。关闭引导即可使用本地规则。")))
+                        .when(colors().orbit,|s|s.child(book(150.))));
                 }
                 if self.model.active.is_some() {
                     body=body.child(card()
@@ -57,7 +59,9 @@ impl Dashboard {
                                 cx,
                             ))
                             .child(
-                                text(t.path.display().to_string(), 12., colors().muted).flex_1(),
+                                text(t.path.display().to_string(), 12., colors().muted)
+                                    .min_w_0()
+                                    .flex_1(),
                             ),
                     );
                 }

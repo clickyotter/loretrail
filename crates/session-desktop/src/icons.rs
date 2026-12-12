@@ -12,9 +12,9 @@ impl AssetSource for Icons {
                     "../../../docs/mark.svg"
                 ))));
             }
-            "infinity.webp" => {
+            "orbit-book.webp" => {
                 return Ok(Some(Cow::Borrowed(include_bytes!(
-                    "../../../docs/infinity.webp"
+                    "../../../docs/orbit-book.webp"
                 ))));
             }
             "ridgeline.svg" => {
@@ -31,30 +31,67 @@ impl AssetSource for Icons {
             let n = args.next().unwrap_or_default().parse::<u8>()?.min(100);
             let low = u32::from_str_radix(args.next().unwrap_or_default(), 16)?;
             let high = u32::from_str_radix(args.next().unwrap_or_default(), 16)?;
-            let mut ticks = String::new();
-            for i in 0..40 {
-                let color = if i * 100 >= u32::from(n) * 40 {
-                    low
-                } else {
-                    high
-                };
-                ticks.push_str(&format!(r##"<path d="M50 4v8" stroke="#{color:06x}" stroke-width="3.6" stroke-linecap="round" transform="rotate({} 50 50)"/>"##,i*9));
-            }
+            // Two stops follow the current palette. A zero score has no arc or round end cap.
+            let arc = if n == 0 {
+                String::new()
+            } else {
+                let length = std::f32::consts::TAU * 44.;
+                let dash = length * f32::from(n) / 100.;
+                format!(
+                    r##"<circle cx="50" cy="50" r="44" stroke="url(#score)" stroke-dasharray="{dash} {length}" transform="rotate(-90 50 50)" stroke-linecap="round"/>"##
+                )
+            };
+            let end = u32::from_str_radix(args.next().unwrap_or_default(), 16)?;
             let dial = format!(
-                r#"<svg width="256" height="256" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">{ticks}</svg>"#
+                r##"<svg width="192" height="192" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="score" x2=".45" y2="1"><stop stop-color="#{high:06x}"/><stop offset="1" stop-color="#{end:06x}"/></linearGradient></defs>
+                <g fill="none" stroke-width="7"><circle cx="50" cy="50" r="44" stroke="#{low:06x}"/>{arc}</g></svg>"##
             );
             return Ok(Some(Cow::Owned(dial.into_bytes())));
         }
         let d = match path {
             "brand" => "M4 5.5 12 2l8 3.5-8 3.6z M4 10.9l8 3.6 8-3.6M4 16.5l8 3.7 8-3.7",
-            "terminal" => "M4 6h16v13H4zM7 10l3 3-3 3m6 0h4",
+            "terminal" => "M3 6 12 2l9 4v12l-9 4-9-4Zm5 3 3 3-3 3m5 0h3",
             "sunburst" => {
-                "M12 2v20M2 12h20M5 5l14 14M19 5 5 19M8 3l8 18M3 16l18-8M3 8l18 8M8 21 16 3"
+                "M12 1v22M1 12h22M4.2 4.2l15.6 15.6m0-15.6L4.2 19.8M7.8 1.8l8.4 20.4M1.8 7.8l20.4 8.4M1.8 16.2l20.4-8.4M7.8 22.2l8.4-20.4"
             }
-            "wave" => "M2 13q4-9 10 0t10 0M6 9q4-7 9-1m-9 9q5 5 11 1",
-            "orbit" => "M12 8l4-4q7-3 5 5l-5 5M12 16l-4 4q-7 3-5-5l5-5M8 16l8-8",
-            "inbox" => "M3 5h18v12H9l-5 4V5z M7 9h10M7 13h7",
-            "review" => "M4 4h16v16H4z M8 12l3 3 5-6",
+            "wave" => {
+                "M2 7q7-4 13 4l4 3c-2 5-10 6-14 0L2 7Zm8 3c4-6 7 0 9-1l3-2q0 4-3 7m-12-4 .2.1"
+            }
+            "orbit" => {
+                "M3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3v6a5 5 0 0 1-9 3 5 5 0 0 1-9-3Zm5 2v2m8-2v2"
+            }
+            "cube" => "m12 2 9 5v10l-9 5-9-5V7zm0 0L3 17h12L21 7H3l9 15",
+            "nova" => "M12 2C11 8 8 11 2 12c6 1 9 4 10 10 1-6 4-9 10-10-6-1-9-4-10-10Z",
+            "quill" => "M4 20 15 9M7 17V9l6-6h8v8l-6 6Zm5-5h7",
+            "visor" => "M3 9q0-5 9-5t9 5v6q0 5-5 3l-4-2-4 2q-5 2-5-3Zm5 1v3m8-3v3",
+            "command" => "m5 5 7 7-7 7m9-1h6",
+            "ghost" => "M4 20V11a8 8 0 0 1 16 0v9l-4-3-4 3-4-3ZM9 10v2m6-2v2",
+            "pi" => "M3 7h18M9 7q0 8-3 12M16 7v10q0 3 4 1",
+            "pi-ring" => "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M7 9h10m-7 0-1 7m5-7 1 7",
+            "comet" => "M21 3 9 16m8-12a9 9 0 1 0 3 4",
+            "kite" => "M3 4v16M20 4l-9 8 9 8M11 4v16",
+            "arc" => "M3 18Q12-10 21 18M8 17q4-10 8 0",
+            "wing" => "M3 5h18l-5 5H7Zm4 8h9l-4 6Z",
+            "claw" => "M9 9 4 4q-3 9 5 11m6-6 5-5q3 9-5 11M9 10h6v7l-3 4-3-4Z",
+            "braces" => "M8 3H6v6l-3 3 3 3v6h2M16 3h2v6l3 3-3 3v6h-2m-5-9h2",
+            "zig" => "M5 5h14L5 19h14M8 12h8",
+            "prism" => "M12 2 3 19h18ZM12 2v11l9 6m-9-6-9 6",
+            "facet" => "M5 4h7a8 8 0 1 1 0 16H5Zm5 5 3 3-3 3",
+            "kilo" => "M5 4v16M19 4 8 12l11 8",
+            "bot" => "M3 8h18v12H3Zm9 0V3m-2 0h4m-6 9v3m8-3v3",
+            "mount" => "M3 18V6l5 6 4-6 4 6 5-6v12",
+            "bubble" => "M4 19l1-4a9 8 0 1 1 5 4ZM9 11h.1m6 0h.1",
+            "weave" => "m12 2 4 7h6l-4 6 2 6-8-3-8 3 2-6-4-6h6z",
+            "overview" => "M3 3h7v8H3zm11 0h7v5h-7zM3 15h7v6H3zm11-3h7v9h-7z",
+            "branch" => {
+                "M5 6a2 2 0 1 1 4 0 2 2 0 0 1-4 0m2 2v8m-2 2a2 2 0 1 1 4 0 2 2 0 0 1-4 0m11-12a2 2 0 1 1 4 0 2 2 0 0 1-4 0m2 2q0 6-6 6H7"
+            }
+            "sliders" => {
+                "M3 7h3m4 0h11M3 17h10m4 0h4M6 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m7 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0"
+            }
+            "inbox" => "M6 4h12q3 0 3 3v7q0 3-3 3h-8l-5 4v-4q-2 0-2-3V7q0-3 3-3ZM7 9h10M7 13h6",
+            "review" => "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 12l3 3 5-6",
             "bookmark" => "M6 3.5h12v17L12 17l-6 3.5z",
             "archive" => "M3 4h18v4H3z M5 8v12h14V8 M10 12h4",
             "eye" => "M2 12Q12-2 22 12 12 26 2 12Z M9 12a3 3 0 1 1 6 0 3 3 0 1 1-6 0",
@@ -67,6 +104,7 @@ impl AssetSource for Icons {
             "refresh" => "M20 4v6h-6M4 20v-6h6M20 10A8.2 8.2 0 0 0 5 7M4 14a8.2 8.2 0 0 0 15 3",
             "filter" => "M3 6h18M6 12h12M9 18h6",
             "check" => "M5 12l4 4L19 6",
+            "up" => "M6 15l6-6 6 6",
             "down" => "M6 9l6 6 6-6",
             "right" => "M9 6l6 6-6 6",
             "left" => "M15 6l-6 6 6 6",
@@ -83,7 +121,7 @@ impl AssetSource for Icons {
             "palette" => {
                 "M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 2 2 0 0 1 1-3.8h3C24 13 21 3 12 3M7 12h.4M9 8h.4M14 7h.4M17 10h.4"
             }
-            "spark" => "M10 4q1 7 8 8-7 1-8 8-1-7-8-8 7-1 8-8zM19 2v6M16 5h6",
+            "spark" => "M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9ZM19 2v6m-3-3h6",
             "more" => "M5 12h.2M12 12h.2M19 12h.2",
             _ => return Ok(None),
         };

@@ -4,7 +4,7 @@
 
 **日本語** — 「AI 助手」で接続先を選び、本文検索を許可した会話だけを確認します。送信前に抜粋を確認し、不要な発言を除外できます。外部サービスや端末の CLI を使用すると、通信や課金が発生する場合があります。原文と照合した上で知識を保存してください。
 
-![Windows AI 审阅，合成会话及本地模拟 CLI 回答](ai-review.jpg)
+![Windows 0.4.0 AI 审阅，合成会话及本地模拟 CLI 回答](ai-review.jpg)
 
 *Windows desktop with a synthetic transcript and a simulated CLI response. 合成样本的实机画面，模拟回复用于验证审阅流程。*
 
