@@ -11,7 +11,7 @@ app="$base/LoreTrail.app"
 test ! -e "$base"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp target/release/LoreTrail "$app/Contents/MacOS/"
-cp target/release/sessionctl "$base/"
+cp target/release/{sessionctl,loretrail-cli} "$base/"
 # Resolve the active build-script output from Cargo, including cached builds.
 icons="$(cargo build --release --locked --workspace --message-format=json-render-diagnostics | python3 -c '
 import json, pathlib, sys
@@ -27,7 +27,9 @@ cp LICENSE README*.md CONTRIBUTING.md "$base/"
 mkdir -p "$base/docs" "$base/THIRD_PARTY"
 cp docs/{接入与使用,架构与路线图,验证记录,compatibility}.md "$base/docs/"
 mkdir -p "$base/docs/themes"
-cp docs/themes.md docs/ai.md "$base/docs/"
+mkdir -p "$base/docs/skills/loretrail"
+cp docs/skills/loretrail/SKILL.md "$base/docs/skills/loretrail/"
+cp docs/themes.md docs/ai.md docs/cli.md "$base/docs/"
 cp docs/architecture-{en,zh-CN,ja}.svg "$base/docs/"
 cp docs/themes/{orbit,trail,iris,shoal,ember,aurora}.json "$base/docs/themes/"
 cp docs/{dashboard,readers,themes,ai-review}.jpg docs/orbit-book.webp "$base/docs/"
@@ -67,19 +69,35 @@ cat > "$app/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 plutil -lint "$app/Contents/Info.plist"
-for bin in "$app/Contents/MacOS/LoreTrail" "$base/sessionctl"; do
+for bin in "$app/Contents/MacOS/LoreTrail" "$base/sessionctl" "$base/loretrail-cli"; do
     test "$(lipo -archs "$bin")" = "$arch"
     otool -L "$bin"
 done
 codesign --force --sign - "$base/sessionctl"
+codesign --force --sign - "$base/loretrail-cli"
+codesign --verify --strict "$base/loretrail-cli"
 codesign --force --sign - "$app"
 codesign --verify --strict --deep "$app"
 test -x "$app/Contents/MacOS/LoreTrail"
 "$app/Contents/MacOS/LoreTrail" --version | grep -F "$version"
 "$base/sessionctl" --data-dir "$RUNNER_TEMP/test" doctor
 "$base/sessionctl" --data-dir "$RUNNER_TEMP/test" search '上传 403' | python3 -c 'import json,sys; assert len(json.load(sys.stdin)) == 3'
+cli_name="LoreTrail-CLI-v$version-macos-$arch"
+cli="dist/$cli_name"
+mkdir -p "$cli/docs/skills/loretrail"
+cp "$base/loretrail-cli" LICENSE "$cli/"
+cp -R "$base/THIRD_PARTY" "$cli/"
+cp docs/cli.md "$cli/docs/"
+cp docs/skills/loretrail/SKILL.md "$cli/docs/skills/loretrail/"
+"$cli/loretrail-cli" --version | grep -Fx "loretrail-cli $version"
+"$cli/loretrail-cli" --data-dir "$RUNNER_TEMP/test" recall '上传 403' --sessions | python3 -c 'import json,sys; assert len(json.load(sys.stdin)["items"]) == 3'
+"$cli/loretrail-cli" --data-dir "$RUNNER_TEMP/test" connect codex --config "$RUNNER_TEMP/loretrail-test.toml" --sessions
+"$cli/loretrail-cli" --data-dir "$RUNNER_TEMP/test" status codex | python3 -c 'import json,sys; assert json.load(sys.stdin)["access"]["sessions"]'
+"$cli/loretrail-cli" --data-dir "$RUNNER_TEMP/test" disconnect codex
+ditto -c -k --keepParent "$cli" "$cli.zip"
+unzip -tq "$cli.zip"
 ditto -c -k --keepParent "$base" "$base.zip"
 unzip -tq "$base.zip"
 hdiutil create -ov -volname LoreTrail -srcfolder "$base" -format UDZO "$base.dmg"
 hdiutil verify "$base.dmg"
-(cd dist && shasum -a 256 "$name.zip" "$name.dmg" > "$name.sha256")
+(cd dist && shasum -a 256 "$name.zip" "$name.dmg" "$cli_name.zip" > "$name.sha256")

@@ -4,7 +4,7 @@
 
 [预览和下载六套主题](https://clickyotter.github.io/loretrail/#themes) · [提交主题](https://github.com/clickyotter/loretrail/issues/new?template=theme.yml)
 
-**Desktop 0.5.0.** Open **主题市场** (Themes) in the sidebar and click a palette to preview it. Choose **导入本地主题** to import a file, then **应用并保存** to keep the selection and library. Esc cancels all pending edits. Import reads static colors only. It never installs the extension, runs its scripts or sends conversations to the market.
+**Desktop 0.6.0.** Open **主题市场** (Themes) in the sidebar and click a palette to preview it. Choose **导入本地主题** to import a file, then **应用并保存** to keep the selection and library. Esc cancels all pending edits. Import reads static colors only. It never installs the extension, runs its scripts or sends conversations to the market.
 
 ## 换一套配色
 

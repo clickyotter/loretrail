@@ -3,9 +3,9 @@
 <p align="center"><strong>解決策を見つけ、判断の理由を残し、元の発言に戻る。</strong></p>
 <p align="center"><a href="README.md">English</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp; <b>日本語</b></p>
 <p align="center">
-  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.5.0"><img alt="Download v0.5.0" src="https://img.shields.io/badge/release-v0.5.0-2371AC?style=flat-square"></a>
+  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.6.0"><img alt="Download v0.6.0" src="https://img.shields.io/badge/release-v0.6.0-2371AC?style=flat-square"></a>
   <a href="docs/compatibility.md"><img alt="26 readers" src="https://img.shields.io/badge/readers-26-305F99?style=flat-square"></a>
-  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.5.0"></a>
+  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.6.0"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-495367?style=flat-square"></a>
 </p>
 
@@ -19,15 +19,24 @@
 
 | 環境 | デスクトップ | CLI 同梱の ZIP |
 | --- | --- | --- |
-| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-windows-x64.zip) |
-| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-arm64.zip) |
-| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-x86_64.zip) |
+| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail.exe) · [loretrail-cli.exe](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/loretrail-cli.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-v0.6.0-windows-x64.zip) |
+| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-v0.6.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-v0.6.0-macos-arm64.zip) |
+| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-v0.6.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-v0.6.0-macos-x86_64.zip) |
 
-[リリースノート](https://github.com/clickyotter/loretrail/releases/tag/v0.5.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/SHA256SUMS.txt) · [対応形式](docs/compatibility.md)
+[リリースノート](https://github.com/clickyotter/loretrail/releases/tag/v0.6.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/SHA256SUMS.txt) · [対応形式](docs/compatibility.md)
 
 > 初めて使う場合は ZIP を展開してください。アプリ、CLI、サンプル、ライセンスを同梱しています。Windows 版は未署名、Mac 版はアドホック署名のみで Apple の公証は受けていません。端末のセキュリティ方針に従ってください。画面と CLI のヘルプは簡体字中国語です。
 
-**0.5.0 の新機能** · 既定の「光轨」に公式サイトと同じ光る本を取り入れ、26 種のソースに個別のアイコンを用意しました。「评分依据」を開くと、記録番号から判断のもとになった発言を確認できます。
+### 単体版 CLI · v0.6.0
+
+[Windows x64](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-CLI-v0.6.0-windows-x64.zip) · [Apple Silicon](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-CLI-v0.6.0-macos-arm64.zip) · [Intel Mac](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-CLI-v0.6.0-macos-x86_64.zip)
+
+ターミナルから過去の判断を検索できます。トークンを手入力せずに Codex と連携できます。 以下はサンプルデータを使います。接続後に Codex を再読み込みしてください。`--sessions` を省くと承認済みの知識だけを共有します。共有は最長 24 時間で、`./loretrail-cli disconnect codex` で解除できます。実際のプロジェクトや他のツールとの連携、OS アカウントの権限については [CLI ガイド](docs/cli.md) を参照してください。既存の `sessionctl` も引き続き使えます。
+
+```sh
+./loretrail-cli recall "上传 403" --sessions --format markdown
+./loretrail-cli connect codex --sessions
+```
 
 ![Windows 版のデモでアップロード障害の根拠を確認する画面](docs/dashboard.jpg)
 
@@ -66,12 +75,12 @@
 展開したフォルダーで次の検索も試せます。
 
 ```sh
-./sessionctl probe
-./sessionctl search "上传 403"
-./sessionctl search "上传 403" --provider codex
+./loretrail-cli probe
+./loretrail-cli sessions search "上传 403"
+./loretrail-cli sessions search "上传 403" --provider codex
 ```
 
-Windows では `./sessionctl` の代わりに `.\sessionctl.exe` を使います。検索結果は順に 3 件、2 件です。結果の ID を使って `show <id>` を実行すると、メッセージの参照先を確認できます。
+Windows では `./loretrail-cli` の代わりに `.\loretrail-cli.exe` を使います。検索結果は順に 3 件、2 件です。結果の ID を使って `sessions show <id>` を実行すると、メッセージの参照先を確認できます。
 
 ## できること
 

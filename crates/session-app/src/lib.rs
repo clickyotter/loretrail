@@ -5,6 +5,8 @@ mod index;
 mod lifecycle;
 pub mod mcp;
 mod native;
+mod recall;
+pub use recall::RecallItem;
 mod transfer;
 
 use anyhow::{Context, Result, ensure};

@@ -1,4 +1,4 @@
-LoreTrail · 知迹 0.5.0    Windows x64 便携版
+LoreTrail · 知迹 0.6.0    Windows x64 便携版
 
 双击 LoreTrail.exe 会扫描当前账号的已知会话目录，按客户端归类。运行时每 45 秒检查新会话。
 「扫描本机」可立即更新。「数据来源」可暂停自动发现、撤销目录或按目录开启正文检索。
@@ -23,5 +23,7 @@ LoreTrail · 知迹 0.5.0    Windows x64 便携版
 
 本地隐藏和本地归档只改变大盘显示，可以恢复。仅 Codex 可单独授权原生操作。请先看 docs\compatibility.md。
 本地 SQLite 未整库加密，正文过滤可能遗漏敏感信息，请勿导入未经授权的数据。
-命令行可选。打开 docs\接入与使用.md 查看示例、加密知识备份及 MCP 授权。
+单独使用命令行时，在解压目录打开 PowerShell，运行 .\loretrail-cli.exe recall "上传 403" --sessions 试用合成示例。
+运行 .\loretrail-cli.exe connect codex --sessions 后重载 Codex，免填令牌。权限范围及撤销见 docs\cli.md。
+打开 docs\接入与使用.md 查看示例、加密知识备份及 MCP 授权。
 这是未签名便携包。可核对外部 ZIP 哈希和包内 SHA256SUMS.txt。

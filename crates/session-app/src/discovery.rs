@@ -1,5 +1,5 @@
 //! Discovery is restricted to named client locations. It is never invoked by
-//! Manager::open, the CLI, MCP, or custom user partitions.
+//! Manager::open, MCP, or custom user partitions. CLI use requires explicit opt-in.
 use super::*;
 use Provider as P;
 use std::{

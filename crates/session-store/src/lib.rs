@@ -78,18 +78,63 @@ impl Store {
         expires: i64,
         quotes: bool,
     ) -> Result<()> {
+        self.write_share(project, client, hash, expires, quotes, false)
+    }
+
+    /// Local projects may be connected before their first knowledge entry is saved.
+    pub fn share_local(
+        &mut self,
+        project: &str,
+        client: &str,
+        hash: &str,
+        expires: i64,
+        quotes: bool,
+        sessions: bool,
+    ) -> Result<()> {
+        ensure!(client.starts_with("harness/"), "无效的共享方式");
+        self.write_share(project, client, hash, expires, quotes, sessions)
+    }
+
+    fn write_share(
+        &mut self,
+        project: &str,
+        client: &str,
+        hash: &str,
+        expires: i64,
+        quotes: bool,
+        sessions: bool,
+    ) -> Result<()> {
         let tx = self
             .conn
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
         let yes: bool = tx.query_row(
-            "SELECT EXISTS(SELECT 1 FROM assets WHERE project=?)",
-            [project],
+            "SELECT EXISTS(SELECT 1 FROM assets WHERE project=?1)
+                OR (?2 AND EXISTS(SELECT 1 FROM current_observations WHERE project=?1))",
+            params![project, client.starts_with("harness/")],
             |r| r.get(0),
         )?;
-        ensure!(yes, "请先采纳该项目的知识");
+        ensure!(
+            yes,
+            "{}",
+            if client.starts_with("harness/") {
+                "找不到项目，请先运行 projects 核对名称"
+            } else {
+                "请先采纳该项目的知识"
+            }
+        );
         tx.execute("INSERT OR REPLACE INTO sharing(project,client,token_hash,expires,quotes) VALUES(?,?,?,?,?)",
             params![project,client,hash,expires,quotes])?;
-        audit(&tx, "mcp_grant", &fingerprint(&[project, client]), "ok", "")?;
+        audit(
+            &tx,
+            if sessions {
+                "mcp_grant_sessions"
+            } else {
+                "mcp_grant"
+            },
+            &fingerprint(&[project, client]),
+            "ok",
+            "",
+        )?;
         tx.commit()?;
         Ok(())
     }
@@ -111,6 +156,14 @@ impl Store {
         )?;
         tx.commit()?;
         Ok(())
+    }
+
+    pub fn share_expiry(&self, project: &str, client: &str) -> Result<i64> {
+        Ok(self.conn.query_row(
+            "SELECT expires FROM sharing WHERE project=? AND client=? AND expires>?",
+            params![project, client, unix_now()],
+            |r| r.get(0),
+        )?)
     }
 
     pub fn share_permission(&self, project: &str, client: &str, hash: &str) -> Result<bool> {

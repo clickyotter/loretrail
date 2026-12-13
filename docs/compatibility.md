@@ -2,7 +2,7 @@
 
 [English](../README.md) · [简体中文](../README.zh-CN.md) · [日本語](../README.ja.md)
 
-**0.5.0 · 26 families, tested with synthetic records.** A row describes data that LoreTrail can import. It does not certify every release, reproduce a client's complete conversation view, or grant permission to change a history. Use `sessionctl probe` for the machine-readable list. The built-in demo covers the first four families.
+**0.6.0 · 26 families, tested with synthetic records.** A row describes data that LoreTrail can import. It does not certify every release, reproduce a client's complete conversation view, or grant permission to change a history. Use `sessionctl probe` for the machine-readable list. The built-in demo covers the first four families.
 
 **Desktop discovery.** The desktop starts in `device` and looks in [known client locations](../crates/session-app/src/discovery.rs), including `~/.codex/{sessions,archived_sessions}`, `~/.claude/projects`, `~/.dsh/sessions` and `~/.workbuddy/projects`. It checks for changes every 45 seconds while idle. Click **扫描本机** to scan on demand. Some formats require a separate export or an offline database without pending writes. A listed reader does not imply every installation can be discovered. Local parsing is required even for metadata. Automatic registrations never grant native actions.
 

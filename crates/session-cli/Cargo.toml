@@ -11,7 +11,13 @@ publish.workspace = true
 name = "sessionctl"
 path = "src/main.rs"
 
+[[bin]]
+name = "loretrail-cli"
+path = "src/loretrail.rs"
+
 [dependencies]
+toml_edit = "0.22.27"
+tempfile.workspace = true
 session-core.workspace = true
 session-app.workspace = true
 anyhow.workspace = true
@@ -19,6 +25,3 @@ serde.workspace = true
 serde_json.workspace = true
 clap.workspace = true
 zeroize = "1"
-
-[dev-dependencies]
-tempfile.workspace = true

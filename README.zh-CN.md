@@ -3,9 +3,9 @@
 <p align="center"><strong>找回解决方案，留下决策依据，随时回到原话。</strong></p>
 <p align="center"><a href="README.md">English</a> &nbsp;·&nbsp; <b>简体中文</b> &nbsp;·&nbsp; <a href="README.ja.md">日本語</a></p>
 <p align="center">
-  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.5.0"><img alt="Download v0.5.0" src="https://img.shields.io/badge/release-v0.5.0-2371AC?style=flat-square"></a>
+  <a href="https://github.com/clickyotter/loretrail/releases/tag/v0.6.0"><img alt="Download v0.6.0" src="https://img.shields.io/badge/release-v0.6.0-2371AC?style=flat-square"></a>
   <a href="docs/compatibility.md"><img alt="26 readers" src="https://img.shields.io/badge/readers-26-305F99?style=flat-square"></a>
-  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.5.0"></a>
+  <a href="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml"><img alt="macOS packages" src="https://github.com/clickyotter/loretrail/actions/workflows/macos.yml/badge.svg?branch=release%2Fv0.6.0"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-495367?style=flat-square"></a>
 </p>
 
@@ -19,15 +19,24 @@
 
 | 平台 | 桌面应用 | 含命令行的便携包 |
 | --- | --- | --- |
-| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail.exe) · [sessionctl.exe](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/sessionctl.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-windows-x64.zip) |
-| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-arm64.zip) |
-| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/LoreTrail-v0.5.0-macos-x86_64.zip) |
+| Windows x64 | [LoreTrail.exe](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail.exe) · [loretrail-cli.exe](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/loretrail-cli.exe) | [Windows ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-v0.6.0-windows-x64.zip) |
+| macOS 14+ · Apple Silicon | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-v0.6.0-macos-arm64.dmg) | [arm64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-v0.6.0-macos-arm64.zip) |
+| macOS 14+ · Intel | [DMG](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-v0.6.0-macos-x86_64.dmg) | [x86_64 ZIP](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-v0.6.0-macos-x86_64.zip) |
 
-[版本说明](https://github.com/clickyotter/loretrail/releases/tag/v0.5.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.5.0/SHA256SUMS.txt) · [格式对照表](docs/compatibility.md)
+[版本说明](https://github.com/clickyotter/loretrail/releases/tag/v0.6.0) · [SHA-256](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/SHA256SUMS.txt) · [格式对照表](docs/compatibility.md)
 
 > 首次使用推荐 ZIP，解压后即可打开桌面应用，包内还含命令行、示例和许可声明。Windows 版未签名，Mac 版采用临时签名，未经 Apple 公证。请遵循设备安全策略。界面和命令行帮助为简体中文。
 
-**0.5.0 新版** · 「光轨」桌面沿用官网的发光书页，26 类来源各有独立图标。点开「评分依据」，可从带记录号的理由直接回到原话。
+### 独立 CLI · v0.6.0
+
+[Windows x64](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-CLI-v0.6.0-windows-x64.zip) · [Apple Silicon](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-CLI-v0.6.0-macos-arm64.zip) · [Intel Mac](https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-CLI-v0.6.0-macos-x86_64.zip)
+
+在终端找回上次的决定，一条命令接入 Codex，无需手动传令牌。 以下命令使用合成示例。连接后重新加载 Codex。省略 `--sessions` 时只共享已采纳的知识。授权最长 24 小时，可用 `./loretrail-cli disconnect codex` 随时撤销。接入真实项目、其他宿主及本机账号的权限说明见 [CLI 指南](docs/cli.md)。原有 `sessionctl` 脚本仍可使用。
+
+```sh
+./loretrail-cli recall "上传 403" --sessions --format markdown
+./loretrail-cli connect codex --sessions
+```
 
 ![知迹 Windows 实机界面，展示合成的上传故障记录及决策依据](docs/dashboard.jpg)
 
@@ -68,12 +77,12 @@
 也可以在解压目录打开终端，试试同一组查询。
 
 ```sh
-./sessionctl probe
-./sessionctl search "上传 403"
-./sessionctl search "上传 403" --provider codex
+./loretrail-cli probe
+./loretrail-cli sessions search "上传 403"
+./loretrail-cli sessions search "上传 403" --provider codex
 ```
 
-Windows 下把 `./sessionctl` 换成 `.\sessionctl.exe`。两次搜索应依次返回 3 条和 2 条结果。复制结果中的会话 ID，运行 `show <id>` 可查看每条消息的证据锚点。
+Windows 下把 `./loretrail-cli` 换成 `.\loretrail-cli.exe`。两次搜索应依次返回 3 条和 2 条结果。复制结果中的会话 ID，运行 `sessions show <id>` 可查看每条消息的证据锚点。
 
 ## 从会话到知识
 

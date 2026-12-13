@@ -9,7 +9,7 @@ param(
     [switch] $Offline,
     [switch] $PackOnly,
     [ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$')]
-    [string] $Version = 'v0.5.0'
+    [string] $Version = 'v0.6.0'
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -32,7 +32,8 @@ try {
     $name = "LoreTrail-$Version-windows-x64"
     $dir = Join-Path $root "dist\$name"
     $archive = "$dir.zip"
-    foreach ($candidate in @($dir,$archive,"$archive.sha256")) {
+    $cliDir = Join-Path $root "dist/LoreTrail-CLI-$Version-windows-x64"
+    foreach ($candidate in @($dir,$archive,"$archive.sha256",$cliDir,"$cliDir.zip","$cliDir.zip.sha256")) {
         if (Test-Path -LiteralPath $candidate) {throw "Output exists. Select a fresh -Version label. $candidate"}
     }
     $flags = @('--locked')
@@ -44,7 +45,7 @@ try {
     $meta = cargo metadata --format-version 1 --filter-platform $target @flags | ConvertFrom-Json -AsHashtable -Depth 80
     if ($LASTEXITCODE -ne 0) { throw 'Cargo metadata failed.' }
     $release = Join-Path $meta.target_directory 'release'
-    $inputs = @('LICENSE','README.md','README.en.md','README.zh-CN.md','README.ja.md','docs\compatibility.md','docs\themes.md','docs\ai.md','docs\ai-review.jpg',
+    $inputs = @('docs\cli.md','docs\skills\loretrail\SKILL.md','LICENSE','README.md','README.en.md','README.zh-CN.md','README.ja.md','docs\compatibility.md','docs\themes.md','docs\ai.md','docs\ai-review.jpg',
         'docs\architecture-en.svg','docs\architecture-zh-CN.svg','docs\architecture-ja.svg',
         'docs\themes\orbit.json','docs\themes\trail.json','docs\themes\iris.json','docs\themes\shoal.json','docs\themes\ember.json','docs\themes\aurora.json','docs\dashboard.jpg','docs\readers.jpg','docs\themes.jpg','docs\orbit-book.webp','CONTRIBUTING.md','快速开始.txt','docs\架构与路线图.md','docs\验证记录.md','docs\接入与使用.md',
         'THIRD_PARTY\说明.md','THIRD_PARTY\GPUI-APACHE-2.0.txt','THIRD_PARTY\SUPPLEMENTAL-NOTICES.txt')
@@ -53,13 +54,15 @@ try {
     }
     $program = Get-Item -LiteralPath (Join-Path $release 'LoreTrail.exe')
     if ("v$($program.VersionInfo.ProductVersion)" -ne $Version) { throw 'Desktop binary version differs from the package label.' }
+    $newVersion = & (Join-Path $release 'loretrail-cli.exe') --version
+    if ($LASTEXITCODE -ne 0 -or $newVersion -ne "loretrail-cli $($Version.Substring(1))") { throw 'CLI version differs from the package label.' }
     $cliVersion = & (Join-Path $release 'sessionctl.exe') --version
     if ($LASTEXITCODE -ne 0 -or $cliVersion -ne "sessionctl $($Version.Substring(1))") { throw 'CLI version differs from the package label.' }
     $null = New-Item -ItemType Directory -Path $dir
-    foreach ($sub in @('docs','docs\themes','THIRD_PARTY','fixtures')) {
+    foreach ($sub in @('docs','docs\themes','docs\skills\loretrail','THIRD_PARTY','fixtures')) {
         $null = New-Item -ItemType Directory -Path (Join-Path $dir $sub)
     }
-    foreach ($exe in @('LoreTrail.exe','sessionctl.exe')) {
+    foreach ($exe in @('LoreTrail.exe','sessionctl.exe','loretrail-cli.exe')) {
         Copy-Item -LiteralPath (Join-Path $release $exe) -Destination (Join-Path $dir $exe)
     }
     foreach ($inputFile in $inputs) {
@@ -108,16 +111,26 @@ try {
     }
     $inventory | Export-Csv -Path (Join-Path $dir 'THIRD_PARTY\依赖清单.tsv') -Delimiter ([char]9) -Encoding utf8BOM
     [IO.File]::WriteAllText((Join-Path $dir 'THIRD_PARTY\依赖许可.txt'),$licenses.ToString(),$utf)
-    $sums = Get-ChildItem -LiteralPath $dir -Recurse -File | Sort-Object FullName | ForEach-Object {
-        $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
-        $relative = [IO.Path]::GetRelativePath($dir,$_.FullName).Replace('\','/')
-        "$digest  $relative"
+    $null = New-Item -ItemType Directory -Path (Join-Path $cliDir 'docs/skills/loretrail') -Force
+    foreach ($item in 'LICENSE','loretrail-cli.exe','docs/cli.md','docs/skills/loretrail/SKILL.md') {
+        Copy-Item -LiteralPath (Join-Path $dir $item) -Destination (Join-Path $cliDir $item)
     }
-    [IO.File]::WriteAllLines((Join-Path $dir 'SHA256SUMS.txt'),[string[]]$sums,$utf)
-    [IO.Compression.ZipFile]::CreateFromDirectory($dir,$archive,[IO.Compression.CompressionLevel]::Optimal,$true,$utf)
-    $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash.ToLowerInvariant()
-    [IO.File]::WriteAllText("$archive.sha256","$hash  $name.zip" + [Environment]::NewLine,$utf)
-    [pscustomobject]@{Package=$archive; SHA256=$hash; Bytes=(Get-Item -LiteralPath $archive).Length; Dependencies=$inventory.Count}
+    Copy-Item -LiteralPath (Join-Path $dir 'THIRD_PARTY') -Destination $cliDir -Recurse
+    foreach ($folder in @($dir,$cliDir)) {
+        $dir = $folder
+        $name = Split-Path -Leaf $folder
+        $archive = "$folder.zip"
+        $sums = Get-ChildItem -LiteralPath $dir -Recurse -File | Sort-Object FullName | ForEach-Object {
+            $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
+            $relative = [IO.Path]::GetRelativePath($dir,$_.FullName).Replace('\','/')
+            "$digest  $relative"
+        }
+        [IO.File]::WriteAllLines((Join-Path $dir 'SHA256SUMS.txt'),[string[]]$sums,$utf)
+        [IO.Compression.ZipFile]::CreateFromDirectory($dir,$archive,[IO.Compression.CompressionLevel]::Optimal,$true,$utf)
+        $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash.ToLowerInvariant()
+        [IO.File]::WriteAllText("$archive.sha256","$hash  $name.zip" + [Environment]::NewLine,$utf)
+        [pscustomobject]@{Package=$archive; SHA256=$hash; Bytes=(Get-Item -LiteralPath $archive).Length; Dependencies=$inventory.Count}
+    }
 }
 finally {
     $env:PATH = $oldPath
