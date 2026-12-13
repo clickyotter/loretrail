@@ -4,16 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>知迹 LoreTrail · 本地优先的 AI 编程记忆库</title>
-    <meta name="description" content="跨工具搜索本机的 AI 编程会话，把决策存入知识库，随时回到当时那条消息。支持 Codex、Claude Code 等 26 类来源。免费下载 Windows 与 macOS 桌面版。" />
+    <meta name="description" content="跨工具搜索本机的 AI 编程会话，把决策存入知识库，随时回到当时那条消息。支持 Codex、Claude Code 等 26 类来源。免费下载 Windows 与 macOS 桌面版或独立 CLI。" />
     <meta name="theme-color" content="#050912" />
     <meta property="og:title" content="知迹 LoreTrail · 对话会结束，思路不断线。" />
-    <meta property="og:description" content="跨工具找回 AI 编程会话，保存有原话可查的知识。开源，本地优先。" />
+    <meta property="og:description" content="终端搜到上次的报错，点回当时的决定。知迹把带出处的本地知识交给下一个编程助手。开源桌面版与独立 CLI。" />
     <meta property="og:image" content="https://clickyotter.github.io/loretrail/orbit-book.webp" />
     <meta property="og:image:alt" content="光线从展开的书页中升起，汇成知迹的无穷符号。" />
     <link rel="canonical" href="https://clickyotter.github.io/loretrail/" />
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="trail.css?v=book1" />
-    <script src="trail.js?v=book1" defer></script>
+    <link rel="stylesheet" href="trail.css?v=cli6" />
+    <script src="trail.js?v=cli6" defer></script>
   </head>
   <body id="top">
     <a href="#demo" class="skip">跳至交互演示</a>
@@ -333,8 +333,8 @@
           <div class="folio">06 <span>下载与安装</span></div>
           <div class="section-head">
             <div>
-              <h2 id="start-title">把知迹带到你的桌面。</h2>
-              <p>解压 ZIP 即可打开，内含桌面端、命令行和示例。macOS 也可下载 DMG。</p>
+              <h2 id="start-title">在桌面或终端继续工作。</h2>
+              <p>完整包内含桌面端、命令行和示例。只用终端可直接下载<a href="#cli">独立 CLI</a>。</p>
             </div>
             <a class="quiet-link" href="https://github.com/clickyotter/loretrail/releases/tag/v0.6.0">v0.6.0 版本说明 <svg aria-hidden="true" class="icon"><use href="#i-external"/></svg></a>
           </div>
@@ -344,17 +344,22 @@
             <div><svg aria-hidden="true" class="icon"><use href="#i-apple"/></svg><h3>macOS <small>14+ · Intel</small></h3><a href="https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-v0.6.0-macos-x86_64.dmg">DMG ↓</a><a href="https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-v0.6.0-macos-x86_64.zip">ZIP ↓</a></div>
           </div>
           <p class="fine">Windows 版未签名。Mac 版采用临时签名，未经 Apple 公证。请遵循设备安全策略。<a href="https://github.com/clickyotter/loretrail/releases/download/v0.6.0/SHA256SUMS.txt">校验 SHA-256 ↗</a></p>
-          <details class="build">
+          <details class="build" id="cli" open>
             <summary><svg aria-hidden="true" class="icon"><use href="#i-terminal"/></svg> 独立 CLI · 在终端和智能体中使用知迹 <svg aria-hidden="true" class="icon"><use href="#i-down"/></svg></summary>
             <p>下载独立 ZIP　<a href="https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-CLI-v0.6.0-windows-x64.zip">Windows x64 ↗</a>　<a href="https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-CLI-v0.6.0-macos-arm64.zip">Apple Silicon ↗</a>　<a href="https://github.com/clickyotter/loretrail/releases/download/v0.6.0/LoreTrail-CLI-v0.6.0-macos-x86_64.zip">Intel Mac ↗</a></p>
-            <p>解压到固定目录，在此处运行 <code>./loretrail-cli connect codex --sessions</code>，重载 Codex 后请它用知迹搜索「上传 403」。示例使用合成会话，无需手动传令牌。</p>
+            <p>解压后在该目录运行这条命令，从合成示例找回三条带记录号的线索。此步骤不会更改智能体配置。</p>
+            <div class="code">
+              <button id="copy-cli" type="button" aria-live="polite">复制命令</button>
+              <pre><code>./loretrail-cli recall "上传 403" --sessions --format markdown</code></pre>
+            </div>
+            <p>需要接入 Codex 时，再运行 <code>./loretrail-cli connect codex --sessions</code>，写入配置并重载后即可查询这组示例，无需手动传令牌。</p>
             <p>同一系统账号下的进程可使用授权，最长 24 小时。宿主可能把结果发给模型。<a href="https://github.com/clickyotter/loretrail/blob/main/docs/cli.md">接入真实项目与撤销授权 ↗</a></p>
           </details>
           <details class="build">
             <summary><svg aria-hidden="true" class="icon"><use href="#i-terminal"/></svg> 在 Windows 上从源码构建 <svg aria-hidden="true" class="icon"><use href="#i-down"/></svg></summary>
             <p>准备 Rust GNU 工具链、GCC、windres 和 Windows SDK，将 <code>GPUI_FXC_PATH</code> 指向 SDK 中的 <code>fxc.exe</code>。在 PowerShell 中运行以下命令。首次构建需要联网下载依赖。</p>
             <div class="code">
-              <button id="copy">复制命令</button>
+              <button id="copy" type="button" aria-live="polite">复制命令</button>
               <pre><code>git clone https://github.com/clickyotter/loretrail.git
 cd loretrail
 cargo build --release --workspace --locked -j 1

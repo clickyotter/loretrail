@@ -110,17 +110,20 @@ el('replay').onclick = () => {
   search()
   select(0, 'source')
 }
-el('copy').onclick = async () => {
-  const code = document.querySelector('pre code')
-  try {
-    await navigator.clipboard.writeText(code.textContent)
-    el('copy').textContent = '已复制'
-  } catch {
-    const selection = window.getSelection()
-    selection.selectAllChildren(code)
-    el('copy').textContent = '已选中，请手动复制'
+for (const button of document.querySelectorAll('.code button')) {
+  const code = button.parentElement.querySelector('pre code')
+  let timer
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent)
+      button.textContent = '已复制'
+    } catch {
+      window.getSelection()?.selectAllChildren(code)
+      button.textContent = '手动复制'
+    }
+    clearTimeout(timer)
+    timer = setTimeout(() => (button.textContent = '复制命令'), 2400)
   }
-  setTimeout(() => (el('copy').textContent = '复制命令'), 2400)
 }
 reset()
 
@@ -158,7 +161,7 @@ const modules = [
   [804, 217, '检索与分类', '在本机查找关键词、标记重复会话、查看评分依据。搜索和规则分析都不需要模型密钥。', '动手搜索', '#demo'],
   [422, 217, '会话审阅', '在桌面端或命令行核对上下文。决定值得保留时，可以把它记成一条知识，保留引用和原始消息的位置。', '体验审阅', '#demo'],
   [40, 217, '可选 AI 助手', '在桌面端核对片段和目标后再发送。模型可以提出带引用的草稿和清理建议，不能替你执行删除。', '选择接入方式', '#ai'],
-  [40, 435, '知识库', '保存决策、事实、经验、成果或待办。回看时重新核对消息。你可以导出 Markdown，也可以限时授权只读 MCP。', '查看接入指南', docs + '接入与使用.md'],
+  [40, 435, '知识库', '保存决策、事实、经验、成果或待办，回看时重新核对消息。独立 CLI 可将一个项目的知识限时分享给智能体，会话片段须单独开启。', '查看 CLI 接入指南', docs + 'cli.md'],
   [422, 435, '本地整理', '确认预览后，可以在知迹里归档或隐藏会话，之后仍可恢复。操作会留下审计记录，不会改动客户端里的原始历史。', '查看数据隐私', '#privacy'],
   [804, 435, 'Codex 原生操作', '只有 Codex 支持单独授权的原生操作。逐条预览并确认后，通过 app-server 执行并回查结果。永久删除还需输入确认文字。', '查看必要条件', docs + 'compatibility.md#native-codex-actions'],
 ]

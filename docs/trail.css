@@ -367,7 +367,12 @@ summary > .icon:last-child { width: 18px; margin-left: auto; }
 .build { margin-top: 35px; }
 .build summary { font-size: 15px; }
 .code { position: relative; margin-bottom: 20px; }
-#copy { position: absolute; top: 14px; right: 18px; color: #dcf3ff; font-size: 14px; padding: 6px 12px; background: #1c2536; border-radius: 5px; }
+#cli { scroll-margin-top: 98px; }
+#cli a, #start .section-head p a { color: var(--ice); }
+#cli a:hover, #start .section-head p a:hover { text-decoration: underline; }
+#cli pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 760px) { #cli pre { padding-right: 130px; } }
+.code button { position: absolute; top: 14px; right: 18px; color: #dcf3ff; font-size: 14px; padding: 6px 12px; background: #1c2536; border-radius: 5px; }
 pre { padding: 25px; overflow: auto; border: 1px solid var(--rule); background: var(--paper); color: #cdfaff; font: 15px/1.9 var(--mono); border-radius: 9px; }
 footer { padding: 35px 0; gap: 20px; flex-wrap: wrap; }
 footer .links { color: var(--mist); }
