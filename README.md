@@ -11,7 +11,7 @@
 
 A week ago, one of your coding agents figured out why uploads returned `403`. Which session was it? LoreTrail searches local histories across **26 agent families**, lets you save a reviewed answer, and links it back to the message that supports it. Built with Rust, GPUI and SQLite. No model key or account needed for local search.
 
-[Project site](https://clickyotter.github.io/loretrail/) · [Interactive demo](https://clickyotter.github.io/loretrail/#demo) · [View the original example at record 5](fixtures/providers/codex/sessions/rollout-demo-403.jsonl#L5)
+[Project site](https://clickyotter.github.io/loretrail/) · [Try the English demo](https://clickyotter.github.io/loretrail/?demo=en#demo) · [View the original example at record 5](fixtures/providers/codex/sessions/rollout-demo-403.jsonl#L5)
 
 Our goal is to support every AI coding harness. The web demo uses three fictional sessions and resets on reload.
 
