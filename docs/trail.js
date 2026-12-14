@@ -1,4 +1,4 @@
-const examples = [
+const fixtures = [
   [
     'Codex',
     '修复上传 403，排查临时凭证失效',
@@ -31,6 +31,46 @@ const el = (id) => document.getElementById(id)
 const input = el('search'),
   matches = el('matches'),
   detail = el('detail')
+// Only the interactive example is translated. Keep the evidence anchors and
+// Chinese source text tied to the original, public fixture in both languages.
+const english = new URLSearchParams(location.search).get('demo') === 'en'
+const label = (zh, en) => english ? en : zh
+const demoQuery = label('上传 403', 'upload 403')
+const translations = [
+  [
+    'Codex',
+    'Fix upload 403: expired credentials',
+    'Uploads reused expired credentials. Small uploads passed after a refresh. Large files still need testing.',
+    'Agreed: refresh two minutes early. We still need to check resumable uploads.',
+    'Refresh credentials two minutes before expiry. Next: test resumable uploads.',
+  ],
+  [
+    'Codex · Child',
+    'Check the upload 403 retry limit',
+    'The retry test reproduced the expired token.',
+    'We reproduced the expired token. Keep a regression test for the retry limit.',
+    'Test expired tokens and the retry limit together.',
+  ],
+  [
+    'Claude Code',
+    'Upload 403 retest checklist',
+    'The test notes list scenarios to check together.',
+    'Check timeouts, concurrency and refreshes across windows together. Report saved to qa/upload.md.',
+    'Retest timeouts, concurrency and cross-window refreshes.',
+  ],
+]
+const examples = english ? translations : fixtures
+if (english) {
+  const demo = el('demo')
+  demo.lang = 'en'
+  for (const node of demo.querySelectorAll('[data-en]')) node.textContent = node.dataset.en
+  const link = el('demo-language')
+  link.textContent = '中文'
+  link.lang = 'zh-CN'
+  link.href = '?#demo'
+  input.setAttribute('aria-label', 'Search sessions')
+  input.placeholder = 'Try “upload 403”'
+}
 const saved = new Set()
 function select(index, view = 'read', focus = false) {
   for (const item of matches.children) {
@@ -39,8 +79,10 @@ function select(index, view = 'read', focus = false) {
     item.classList.toggle('saved', saved.has(id))
   }
   if (!examples[index]) {
-    detail.innerHTML =
-      '<h3>没有找到相关会话</h3><p>试试搜索「重试」「上传 403」或「Claude」。</p><button class="source">显示全部示例</button>'
+    detail.innerHTML = label(
+      '<h3>没有找到相关会话</h3><p>试试搜索「重试」「上传 403」或「Claude」。</p><button class="source">显示全部示例</button>',
+      '<h3>No sessions found</h3><p>Try “retry”, “upload 403” or “Claude”.</p><button class="source">Show all examples</button>',
+    )
     detail.querySelector('button').onclick = () => {
       input.value = ''
       search()
@@ -49,25 +91,27 @@ function select(index, view = 'read', focus = false) {
     return
   }
   // All message text and paths below come from the three public fixtures, never the search field.
-  const [provider, title, context, quote, decision, file, line] = examples[index]
+  const [provider, title, context, quote, decision] = examples[index]
+  const [, , , original, , file, line] = fixtures[index]
   const knowledge = view === 'saved'
   const source = view === 'source'
   const step = knowledge ? 1 : source ? 2 : 0
-  const steps = ['查找会话', '采纳知识', '回到原话']
+  const steps = label(['查找会话', '采纳知识', '回到原话'], ['Find', 'Save', 'Verify'])
     .map((label, n) => `<li ${n === step ? 'aria-current="step"' : ''}><span>${n < step ? '✓' : n + 1}</span>${label}</li>`)
     .join('')
   detail.innerHTML = `
-    <ol aria-label="体验步骤">${steps}</ol>
-    <h3 tabindex="-1">${knowledge ? '已采纳为知识' : source ? '已定位到原始消息' : title}</h3>
-    <p>${knowledge ? '整理后的笔记与原始摘录分别保留。' : source ? title : context}</p>
+    <ol aria-label="${label('体验步骤', 'Demo steps')}">${steps}</ol>
+    <h3 tabindex="-1">${knowledge ? label('已采纳为知识', 'Note saved') : source ? label('已定位到原始消息', 'Source message') : title}</h3>
+    <p>${knowledge ? label('整理后的笔记与原始摘录分别保留。', 'Your note is separate from the original message.') : source ? title : context}</p>
     <blockquote>
-      <small>${knowledge ? '知识库 · 上传服务' : provider + ' · 记录 0' + line}</small>
+      <small>${knowledge ? label('知识库 · 上传服务', 'Knowledge · Uploads') : provider + label(' · 记录 0', ' · Translated record 0') + line}</small>
       ${knowledge ? decision : quote}
+      ${english && source ? `<hr><span lang="zh-CN">${original}</span>` : ''}
     </blockquote>
     <div class="detail-actions">
-      <button class="accept">${knowledge ? '回到原始证据' : saved.has(index) ? '查看已采纳的知识' : '采纳为知识'} <svg aria-hidden="true" class="icon"><use href="#i-arrow"/></svg></button>
-      ${knowledge ? '<button id="remove">撤销采纳</button>' : ''}
-      ${source ? `<a class="source" href="https://github.com/clickyotter/loretrail/blob/main/fixtures/providers/${file}#L${line}" target="_blank" rel="noopener noreferrer">核对示例源文件 · 记录 ${line} ↗</a>` : ''}
+      <button class="accept">${knowledge ? label('回到原始证据', 'Open source message') : saved.has(index) ? label('查看已采纳的知识', 'View saved note') : label('采纳为知识', 'Save as knowledge')} <svg aria-hidden="true" class="icon"><use href="#i-arrow"/></svg></button>
+      ${knowledge ? `<button id="remove">${label('撤销采纳', 'Undo save')}</button>` : ''}
+      ${source ? `<a class="source" href="https://github.com/clickyotter/loretrail/blob/main/fixtures/providers/${file}#L${line}" target="_blank" rel="noopener noreferrer">${label('核对示例源文件 · 记录', 'View fixture on GitHub · line')} ${line} ↗</a>` : ''}
     </div>`
   detail.querySelector('.accept').onclick = () => {
     saved.add(index)
@@ -88,25 +132,25 @@ function search() {
     const btn = document.createElement('button')
     btn.dataset.index = i
     const mark = i === 2 ? 'claude' : 'codex'
-    btn.innerHTML = `<small><svg class="icon" aria-hidden="true"><use href="#i-${mark}"/></svg>${data[0]}<span>已采纳</span></small>${data[1]}`
+    btn.innerHTML = `<small><svg class="icon" aria-hidden="true"><use href="#i-${mark}"/></svg>${data[0]}<span>${label('已采纳', 'Saved')}</span></small>${data[1]}`
     btn.onclick = () => {
       select(i)
       if (matchMedia('(max-width: 760px)').matches) detail.scrollIntoView({ block: 'nearest' })
     }
     matches.append(btn)
   })
-  el('total').textContent = matches.children.length + ' 个匹配会话'
+  el('total').textContent = matches.children.length + label(' 个匹配会话', matches.children.length === 1 ? ' session' : ' sessions')
   select(matches.children.length ? Number(matches.firstChild.dataset.index) : -1)
 }
 function reset() {
-  input.value = '上传 403'
+  input.value = demoQuery
   saved.clear()
   search()
 }
 input.oninput = search
 el('reset').onclick = reset
 el('replay').onclick = () => {
-  input.value = '上传 403'
+  input.value = demoQuery
   search()
   select(0, 'source')
 }
@@ -213,8 +257,9 @@ function previewPalette(link) {
   for (const key of ['canvas', 'surface', 'nav', 'ink', 'accent', 'blue', 'violet', 'edge', 'tint']) {
     workbench.style.setProperty('--' + key, card.style.getPropertyValue('--' + key))
   }
-  el('preview-name').textContent = card.querySelector(':scope > div > b').textContent
-  el('preview-name').parentElement.setAttribute('aria-label', '选择演示主题，当前为' + el('preview-name').textContent)
+  const name = card.querySelector(':scope > div > b').textContent
+  el('preview-name').textContent = english ? name.split(' · ').pop() : name
+  el('preview-name').parentElement.setAttribute('aria-label', label('选择演示主题，当前为', 'Choose a theme. Current: ') + el('preview-name').textContent)
   document.querySelectorAll('.mini').forEach((mini) => {
     if (link === mini) mini.setAttribute('aria-current', 'true')
     else mini.removeAttribute('aria-current')

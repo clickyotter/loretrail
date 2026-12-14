@@ -13,7 +13,7 @@
     <link rel="canonical" href="https://clickyotter.github.io/loretrail/" />
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="trail.css?v=cli6" />
-    <script src="trail.js?v=cli6" defer></script>
+    <script src="trail.js?v=demo7" defer></script>
   </head>
   <body id="top">
     <a href="#demo" class="skip">跳至交互演示</a>
@@ -133,20 +133,22 @@
         </div>
       </details>
       <section id="demo" class="bound chapter" aria-labelledby="demo-title">
-        <div class="folio">01 <span>交互演示</span></div>
+        <div class="folio">01 <span data-en="Demo">交互演示</span>
+          <a class="quiet-link" id="demo-language" lang="en" href="?demo=en#demo">English</a>
+        </div>
         <div class="section-head">
           <div>
-            <h2 id="demo-title">上次上传报 403，<span>后来怎么解决的？</span></h2>
-            <p>搜一搜，采纳一条决定，再顺着引用回到原话。</p>
+            <h2 id="demo-title" data-en="What fixed that upload 403?">上次上传报 403，<span>后来怎么解决的？</span></h2>
+            <p data-en="Find the decision, save it as a note, then check the original message.">搜一搜，采纳一条决定，再顺着引用回到原话。</p>
           </div>
-          <a class="quiet-link" href="dashboard.jpg">查看桌面实机截图 <svg aria-hidden="true" class="icon"><use href="#i-external"/></svg></a>
+          <a class="quiet-link" href="dashboard.jpg"><span data-en="Desktop screenshot">查看桌面实机截图</span> <svg aria-hidden="true" class="icon"><use href="#i-external"/></svg></a>
         </div>
         <div class="workbench">
           <div class="bar">
-            <span><img src="mark.svg" alt="" width="26" height="22"/> 上传服务 <small>虚构示例</small></span>
+            <span><img src="mark.svg" alt="" width="26" height="22"/> <span data-en="Uploads">上传服务</span> <small data-en="Fictional sessions">虚构示例</small></span>
             <div>
               <a class="palette-link" href="#themes" aria-label="选择演示主题"><i></i><span id="preview-name">光轨 · Orbit</span><svg aria-hidden="true" class="icon"><use href="#i-down"/></svg></a>
-              <button id="reset"><svg aria-hidden="true" class="icon"><use href="#i-reset"/></svg>重置</button>
+              <button id="reset"><svg aria-hidden="true" class="icon"><use href="#i-reset"/></svg><span data-en="Reset">重置</span></button>
             </div>
           </div>
           <div class="panes">
@@ -163,7 +165,7 @@
             </div>
           </div>
         </div>
-        <p class="fine"><svg aria-hidden="true" class="icon"><use href="#i-lock"/></svg>网页只使用三个虚构会话，刷新即重置。桌面版会检查本机已知目录，可手动扫描或暂停自动发现。</p>
+        <p class="fine"><svg aria-hidden="true" class="icon"><use href="#i-lock"/></svg><span data-en="This demo uses three fictional sessions. Nothing is read from your device. Reload to clear saved notes.">网页只使用三个虚构会话，刷新即重置。桌面版会检查本机已知目录，可手动扫描或暂停自动发现。</span></p>
       </section>
       <section id="architecture" class="chapter" aria-labelledby="map-title">
         <div class="bound">

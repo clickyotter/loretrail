@@ -4,4 +4,4 @@
 
 [Downloads for Windows and macOS](https://github.com/clickyotter/loretrail/releases/latest) · [Reader compatibility](docs/compatibility.md)
 
-[Project site](https://clickyotter.github.io/loretrail/) · [Interactive demo](https://clickyotter.github.io/loretrail/#demo)
+[Project site](https://clickyotter.github.io/loretrail/) · [Try the English demo](https://clickyotter.github.io/loretrail/?demo=en#demo)
