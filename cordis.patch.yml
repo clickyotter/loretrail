@@ -3,3 +3,5 @@
       name: dsh-plugin-loretrail
       config:
         enabled: false
+    - id: loretrail-setup-guide
+      name: dsh-plugin-loretrail/setup

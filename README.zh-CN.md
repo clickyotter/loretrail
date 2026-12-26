@@ -17,7 +17,7 @@
 
 ## DeepSeek Harness 原生插件
 
-可选安装 [DSH 原生组合包](integrations/dsh/README.zh-CN.md)，通过本机明确授权的只读 MCP 召回已采纳知识。原桌面版、CLI 和手动 MCP 配置继续可用。
+可选安装 [DSH 原生组合包](integrations/dsh/README.zh-CN.md)，通过本机明确授权的只读 MCP 召回已采纳知识。安装后可直接对 DSH Agent 说 `/loretrail-setup 帮我配置知迹`，由其协助配置；项目授权仍由用户单独确认。原桌面版、CLI 和手动 MCP 配置继续可用。
 
 ## 下载
 

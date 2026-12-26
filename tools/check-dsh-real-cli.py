@@ -6,12 +6,15 @@ model request). Each run installs/removes the bundle inside a disposable HOME
 and DSH_HOME, and uses an explicit temporary LoreTrail data directory. POSIX
 only; this is not a desktop GUI acceptance or release packaging test.
 """
-import argparse, json, os, pathlib, shutil, signal, subprocess, tempfile, time
+import argparse, json, os, pathlib, re, shutil, signal, subprocess, tempfile, time
 repo = pathlib.Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--loretrail-cli', required=True, help='trusted real loretrail-cli v0.6.0 executable')
 parser.add_argument('--dsh', default='dsh', help='DSH executable for rc.4 or rc.5')
+parser.add_argument('--bundle-spec', help='optional reviewed github:clickyotter/loretrail#<full commit SHA> rather than local tarball')
 args = parser.parse_args()
+if args.bundle_spec and not re.fullmatch(r"github:clickyotter/loretrail#[0-9a-f]{40}", args.bundle_spec):
+    parser.error("GitHub verification requires a full pinned LoreTrail commit SHA.")
 if os.name != 'posix':
     parser.error('This SDK smoke harness requires a POSIX host.')
 cli_path = shutil.which(args.loretrail_cli)
@@ -27,7 +30,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 export const name='loretrail-real-probe';
-export const inject=['mcpManager','tools'];
+export const inject=['mcpManager','tools','skills'];
 const dir=path.dirname(fileURLToPath(import.meta.url));
 export function apply(ctx) {
   let busy=false, seen=0;
@@ -43,10 +46,10 @@ export function apply(ctx) {
       if(req.wait && !available.includes('mcp__loretrail__loretrail_status'))return;
       const results=[];
       for(const [name,args] of req.calls){
-        const res=await ctx.tools.execute({calls:[{type:'tool-call',id:'call-'+req.seq+'-'+results.length,name:'mcp__loretrail__'+name,arguments:JSON.stringify(args)}],signal:AbortSignal.timeout(12000)});
+        const res=await ctx.tools.execute({calls:[{type:'tool-call',id:'call-'+req.seq+'-'+results.length,name:name==='skill'?'skill':'mcp__loretrail__'+name,arguments:JSON.stringify(args)}],signal:AbortSignal.timeout(12000)});
         results.push({name,result:res.results[0].result});
       }
-      fs.writeFileSync(output+'.part',JSON.stringify({seq:req.seq,available,manager:ctx.mcpManager.list(),results}));
+      fs.writeFileSync(output+'.part',JSON.stringify({seq:req.seq,available,manager:ctx.mcpManager.list(),setupSkills:(await ctx.skills.list()).filter(s=>s.name==='loretrail-setup'),results}));
       fs.renameSync(output+'.part',output);seen=req.seq;
     } catch(e){
       fs.writeFileSync(output+'.part',JSON.stringify({seq:req.seq,error:String(e)}));fs.renameSync(output+'.part',output);seen=req.seq;
@@ -73,12 +76,16 @@ with tempfile.TemporaryDirectory(prefix='loretrail-real-check-') as tmp:
  ref=recall['items'][0]['reference']; asset=lr('knowledge','adopt',ref,'decision','synthetic 403 decision marker')
  aid=asset['id']; other=lr('--project','阅读器','recall','阅读器','--sessions')['items'][0]['reference']; foreign=lr('--project','阅读器','knowledge','adopt',other,'decision','synthetic other-project marker')['id']; assert lr('status','dsh')['access']['authorized'] is False
  packed=json.loads(run('npm','pack','--ignore-scripts','--pack-destination',str(r),'--json'))[0]
- run(dsh,'plugin','--profile','sdk','add',str(r/packed['filename']))
+ assert {'integrations/dsh/AGENTS.md','integrations/dsh/setup.js','cordis.patch.yml'} <= {f['path'] for f in packed['files']}
+ run(dsh,'plugin','--profile','sdk','add',args.bundle_spec or str(r/packed['filename']))
  cfg={'enabled':True,'executable':cli,'domain':'demo','project':'上传服务','dataDir':str(base)}
  orig=(profile/'cordis.patch.yml').read_text()
  probe={'insert':[{'id':'loretrail-real-probe','name':str(r/'probe.mjs')}]}
+ probe_row=json.dumps(probe)
  def write_patch(enabled):
-  (profile/'cordis.patch.yml').write_text(json.dumps([{'id':'loretrail-knowledge','config':cfg|{'enabled':enabled}},probe]))
+  # Synthetic, user-approved profile edit: leave the unrelated probe row and its comment unchanged.
+  own_row='' if enabled is None else ',\n  '+json.dumps({'id':'loretrail-knowledge','config':cfg|{'enabled':enabled}})
+  (profile/'cordis.patch.yml').write_text('# Unrelated synthetic probe stays unchanged.\n[\n  '+probe_row+own_row+'\n]\n')
  def boot(enabled):
   write_patch(enabled); (r/'request.json').unlink(missing_ok=True); (r/'response.json').unlink(missing_ok=True)
   out=(r/'out').open('wb'); err=(r/'err').open('wb')
@@ -109,13 +116,36 @@ with tempfile.TemporaryDirectory(prefix='loretrail-real-check-') as tmp:
   result=row['result']; assert not result['isError'],result
   return json.loads(next(c['text'] for c in result['content'] if c['type']=='text'))
  def checkerr(row): assert row['result']['isError'],row
+ p,out,err=boot(None)
+ try:
+  time.sleep(10)
+  before=(profile/'cordis.patch.yml').read_bytes()
+  guide=req(p,1,[['skill',{'name':'loretrail-setup'}]],False)
+  assert not guide['available'] and not any(x['name']=='loretrail' for x in guide['manager'])
+  assert len(guide['setupSkills'])==1 and guide['setupSkills'][0]['invocation']=={'modelInvocable':True,'userInvocable':True}
+  skill=guide['results'][0]['result']; assert not skill['isError'],skill
+  body=skill['value']['content']; canonical=(repo/'integrations/dsh/AGENTS.md').read_text()
+  assert body.startswith(canonical) and json.dumps(str(profile/'cordis.patch.yml')) in body and '"profile": "sdk"' in body
+  assert 'Do not run `connect`' in body and '<skill_instructions>' in skill['content'][0]['text']
+  assert (profile/'cordis.patch.yml').read_bytes()==before and lr('status','dsh')['access']['authorized'] is False
+  print('setup: installed AGENTS discovered and loaded through native skill tool while MCP idle; no config or grant changed',flush=True)
+ finally: shutdown(p,out,err)
  p,out,err=boot(True)
  try:
+  assert probe_row in (profile/'cordis.patch.yml').read_text() and '# Unrelated synthetic probe stays unchanged.' in (profile/'cordis.patch.yml').read_text()
   a=req(p,1,[['loretrail_status',{}],['search_knowledge',{'query':'403'}]])
   print('registered tools',a['available'],flush=True)
   assert set(a['available'])=={'mcp__loretrail__'+x for x in ('loretrail_status','search_knowledge','get_evidence','search_sessions')}
   status=payload(a['results'][0]);assert status['authorized'] is False;checkerr(a['results'][1]);print('locked: default grant absent, knowledge denied',flush=True)
-  lr('connect','dsh','--config',str(grant),'--minutes','30')
+ finally: shutdown(p,out,err)
+ # Now exercise the normal assisted flow in the required order, with a human-test grant.
+ write_patch(None); before=(profile/'cordis.patch.yml').read_bytes()
+ lr('connect','dsh','--config',str(grant),'--minutes','30')
+ check=lr('harness','check','dsh');assert check['access']['authorized'] and not check['access']['sessions'] and not check['access']['quotes']
+ assert (profile/'cordis.patch.yml').read_bytes()==before;print('human-test grant verified by read-only CLI check before the approved profile edit',flush=True)
+ p,out,err=boot(True)
+ try:
+  assert probe_row in (profile/'cordis.patch.yml').read_text()
   b=req(p,2,[['loretrail_status',{}],['search_knowledge',{'query':'403'}],['get_evidence',{'asset_id':aid}],['search_sessions',{'query':'403'}],['search_knowledge',{'query':'403','project':'阅读器'}],['get_evidence',{'asset_id':foreign}]])
   status=payload(b['results'][0]);assert status['authorized'] and not status['sessions'] and not status['quotes'] and status['project']=='上传服务'
   hits=payload(b['results'][1]);assert len(hits)==1 and hits[0]['asset_id']==aid and hits[0]['body']=='synthetic 403 decision marker'
@@ -133,4 +163,9 @@ with tempfile.TemporaryDirectory(prefix='loretrail-real-check-') as tmp:
  (profile/'cordis.patch.yml').write_text(orig)
  run(dsh,'plugin','--profile','sdk','remove','dsh-plugin-loretrail')
  assert 'dsh-plugin-loretrail' not in json.loads((profile/'package.json').read_text())['dsh']['profile']['bundles']
+ p,out,err=boot(None)
+ try:
+  time.sleep(10);gone=req(p,1,[['skill',{'name':'loretrail-setup'}]],False)
+  assert not gone['setupSkills'] and not gone['available']; checkerr(gone['results'][0]); print('uninstall: setup skill and MCP tools withdrawn',flush=True)
+ finally: shutdown(p,out,err)
  print('uninstall and shutdown: PASS; real cloud integration complete',flush=True)

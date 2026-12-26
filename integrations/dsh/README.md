@@ -2,6 +2,10 @@
 
 A native DSH bundle that connects the existing local LoreTrail CLI to DSH's MCP Manager. Reuse reviewed decisions and verify their source references without giving DSH write access to LoreTrail. The desktop application, standalone CLI and manual MCP imports continue to work unchanged.
 
+## Agent-assisted setup (recommended)
+
+After installing and opening/restarting the same DSH profile, ask its Agent **“/loretrail-setup help me configure LoreTrail”**. The installed bundle exposes an actual on-demand skill backed by [AGENTS.md](https://github.com/clickyotter/loretrail/blob/main/integrations/dsh/AGENTS.md), even while MCP is idle. Your Agent checks the local CLI and current profile, helps you choose the exact project, and (with your approval and normal Host permissions) applies only the LoreTrail profile row and verifies the resulting MCP connection. You personally run the one time-limited read-only CLI grant in your own terminal; the Agent must not grant itself access. No global instruction file is modified. If another project defines a same-named skill, DSH may prefer it; verify the installed guide before use. If the skill or profile edit tool is unavailable, follow the manual setup below.
+
 ## Install and connect
 
 Target DSH: `0.3.0-rc.4` or `0.3.0-rc.5`, in a Web, Desktop or SDK profile with MCP Manager. These are explicit version targets, not a claim of completed real-device acceptance. Use the [LoreTrail 0.6.0 CLI](https://github.com/clickyotter/loretrail/releases/tag/v0.6.0) for your OS, extracted to a trusted fixed location. A DSH plugin does not install or build the Rust CLI. Linux is not shipped as a v0.6.0 release asset; with the official Rust toolchain (1.96 or newer), build the source checkout with `cargo build --locked -p session-cli --bin loretrail-cli` and point the plugin at `target/debug/loretrail-cli`.
