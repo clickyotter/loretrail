@@ -1,0 +1,5 @@
+- insert:
+    - id: loretrail-knowledge
+      name: dsh-plugin-loretrail
+      config:
+        enabled: false

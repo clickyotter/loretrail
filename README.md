@@ -15,6 +15,10 @@ A week ago, one of your coding agents figured out why uploads returned `403`. Wh
 
 Our goal is to support every AI coding harness. The web demo uses three fictional sessions and resets on reload.
 
+## DeepSeek Harness plugin
+
+Install the optional [native DSH bundle](integrations/dsh/README.md) to access reviewed knowledge through a local, explicitly authorised read-only MCP server. Existing desktop, CLI and manual MCP configuration remain available.
+
 ## Download
 
 | Platform | Desktop | Portable bundle with CLI |

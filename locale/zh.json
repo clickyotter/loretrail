@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "知迹 · 可追溯记忆",
+    "description": "在 DeepSeek Harness 中召回已采纳、可回溯来源的知识。仅连接本机已授权项目，只读且默认关闭。",
+    "detail": "integrations/dsh/README.zh-CN.md"
+  }
+}

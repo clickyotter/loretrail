@@ -37,7 +37,7 @@ Run the standalone CLI without the desktop. Try `./loretrail-cli recall "上传 
 | [gemini](https://geminicli.com/docs/tools/mcp-server/) | 用户目录 `.gemini/settings.json` | JSON 与本地 stdio |
 | [opencode](https://opencode.ai/docs/mcp-servers/) | `~/.config/opencode/opencode.json`，遵循 XDG_CONFIG_HOME | JSON 与本地 stdio |
 | [vscode](https://code.visualstudio.com/docs/copilot/reference/mcp-configuration) | 标准版用户目录的 `Code/User/mcp.json`，用 `servers` 节点 | JSON 与本地 stdio |
-| [dsh](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-manager/README.md) | 生成 `config.servers` 片段。在 MCP Manager 的设置里合并 `servers.loretrail` 对应的 stdio 字段 | 片段与本地 stdio，未修改 Cordis 配置 |
+| [dsh](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-manager/README.md) | 生成 `config.servers` 片段。在 MCP Manager 的设置里合并 `servers.loretrail` 对应的 stdio 字段 | 片段与本地 stdio；另有可选 [原生 DSH 组合包](../integrations/dsh/README.zh-CN.md)，保持默认不授权 |
 | [workbuddy](https://open.workbuddy.cn/docs/connector) | 生成仅含一个服务的 `mcpServers` 片段。仅用于允许本机 stdio 的连接器入口 | 片段与本地 stdio，客户端和组织策略可能有限制 |
 | generic | 生成标准 `command` 和 `args`，填入其他本地 MCP 宿主 | JSON 与本地 stdio |
 

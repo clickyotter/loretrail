@@ -15,6 +15,10 @@
 
 我们的目标是支持市面上所有 AI 编程 Harness。在线演示使用三个虚构会话，刷新页面即可重置。
 
+## DeepSeek Harness 原生插件
+
+可选安装 [DSH 原生组合包](integrations/dsh/README.zh-CN.md)，通过本机明确授权的只读 MCP 召回已采纳知识。原桌面版、CLI 和手动 MCP 配置继续可用。
+
 ## 下载
 
 | 平台 | 桌面应用 | 含命令行的便携包 |

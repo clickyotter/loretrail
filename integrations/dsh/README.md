@@ -1,0 +1,49 @@
+# LoreTrail for DeepSeek Harness
+
+A native DSH bundle that connects the existing local LoreTrail CLI to DSH's MCP Manager. Reuse reviewed decisions and verify their source references without giving DSH write access to LoreTrail. The desktop application, standalone CLI and manual MCP imports continue to work unchanged.
+
+## Install and connect
+
+Target DSH: `0.3.0-rc.4` or `0.3.0-rc.5`, in a Web, Desktop or SDK profile with MCP Manager. These are explicit version targets, not a claim of completed real-device acceptance. Use the [LoreTrail 0.6.0 CLI](https://github.com/clickyotter/loretrail/releases/tag/v0.6.0) for your OS, extracted to a trusted fixed location. A DSH plugin does not install or build the Rust CLI.
+
+From a reviewed clone of this repository, for example in an existing Web profile:
+
+```sh
+dsh plugin --profile web add .
+dsh --profile web --dump-config
+```
+
+Use your actual profile name; for DSH Desktop you can install the reviewed Git repository/commit through its Plugins UI. Git installation uses the source bundle and needs no build hook; pin a reviewed commit when installing, and do not grant script permissions. No npm registry publication is implied.
+
+Installation alone is deliberately idle. In your own terminal, create a limited, project-specific grant. For the synthetic demo:
+
+```sh
+/path/to/loretrail-cli --domain demo --project '上传服务' connect dsh --minutes 30
+/path/to/loretrail-cli --domain demo --project '上传服务' status dsh
+```
+
+This existing CLI command generates a manual import fragment as a side effect. Do **not** import that fragment if using this bundle. If an existing `loretrail` MCP entry was already imported, remove or rename it yourself first (the manager rejects duplicate names; the bundle never overwrites it). For a custom data directory, pass the same absolute `--data-dir` in both commands and set `dataDir` below. On Windows, use the `.exe` path and PowerShell argument syntax.
+
+In the profile's plugin settings or its own `cordis.patch.yml`, set the full configuration of the `loretrail-knowledge` row. If the patch is just an empty `[]`, replace that array; otherwise append the entry to the existing YAML list without deleting other settings. Example (replace paths with the actual local values):
+
+```yaml
+- id: loretrail-knowledge
+  config:
+    enabled: true
+    executable: '/absolute/path/to/loretrail-cli'
+    domain: demo
+    project: '上传服务'
+    dataDir: ''
+```
+
+Use single-quoted YAML paths on Windows, e.g. `C:\Tools\LoreTrail\loretrail-cli.exe`. A local DSH Host must be able to run the executable and reach the authorised index; a remote DSH Host cannot use your desktop's paths. Restart the profile after installing the bundle. On boot it registers `loretrail` via DSH's MCP Manager; it does not edit existing MCP entries or invoke a shell. In the DSH tool list, call the `loretrail_status` tool under that server and confirm the domain, project and permission before calling `search_knowledge` or `get_evidence`. DSH may qualify tool names with the server name. Default grants do not permit raw session search or quote text; opt into `--sessions` or `--quotes` separately through the CLI only if the project's policy allows it. No access grant is created by a plugin install or config edit. MCP Manager is a Host-wide service: use a separate DSH profile/Host for sensitive projects, because the grant is not bound to an individual DSH chat or Agent.
+
+## Disconnect
+
+Run the matching `loretrail-cli --domain <domain> --project <project> disconnect dsh` in your own terminal to revoke the grant. Set `enabled: false` or remove the bundle with `dsh plugin --profile web remove dsh-plugin-loretrail`. DSH withdraws the registered server on unload. Uninstalling the bundle alone does not revoke a separate CLI grant, and results already sent to an agent cannot be recalled. Keep project data and credentials private; host/model providers may receive content that you explicitly share.
+
+This adapter does not scan history, modify knowledge, archive/delete sessions, invoke a model, open network ports or automatically obtain permission. See [CLI guide](https://github.com/clickyotter/loretrail/blob/main/docs/cli.md), [DSH bundle packaging](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/docs/user/develop/basic/publish.md), and [MCP Manager registration contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/mcp/mcp-manager/README.md#registering-a-server-from-a-plugin).
+
+## Verification
+
+From the repository root, run `npm ci --ignore-scripts` and `npm test`. On Linux/macOS, with one of the targeted DSH versions available, run `python3 tools/check-dsh-bundle.py --dsh /path/to/dsh`. It packs, installs, boots, tests MCP discovery with a synthetic local executable, and removes the bundle in a disposable profile. This does not test the real LoreTrail binary or contact a model.
