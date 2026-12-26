@@ -2,6 +2,10 @@
 
 将现有本地 LoreTrail CLI 原生接入 DeepSeek Harness 的 MCP Manager，让智能体召回已采纳的知识及来源。知迹桌面版、CLI 和原手动 MCP 接入不变。
 
+## 推荐：让 DSH Agent 帮你配置
+
+安装后打开或重启原 DSH profile，直接对它的 Agent 说：**/loretrail-setup 帮我配置知迹**。插件自带真实可发现的技能，加载 [AGENTS.md](https://github.com/clickyotter/loretrail/blob/main/integrations/dsh/AGENTS.md)，即使 MCP 默认关闭也可用。Agent 帮你核对本机 CLI 和当前 profile、选择明确项目，在你明确同意并获得 Host 正常权限后只修改知迹对应 profile 配置，并验证 MCP。你只需要在自己的终端执行一次限时只读 CLI 授权命令；Agent 不会替自己授权。不会修改全局 AGENTS.md。如果工作区有同名自定义技能，DSH 可能优先使用它，请先核对是否为已安装的知迹指南。技能或配置权限不可用时，可用下面的手动方法。
+
 ## 安装与使用
 
 目标 DSH 版本 `0.3.0-rc.4` / `0.3.0-rc.5`，使用具备 MCP Manager 的 Web、Desktop 或 SDK profile。版本范围是适配目标，不代表已完成所有真机验收。请从 [知迹 0.6.0 发行页](https://github.com/clickyotter/loretrail/releases/tag/v0.6.0) 获取自己的平台 CLI，解压至受信任的固定位置。组合包不下载或编译 Rust CLI。v0.6.0 未发布 Linux 二进制；Linux 可以使用官方 Rust（1.96 或更新）从源码运行 `cargo build --locked -p session-cli --bin loretrail-cli`，然后将插件指向 `target/debug/loretrail-cli`。

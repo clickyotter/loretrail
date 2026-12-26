@@ -17,7 +17,7 @@ Our goal is to support every AI coding harness. The web demo uses three fictiona
 
 ## DeepSeek Harness plugin
 
-Install the optional [native DSH bundle](integrations/dsh/README.md) to access reviewed knowledge through a local, explicitly authorised read-only MCP server. Existing desktop, CLI and manual MCP configuration remain available.
+Install the optional [native DSH bundle](integrations/dsh/README.md) to access reviewed knowledge through a local, explicitly authorised read-only MCP server. After installation, ask the DSH Agent `/loretrail-setup help me configure LoreTrail` for guided setup; the user grants the selected project separately. Existing desktop, CLI and manual MCP configuration remain available.
 
 ## Download
 
