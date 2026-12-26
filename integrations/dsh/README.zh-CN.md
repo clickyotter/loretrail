@@ -1,0 +1,51 @@
+# 知迹 · DSH 原生组合包
+
+将现有本地 LoreTrail CLI 原生接入 DeepSeek Harness 的 MCP Manager，让智能体召回已采纳的知识及来源。知迹桌面版、CLI 和原手动 MCP 接入不变。
+
+## 安装与使用
+
+目标 DSH 版本 `0.3.0-rc.4` / `0.3.0-rc.5`，使用具备 MCP Manager 的 Web、Desktop 或 SDK profile。版本范围是适配目标，不代表已完成所有真机验收。请从 [知迹 0.6.0 发行页](https://github.com/clickyotter/loretrail/releases/tag/v0.6.0) 获取自己的平台 CLI，解压至受信任的固定位置。组合包不下载或编译 Rust CLI。v0.6.0 未发布 Linux 二进制；Linux 可以使用官方 Rust（1.96 或更新）从源码运行 `cargo build --locked -p session-cli --bin loretrail-cli`，然后将插件指向 `target/debug/loretrail-cli`。
+
+从已审阅的仓库克隆根目录运行（示例使用 Web profile）：
+
+```sh
+dsh plugin --profile web add .
+dsh --profile web --dump-config
+```
+
+Desktop 也可在插件页安装已审阅的 Git 仓库及具体提交。固定提交，组合包没有构建脚本，不需要给予构建脚本执行权限。此时默认不启动 CLI、不共享数据，也不代表已发布 npm。
+
+先在**自己的终端**授权一个明确项目，例如合成演示：
+
+```sh
+/path/to/loretrail-cli --domain demo --project '上传服务' connect dsh --minutes 30
+/path/to/loretrail-cli --domain demo --project '上传服务' status dsh
+```
+
+`connect` 会生成旧式手动导入片段。使用本插件时无需导入，已有同名 `loretrail` 服务请自行移除或改名（冲突会由 DSH Manager 拒绝，插件不会覆盖）。如果使用自定义数据根，授权、核对及下面的 `dataDir` 必须指向同一绝对路径。
+
+在该 profile 的插件设置或 `cordis.patch.yml` 中填写完整配置。若文件只有空数组 `[]` 则替换该数组；否则将条目添加到原 YAML 数组，不删除其他设置：
+
+```yaml
+- id: loretrail-knowledge
+  config:
+    enabled: true
+    executable: '/absolute/path/to/loretrail-cli'
+    domain: demo
+    project: '上传服务'
+    dataDir: ''
+```
+
+Windows 请填真实 `.exe` 路径，YAML 单引号可保留反斜杠，例如 `C:\Tools\LoreTrail\loretrail-cli.exe`；在 PowerShell 中按实际路径运行命令。远程 DSH Host 无法直接读取本机桌面路径。安装后重启 profile，在 DSH 的 `loretrail` MCP 服务中先调用 `loretrail_status` 确认项目和权限，再使用 `search_knowledge`、`get_evidence`。工具的实际命名可能带宿主前缀。默认不返回原始会话搜索或摘录，只有项目政策允许并由用户在 CLI 分别授予 `--sessions`、`--quotes` 才会开启。插件安装、启用及配置本身不会授权项目。MCP Manager 属于整个 DSH Host，授权不是某一条对话或某一个 Agent 的隔离边界；敏感项目请使用单独的 DSH profile / Host。
+
+## 撤销
+
+用授权时同一数据根、分区和项目执行 `loretrail-cli --domain <分区> --project <项目> disconnect dsh`，随后将 `enabled` 改为 `false` 或执行 `dsh plugin --profile web remove dsh-plugin-loretrail`。DSH 卸载组件会撤销其 MCP 注册，但单独建立的 CLI 授权仍需上述命令撤销；已发给模型的内容无法收回。
+
+本插件不扫描或修改历史、不归档删除、不运行模型、不开放网络端口、不自动获取授权。MCP 宿主可能把用户明确授权的结果传给模型。更多说明：[知迹 CLI](https://github.com/clickyotter/loretrail/blob/main/docs/cli.md)、[DSH 组合包规范](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/docs/user/develop/basic/publish.md)、[MCP Manager 注册约定](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/packages/mcp/mcp-manager/README.md#registering-a-server-from-a-plugin)。
+
+## 验证
+
+仓库根执行 `npm ci --ignore-scripts`、`npm test`。Linux/macOS 上安装目标 DSH 版本后，可运行 `python3 tools/check-dsh-bundle.py --dsh /path/to/dsh`，在临时 profile 完成真实组合包打包安装、启动、合成 MCP 工具发现与卸载；不调用模型、不连接真实知迹二进制或数据库。
+
+真实 CLI 通过 DSH 原生工具注册表联调，可运行 `python3 tools/check-dsh-real-cli.py --loretrail-cli /path/to/loretrail-cli --dsh /path/to/dsh`。测试只使用合成知识库，验证授权范围、同进程实时撤销、禁用和卸载，两者都必须是可信本机程序；不调用模型。它是 POSIX 端测试，不代表 Windows/macOS Desktop 界面已验收。

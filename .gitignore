@@ -28,3 +28,6 @@
 *.tmp
 Thumbs.db
 .DS_Store
+
+/node_modules/
+/dsh-plugin-loretrail-*.tgz
