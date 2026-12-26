@@ -4,7 +4,7 @@
 
 ## 安装与使用
 
-目标 DSH 版本 `0.3.0-rc.4` / `0.3.0-rc.5`，使用具备 MCP Manager 的 Web、Desktop 或 SDK profile。版本范围是适配目标，不代表已完成所有真机验收。请从 [知迹 0.6.0 发行页](https://github.com/clickyotter/loretrail/releases/tag/v0.6.0) 获取自己的平台 CLI，解压至受信任的固定位置。组合包不下载或编译 Rust CLI。
+目标 DSH 版本 `0.3.0-rc.4` / `0.3.0-rc.5`，使用具备 MCP Manager 的 Web、Desktop 或 SDK profile。版本范围是适配目标，不代表已完成所有真机验收。请从 [知迹 0.6.0 发行页](https://github.com/clickyotter/loretrail/releases/tag/v0.6.0) 获取自己的平台 CLI，解压至受信任的固定位置。组合包不下载或编译 Rust CLI。v0.6.0 未发布 Linux 二进制；Linux 可以使用官方 Rust（1.96 或更新）从源码运行 `cargo build --locked -p session-cli --bin loretrail-cli`，然后将插件指向 `target/debug/loretrail-cli`。
 
 从已审阅的仓库克隆根目录运行（示例使用 Web profile）：
 
@@ -47,3 +47,5 @@ Windows 请填真实 `.exe` 路径，YAML 单引号可保留反斜杠，例如 `
 ## 验证
 
 仓库根执行 `npm ci --ignore-scripts`、`npm test`。Linux/macOS 上安装目标 DSH 版本后，可运行 `python3 tools/check-dsh-bundle.py --dsh /path/to/dsh`，在临时 profile 完成真实组合包打包安装、启动、合成 MCP 工具发现与卸载；不调用模型、不连接真实知迹二进制或数据库。
+
+真实 CLI 通过 DSH 原生工具注册表联调，可运行 `python3 tools/check-dsh-real-cli.py --loretrail-cli /path/to/loretrail-cli --dsh /path/to/dsh`。测试只使用合成知识库，验证授权范围、同进程实时撤销、禁用和卸载，两者都必须是可信本机程序；不调用模型。它是 POSIX 端测试，不代表 Windows/macOS Desktop 界面已验收。

@@ -4,7 +4,7 @@ A native DSH bundle that connects the existing local LoreTrail CLI to DSH's MCP 
 
 ## Install and connect
 
-Target DSH: `0.3.0-rc.4` or `0.3.0-rc.5`, in a Web, Desktop or SDK profile with MCP Manager. These are explicit version targets, not a claim of completed real-device acceptance. Use the [LoreTrail 0.6.0 CLI](https://github.com/clickyotter/loretrail/releases/tag/v0.6.0) for your OS, extracted to a trusted fixed location. A DSH plugin does not install or build the Rust CLI.
+Target DSH: `0.3.0-rc.4` or `0.3.0-rc.5`, in a Web, Desktop or SDK profile with MCP Manager. These are explicit version targets, not a claim of completed real-device acceptance. Use the [LoreTrail 0.6.0 CLI](https://github.com/clickyotter/loretrail/releases/tag/v0.6.0) for your OS, extracted to a trusted fixed location. A DSH plugin does not install or build the Rust CLI. Linux is not shipped as a v0.6.0 release asset; with the official Rust toolchain (1.96 or newer), build the source checkout with `cargo build --locked -p session-cli --bin loretrail-cli` and point the plugin at `target/debug/loretrail-cli`.
 
 From a reviewed clone of this repository, for example in an existing Web profile:
 
@@ -47,3 +47,5 @@ This adapter does not scan history, modify knowledge, archive/delete sessions, i
 ## Verification
 
 From the repository root, run `npm ci --ignore-scripts` and `npm test`. On Linux/macOS, with one of the targeted DSH versions available, run `python3 tools/check-dsh-bundle.py --dsh /path/to/dsh`. It packs, installs, boots, tests MCP discovery with a synthetic local executable, and removes the bundle in a disposable profile. This does not test the real LoreTrail binary or contact a model.
+
+To exercise the real CLI through the DSH native tool registry (with a synthetic knowledge database, scoped grants, live revocation, disable and uninstall tests), run `python3 tools/check-dsh-real-cli.py --loretrail-cli /path/to/loretrail-cli --dsh /path/to/dsh`. Both programs must be trusted local executables. No model is invoked. This POSIX test is separate from Windows/macOS Desktop GUI acceptance.
