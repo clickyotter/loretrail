@@ -8,7 +8,7 @@ After installing and opening/restarting the same DSH profile, ask its Agent **â€
 
 ## Install and connect
 
-Target DSH: `0.3.0-rc.4` or `0.3.0-rc.5`, in a Web, Desktop or SDK profile with MCP Manager. These are explicit version targets, not a claim of completed real-device acceptance. Use the [LoreTrail 0.6.0 CLI](https://github.com/clickyotter/loretrail/releases/tag/v0.6.0) for your OS, extracted to a trusted fixed location. A DSH plugin does not install or build the Rust CLI. Linux is not shipped as a v0.6.0 release asset; with the official Rust toolchain (1.96 or newer), build the source checkout with `cargo build --locked -p session-cli --bin loretrail-cli` and point the plugin at `target/debug/loretrail-cli`.
+Target DSH: `0.3.0-rc.4`, `0.3.0-rc.5` or `0.4.0-rc.1`, in a Web, Desktop or SDK profile with MCP Manager. These are explicit version targets, not a claim of completed real-device acceptance. Use the [LoreTrail 0.6.0 CLI](https://github.com/clickyotter/loretrail/releases/tag/v0.6.0) for your OS, extracted to a trusted fixed location. A DSH plugin does not install or build the Rust CLI. Linux is not shipped as a v0.6.0 release asset; with the official Rust toolchain (1.96 or newer), build the source checkout with `cargo build --locked -p session-cli --bin loretrail-cli` and point the plugin at `target/debug/loretrail-cli`.
 
 From a reviewed clone of this repository, for example in an existing Web profile:
 
