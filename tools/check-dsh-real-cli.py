@@ -10,7 +10,7 @@ import argparse, json, os, pathlib, re, shutil, signal, subprocess, tempfile, ti
 repo = pathlib.Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--loretrail-cli', required=True, help='trusted real loretrail-cli v0.6.0 executable')
-parser.add_argument('--dsh', default='dsh', help='DSH executable for rc.4 or rc.5')
+parser.add_argument('--dsh', default='dsh', help='DSH executable for 0.3.0-rc.4/rc.5 or 0.4.0-rc.1')
 parser.add_argument('--bundle-spec', help='optional reviewed github:clickyotter/loretrail#<full commit SHA> rather than local tarball')
 args = parser.parse_args()
 if args.bundle_spec and not re.fullmatch(r"github:clickyotter/loretrail#[0-9a-f]{40}", args.bundle_spec):
@@ -46,6 +46,15 @@ export function apply(ctx) {
       if(req.wait && !available.includes('mcp__loretrail__loretrail_status'))return;
       const results=[];
       for(const [name,args] of req.calls){
+        // Only the 0.4 fixture asks for the native multi-directory registry.
+        if(name==='workspace-fixture'){
+          const first=path.join(dir,'folder-a'),second=path.join(dir,'folder-b');
+          fs.mkdirSync(first,{recursive:true});fs.mkdirSync(second,{recursive:true});
+          const ws=await ctx.workspaceRegistry.create(first,'synthetic test workspace');
+          const dirs=[first,second].map(path=>({kind:'dir',path}));
+          const written=await ctx.workspaceRegistry.environments.setResources(ws.defaultEnvironmentId,args.reverse?[...dirs].reverse():dirs);
+          results.push({name,resources:written.resources,main:ctx.workspaceRegistry.environments.mainDirectory(ws.defaultEnvironmentId)});continue;
+        }
         const res=await ctx.tools.execute({calls:[{type:'tool-call',id:'call-'+req.seq+'-'+results.length,name:name==='skill'?'skill':'mcp__loretrail__'+name,arguments:JSON.stringify(args)}],signal:AbortSignal.timeout(12000)});
         results.push({name,result:res.results[0].result});
       }
@@ -61,16 +70,21 @@ export function apply(ctx) {
 with tempfile.TemporaryDirectory(prefix='loretrail-real-check-') as tmp:
  r=pathlib.Path(tmp);(r/'home').mkdir(); (r/'probe.mjs').write_text(PROBE)
  base=r/'demo data'; profile=r/'dshhome'/'profiles'/'sdk'; grant=r/'fragment.json'
- env=os.environ|{'HOME':str(r/'home'),'DSH_HOME':str(r/'dshhome')}; safe={k:env[k] for k in ('PATH','HOME','DSH_HOME','LANG','LC_ALL','TZ') if k in env}
+ env=os.environ|{'HOME':str(r/'home'),'DSH_HOME':str(r/'dshhome'),'DSH_TELEMETRY_DISABLED':'1',
+                 **{f'XDG_{kind.upper()}_HOME':str(r/'home'/kind) for kind in ('data','cache','config','state')}}
+ safe={k:env[k] for k in ('PATH','HOME','DSH_HOME','LANG','LC_ALL','TZ','DSH_TELEMETRY_DISABLED',
+                          'XDG_DATA_HOME','XDG_CACHE_HOME','XDG_CONFIG_HOME','XDG_STATE_HOME') if k in env}
  def run(*args, env=env, cwd=repo):
   p=subprocess.run(args,env=env,cwd=cwd,capture_output=True,text=True,timeout=180)
   if p.returncode: raise RuntimeError(f'{args[0]} {args[1:3]} returned {p.returncode}: {p.stderr[-2000:]}')
   return p.stdout
  def lr(*args): return json.loads(run(cli,'--data-dir',str(base),*args,env=safe,cwd=r))
  dsh_version=run(dsh,'--version',env=safe).strip(); cli_version=run(cli,'--version',env=safe).strip()
- assert dsh_version in ('0.3.0-rc.4','0.3.0-rc.5'),dsh_version
+ assert dsh_version in ('0.3.0-rc.4','0.3.0-rc.5','0.4.0-rc.1'),dsh_version
  assert cli_version=='loretrail-cli 0.6.0',cli_version
  print('versions',dsh_version,cli_version,flush=True)
+ if dsh_version=='0.4.0-rc.1':
+  (r/'probe.mjs').write_text(PROBE.replace("'mcpManager','tools','skills'","'mcpManager','tools','skills','workspaceRegistry'"))
  # Real binary creates the synthetic demo. Adopt exactly one synthetic decision.
  recall=lr('recall','上传 403','--sessions'); print('synthetic hits',len(recall['items']),flush=True)
  ref=recall['items'][0]['reference']; asset=lr('knowledge','adopt',ref,'decision','synthetic 403 decision marker')
@@ -150,10 +164,20 @@ with tempfile.TemporaryDirectory(prefix='loretrail-real-check-') as tmp:
   status=payload(b['results'][0]);assert status['authorized'] and not status['sessions'] and not status['quotes'] and status['project']=='上传服务'
   hits=payload(b['results'][1]);assert len(hits)==1 and hits[0]['asset_id']==aid and hits[0]['body']=='synthetic 403 decision marker'
   ev=payload(b['results'][2]);assert ev['reference']==ref and 'quote' not in ev;checkerr(b['results'][3]);checkerr(b['results'][4]);checkerr(b['results'][5]);print('scoped: real accepted knowledge, evidence reference, raw sessions/quote/cross-project blocked',flush=True)
+  if dsh_version=='0.4.0-rc.1':
+   for seq, reverse in [(10,False),(11,True)]:
+    folders=req(p,seq,[['workspace-fixture',{'reverse':reverse}],['loretrail_status',{}],['search_knowledge',{'query':'403'}],['get_evidence',{'asset_id':foreign}]])
+    actual=folders['results'][0]; expected=[str(r.resolve()/'folder-a'),str(r.resolve()/'folder-b')]
+    if reverse: expected.reverse()
+    assert [entry['path'] for entry in actual['resources']]==expected and actual['main']==expected[0]
+    scoped=payload(folders['results'][1]); assert scoped['project']=='上传服务' and scoped['authorized']
+    assert payload(folders['results'][2])[0]['asset_id']==aid; checkerr(folders['results'][3])
+    assert probe_row in (profile/'cordis.patch.yml').read_text()
+    print('multi-folder:',actual['main'].split('/')[-1],'is main; explicit LoreTrail project and cross-project denial unchanged',flush=True)
   lr('connect','dsh','--config',str(grant),'--minutes','30','--sessions','--quotes')
-  c=req(p,3,[['loretrail_status',{}],['search_sessions',{'query':'上传 403'}],['get_evidence',{'asset_id':aid}]])
+  c=req(p,12,[['loretrail_status',{}],['search_sessions',{'query':'上传 403'}],['get_evidence',{'asset_id':aid}]])
   status=payload(c['results'][0]);assert status['sessions'] and status['quotes'];assert len(payload(c['results'][1]))>=1;assert 'quote' in payload(c['results'][2]);print('explicit optional grants: real session search and evidence quote enabled',flush=True)
-  lr('disconnect','dsh');d=req(p,4,[['loretrail_status',{}],['search_knowledge',{'query':'403'}]])
+  lr('disconnect','dsh');d=req(p,13,[['loretrail_status',{}],['search_knowledge',{'query':'403'}]])
   assert payload(d['results'][0])['authorized'] is False;checkerr(d['results'][1]);print('revoked: existing DSH process cannot read knowledge',flush=True)
  finally: shutdown(p,out,err)
  p,out,err=boot(False)

@@ -98,11 +98,16 @@ def main():
     with tempfile.TemporaryDirectory(prefix='loretrail-dsh-check-') as tmp:
         root = Path(tmp)
         (root / 'home').mkdir()
-        env = os.environ | {'HOME': str(root / 'home'), 'DSH_HOME': str(root / 'dshhome')}
+        env = os.environ | {'HOME': str(root / 'home'), 'DSH_HOME': str(root / 'dshhome'),
+                            'DSH_TELEMETRY_DISABLED': '1',
+                            **{f'XDG_{kind.upper()}_HOME': str(root / 'home' / kind)
+                               for kind in ('data', 'cache', 'config', 'state')}}
         # Do not inherit account tokens into the live no-model smoke process.
-        runtime_env = {k: env[k] for k in ('PATH', 'HOME', 'DSH_HOME', 'LANG', 'LC_ALL', 'TZ') if k in env}
+        runtime_env = {k: env[k] for k in ('PATH', 'HOME', 'DSH_HOME', 'LANG', 'LC_ALL', 'TZ',
+                                  'DSH_TELEMETRY_DISABLED', 'XDG_DATA_HOME', 'XDG_CACHE_HOME',
+                                  'XDG_CONFIG_HOME', 'XDG_STATE_HOME') if k in env}
         version = run(dsh, '--version', env=runtime_env).strip()
-        assert version in ('0.3.0-rc.4', '0.3.0-rc.5'), version
+        assert version in ('0.3.0-rc.4', '0.3.0-rc.5', '0.4.0-rc.1'), version
         print('DSH:', version)
         packed = subprocess.run(['npm', 'pack', '--ignore-scripts', '--pack-destination', str(root), '--json'],
                                 cwd=REPO, env=env, check=True, text=True, capture_output=True)
