@@ -42,6 +42,19 @@ In the profile's plugin settings or its own `cordis.patch.yml`, set the full con
 
 Use single-quoted YAML paths on Windows, e.g. `C:\Tools\LoreTrail\loretrail-cli.exe`. A local DSH Host must be able to run the executable and reach the authorised index; a remote DSH Host cannot use your desktop's paths. Restart the profile after installing the bundle. On boot it registers `loretrail` via DSH's MCP Manager; it does not edit existing MCP entries or invoke a shell. In the DSH tool list, call the `loretrail_status` tool under that server and confirm the domain, project and permission before calling `search_knowledge` or `get_evidence`. DSH may qualify tool names with the server name. Default grants do not permit raw session search or quote text; opt into `--sessions` or `--quotes` separately through the CLI only if the project's policy allows it. No access grant is created by a plugin install or config edit. MCP Manager is a Host-wide service: use a separate DSH profile/Host for sensitive projects, because the grant is not bound to an individual DSH chat or Agent.
 
+## Replace an existing pinned Git install
+
+A Git pin change is not necessarily a package-version change. For example, the reviewed pin `8535340dd2e93a24115b5efd23738941fc557928` supports DSH rc.4/rc.5, while `3773bee491827dab311618f3be8c3f80993bbe73` adds rc.1 support; both report plugin version `0.1.0`. DSH 0.4.0-rc.1's experimental Discover update requires a strictly higher package version ([Host selection](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/boot/plugin-market/src/index.ts#L509-L543), [update guard](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/boot/plugin-manager/src/index.ts#L796-L812)). Do not expect Refresh or the displayed `0.1.0` to confirm this replacement.
+
+On the compatible old Host (e.g. rc.5), close the target profile, preserve its existing LoreTrail row, and use its actual profile name (here `web` is illustrative):
+
+```sh
+dsh plugin --profile web remove dsh-plugin-loretrail
+dsh plugin --profile web add github:clickyotter/loretrail#3773bee491827dab311618f3be8c3f80993bbe73
+```
+
+Do not reset the profile, override engine checks, or grant script permissions. Check the installed dependency/lockfile for the exact new commit and its manifest's DSH range before restarting that same profile. Check the existing `loretrail-knowledge` row separately from the CLI grant: remove/add preserved both in a disposable Linux rc.5 SDK test, but other profiles and GUI paths are not guaranteed. If the row is missing, restore only its reviewed values with your approval; if access is expired or revoked, arrange a fresh explicit project-scoped grant yourself, not through the Agent. Use `loretrail_status` and a permitted knowledge lookup to verify the intended domain/project, with unrelated-project access denied. If you no longer want the connection, explicitly revoke the CLI grant as described below; removing a bundle is not revocation.
+
 ## Disconnect
 
 Run the matching `loretrail-cli --domain <domain> --project <project> disconnect dsh` in your own terminal to revoke the grant. Set `enabled: false` or remove the bundle with `dsh plugin --profile web remove dsh-plugin-loretrail`. DSH withdraws the registered server on unload. Uninstalling the bundle alone does not revoke a separate CLI grant, and results already sent to an agent cannot be recalled. Keep project data and credentials private; host/model providers may receive content that you explicitly share.
