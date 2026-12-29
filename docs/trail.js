@@ -1,3 +1,6 @@
+// Evidence links must keep revision, file, line and quoted text in sync.
+// Use a historical public fixture revision so later fixture edits cannot move the cited line.
+const fixtureRevision = '1bb09318ed6a4f7663a2c0496b9674d6facab342'
 const fixtures = [
   [
     'Codex',
@@ -111,7 +114,7 @@ function select(index, view = 'read', focus = false) {
     <div class="detail-actions">
       <button class="accept">${knowledge ? label('回到原始证据', 'Open source message') : saved.has(index) ? label('查看已采纳的知识', 'View saved note') : label('采纳为知识', 'Save as knowledge')} <svg aria-hidden="true" class="icon"><use href="#i-arrow"/></svg></button>
       ${knowledge ? `<button id="remove">${label('撤销采纳', 'Undo save')}</button>` : ''}
-      ${source ? `<a class="source" href="https://github.com/clickyotter/loretrail/blob/main/fixtures/providers/${file}#L${line}" target="_blank" rel="noopener noreferrer">${label('核对示例源文件 · 记录', 'View fixture on GitHub · line')} ${line} ↗</a>` : ''}
+      ${source ? `<a class="source" href="https://github.com/clickyotter/loretrail/blob/${fixtureRevision}/fixtures/providers/${file}#L${line}" target="_blank" rel="noopener noreferrer">${label('核对示例源文件 · 记录', 'View fixture on GitHub · line')} ${line} ↗</a>` : ''}
     </div>`
   detail.querySelector('.accept').onclick = () => {
     saved.add(index)
