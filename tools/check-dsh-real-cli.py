@@ -10,7 +10,7 @@ import argparse, json, os, pathlib, re, shutil, signal, subprocess, tempfile, ti
 repo = pathlib.Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--loretrail-cli', required=True, help='trusted real loretrail-cli v0.6.0 executable')
-parser.add_argument('--dsh', default='dsh', help='DSH executable for 0.3.0-rc.4/rc.5 or 0.4.0-rc.1')
+parser.add_argument('--dsh', default='dsh', help='DSH executable for 0.3.0-rc.4/rc.5 or 0.4.0-rc.1/rc.2')
 parser.add_argument('--bundle-spec', help='optional reviewed github:clickyotter/loretrail#<full commit SHA> rather than local tarball')
 args = parser.parse_args()
 if args.bundle_spec and not re.fullmatch(r"github:clickyotter/loretrail#[0-9a-f]{40}", args.bundle_spec):
@@ -80,10 +80,10 @@ with tempfile.TemporaryDirectory(prefix='loretrail-real-check-') as tmp:
   return p.stdout
  def lr(*args): return json.loads(run(cli,'--data-dir',str(base),*args,env=safe,cwd=r))
  dsh_version=run(dsh,'--version',env=safe).strip(); cli_version=run(cli,'--version',env=safe).strip()
- assert dsh_version in ('0.3.0-rc.4','0.3.0-rc.5','0.4.0-rc.1'),dsh_version
+ assert dsh_version in ('0.3.0-rc.4','0.3.0-rc.5','0.4.0-rc.1', '0.4.0-rc.2'),dsh_version
  assert cli_version=='loretrail-cli 0.6.0',cli_version
  print('versions',dsh_version,cli_version,flush=True)
- if dsh_version=='0.4.0-rc.1':
+ if dsh_version in ('0.4.0-rc.1','0.4.0-rc.2'):
   (r/'probe.mjs').write_text(PROBE.replace("'mcpManager','tools','skills'","'mcpManager','tools','skills','workspaceRegistry'"))
  # Real binary creates the synthetic demo. Adopt exactly one synthetic decision.
  recall=lr('recall','上传 403','--sessions'); print('synthetic hits',len(recall['items']),flush=True)
@@ -164,7 +164,7 @@ with tempfile.TemporaryDirectory(prefix='loretrail-real-check-') as tmp:
   status=payload(b['results'][0]);assert status['authorized'] and not status['sessions'] and not status['quotes'] and status['project']=='上传服务'
   hits=payload(b['results'][1]);assert len(hits)==1 and hits[0]['asset_id']==aid and hits[0]['body']=='synthetic 403 decision marker'
   ev=payload(b['results'][2]);assert ev['reference']==ref and 'quote' not in ev;checkerr(b['results'][3]);checkerr(b['results'][4]);checkerr(b['results'][5]);print('scoped: real accepted knowledge, evidence reference, raw sessions/quote/cross-project blocked',flush=True)
-  if dsh_version=='0.4.0-rc.1':
+  if dsh_version in ('0.4.0-rc.1','0.4.0-rc.2'):
    for seq, reverse in [(10,False),(11,True)]:
     folders=req(p,seq,[['workspace-fixture',{'reverse':reverse}],['loretrail_status',{}],['search_knowledge',{'query':'403'}],['get_evidence',{'asset_id':foreign}]])
     actual=folders['results'][0]; expected=[str(r.resolve()/'folder-a'),str(r.resolve()/'folder-b')]

@@ -107,7 +107,7 @@ def main():
                                   'DSH_TELEMETRY_DISABLED', 'XDG_DATA_HOME', 'XDG_CACHE_HOME',
                                   'XDG_CONFIG_HOME', 'XDG_STATE_HOME') if k in env}
         version = run(dsh, '--version', env=runtime_env).strip()
-        assert version in ('0.3.0-rc.4', '0.3.0-rc.5', '0.4.0-rc.1'), version
+        assert version in ('0.3.0-rc.4', '0.3.0-rc.5', '0.4.0-rc.1', '0.4.0-rc.2'), version
         print('DSH:', version)
         packed = subprocess.run(['npm', 'pack', '--ignore-scripts', '--pack-destination', str(root), '--json'],
                                 cwd=REPO, env=env, check=True, text=True, capture_output=True)

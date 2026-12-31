@@ -8,7 +8,7 @@
 
 ## 安装与使用
 
-目标 DSH 版本 `0.3.0-rc.4` / `0.3.0-rc.5` / `0.4.0-rc.1`，使用具备 MCP Manager 的 Web、Desktop 或 SDK profile。版本范围是适配目标，不代表已完成所有真机验收。请从 [知迹 0.6.0 发行页](https://github.com/clickyotter/loretrail/releases/tag/v0.6.0) 获取自己的平台 CLI，解压至受信任的固定位置。组合包不下载或编译 Rust CLI。v0.6.0 未发布 Linux 二进制；Linux 可以使用官方 Rust（1.96 或更新）从源码运行 `cargo build --locked -p session-cli --bin loretrail-cli`，然后将插件指向 `target/debug/loretrail-cli`。
+目标 DSH 版本 `0.3.0-rc.4` / `0.3.0-rc.5` / `0.4.0-rc.1` / `0.4.0-rc.2`，使用具备 MCP Manager 的 Web、Desktop 或 SDK profile。版本范围是适配目标，不代表已完成所有真机验收。请从 [知迹 0.6.0 发行页](https://github.com/clickyotter/loretrail/releases/tag/v0.6.0) 获取自己的平台 CLI，解压至受信任的固定位置。组合包不下载或编译 Rust CLI。v0.6.0 未发布 Linux 二进制；Linux 可以使用官方 Rust（1.96 或更新）从源码运行 `cargo build --locked -p session-cli --bin loretrail-cli`，然后将插件指向 `target/debug/loretrail-cli`。
 
 从已审阅的仓库克隆根目录运行（示例使用 Web profile）：
 
@@ -41,6 +41,19 @@ Desktop 也可在插件页安装已审阅的 Git 仓库及具体提交。固定�
 ```
 
 Windows 请填真实 `.exe` 路径，YAML 单引号可保留反斜杠，例如 `C:\Tools\LoreTrail\loretrail-cli.exe`；在 PowerShell 中按实际路径运行命令。远程 DSH Host 无法直接读取本机桌面路径。安装后重启 profile，在 DSH 的 `loretrail` MCP 服务中先调用 `loretrail_status` 确认项目和权限，再使用 `search_knowledge`、`get_evidence`。工具的实际命名可能带宿主前缀。默认不返回原始会话搜索或摘录，只有项目政策允许并由用户在 CLI 分别授予 `--sessions`、`--quotes` 才会开启。插件安装、启用及配置本身不会授权项目。MCP Manager 属于整个 DSH Host，授权不是某一条对话或某一个 Agent 的隔离边界；敏感项目请使用单独的 DSH profile / Host。
+
+## 替换已有的固定 Git 提交安装
+
+Git 提交变化不一定意味着插件包版本变化。例如，已审阅的提交 `8535340dd2e93a24115b5efd23738941fc557928` 支持 DSH rc.4/rc.5，`3773bee491827dab311618f3be8c3f80993bbe73` 增加 rc.1 支持，但包版本都是 `0.1.0`。DSH 0.4.0-rc.1 的实验性 Discover 更新要求包版本严格升高（[Host 选择逻辑](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/boot/plugin-market/src/index.ts#L509-L543)、[更新校验](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/boot/plugin-manager/src/index.ts#L796-L812)）。仅刷新列表或查看 `0.1.0` 无法确认提交已经替换。对于 rc.2，应选择已经审阅、且 `engines.dsh` 明确包含 `0.4.0-rc.2` 的完整 Git 提交；上面的旧 rc.1 提交不兼容 rc.2。建议在升级 Host 前、仍兼容的旧 Host 中换好提交；若已升级，也可在新 Host 用相同的卸载安装流程换到已审阅的兼容提交。
+
+以旧 Host（例如 rc.5）迁移到 rc.1 为例，关闭目标 profile、保存原有知迹配置行，使用实际 profile 名（下例为 `web`）：
+
+```sh
+dsh plugin --profile web remove dsh-plugin-loretrail
+dsh plugin --profile web add github:clickyotter/loretrail#3773bee491827dab311618f3be8c3f80993bbe73
+```
+
+rc.2 迁移时，将上例中的 Git 提交换为已经审阅且明确支持 rc.2 的完整提交。不要重置 profile、强制覆盖引擎版本检查或授予构建脚本权限。重启同一个 profile 前，检查已安装依赖及 lockfile 中的准确提交与插件 manifest 的 DSH 版本范围。独立核对已有 `loretrail-knowledge` 配置行和 CLI 授权；一次性 Linux rc.5 SDK 测试中卸载再安装保留了两者，但其他 profile 或 Desktop 路径尚不能保证。如果配置行缺失，只在你明确同意后恢复已审阅字段；授权已过期或撤销时，应由用户本人在终端重新执行明确项目的限时授权，而不能由 Agent 自行授权。用 `loretrail_status` 和允许的知识搜索核对域、项目及权限，并确认无法访问其他项目。若不再使用连接，请按下文显式撤销 CLI 授权；仅卸载组合包不会撤销授权。
 
 ## 撤销
 
